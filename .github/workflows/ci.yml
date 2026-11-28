@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Tests and make check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Set up the environment from the lock file
+        run: make setup
+      - name: Lint
+        run: make lint
+      - name: Tests, regenerate all results, compare with the stored ones and the README
+        run: make check
+      - name: Planted faults must be caught
+        run: |
+          .venv/bin/python scripts/planted_faults.py mealy
+          .venv/bin/python scripts/planted_faults.py engine
+          .venv/bin/python scripts/planted_faults.py uart
+
+  links:
+    name: Link check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Relative links and anchors
+        run: python3 scripts/check_links.py
+      - name: External links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          # 403 and 429: publisher sites answer automated requests this way.
+          # The DATE proceedings host answered "not found" to a browser while
+          # the paper was readable through another client (see docs/SOURCES.md).
+          # The repository's own pages are not reachable while it is private.
+          args: >-
+            --no-progress
+            --accept 200,206,403,429
+            --exclude 'past\.date-conference\.com'
+            --exclude 'github\.com/can-yazicioglu/hw-sw-self-explanation'
+            README.md docs/*.md
+          fail: true

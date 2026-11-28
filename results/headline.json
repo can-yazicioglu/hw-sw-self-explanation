@@ -1,4 +1,11 @@
 {
+ "burst_minimised_core": {
+  "hard_in_core": 3,
+  "hard_total": 5,
+  "soft_in_core": 3,
+  "soft_total": 6
+ },
+ "default_core_holds_every_assumption": 6,
  "greedy_minimal": {
   "reduced": 9,
   "solver": 3,

@@ -90,7 +90,7 @@ Read in full on the pages.
 ### 4. Case study
 
 - Modules (Fig. 2): wind sensor (classes W0 to W3), hardware b, software a, wind park (demand P0, P1). Hardware reports HnR, Hspin, Hpower, Hbrake. Software sends SeB, SdB, Sw, Sr.
-- Fig. 3 gives both machines (hardware H0 to H3, software S0 to S2). Erroneous transitions are not drawn. Our transcription is in `src/selfx/cases/les_turbine.py` if engine G is built.
+- Fig. 3 gives both machines (hardware H0 to H3, software S0 to S2). Erroneous transitions are not drawn. Engine G is not built here, so the figure is not transcribed into code.
 - Sec. IV-A: the belief starts as one state with only `none` loops. A five-step trace and five wind classes are given. Passive k-Tails adapts the belief. Fig. 4 shows an early belief with one state.
 - Timing that we derived from the trace and Fig. 3 (not stated as a rule in the paper): at each step the hardware reacts to the wind class of that step and to the software output of the previous step, starting from SeB. With this reading the trace of Sec. IV-A is reproduced exactly by the machines of Fig. 3.
 - Sec. IV-B: after the trace a is in S2 and b is in H0. The next input with demand P1 and status Hbrake is erroneous. Relaxing P1 to P0 gives the transition to S0 with output SeB, for which the belief predicts HnR, and HnR is valid for both demands in S0. The paper reports an error-free path of length 3.
@@ -100,6 +100,7 @@ Read in full on the pages.
 
 - V1. Algorithm 1 iterates over all inputs of a. An input has a shared part that, by Definition 2, comes from the partner's previous output. The listing does not show how the shared part of candidate inputs is restricted. The narrative of Sec. IV-B uses the belief's predicted output as the next shared input.
 - V2. With the listing as we read it, a state is enqueued at most once, so a returned path never revisits a composed state. The early belief of Fig. 4 has one state and a has three, so the composition has three states. A literal implementation then returns a path only for k = 1 from the state of Sec. IV-B. The paper reports a path of length 3. We do not know how the authors' implementation counts length or treats revisits. This needs the authors' code or a statement from them, and we make no claim about it.
+- V2a. Hand analysis only, not implemented: if the search state also holds the pending shared input (the partner's last predicted output) and only the external part of an input is varied, the path P0, P1, P1 of length 3 exists from the state of Sec. IV-B and starts with the relaxed demand that the paper describes. This is one reading under which the reported length comes out. We do not know whether it is the authors' reading.
 - V3. The horizon k used in Sec. IV-B is not stated.
 - V4. The requested input is an argument of Algorithm 1 but is not used in the listing body.
 - V5. The parameters of k-Tails are not given.

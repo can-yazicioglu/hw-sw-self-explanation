@@ -100,9 +100,13 @@ def claims() -> None:
     missing = []
     for row in rows:
         for ref in re.findall(r"`([^`]+)`", row):
-            target = ref.split("::")[0]
-            if "/" in target and not target.startswith("make") and not (ROOT / target).exists():
+            target, _, test = ref.partition("::")
+            if "/" not in target or target.startswith("make"):
+                continue
+            if not (ROOT / target).exists():
                 missing.append(f"{row.split('|')[1].strip()}: {target}")
+            elif test and f"def {test}(" not in (ROOT / target).read_text(encoding="utf-8"):
+                missing.append(f"{row.split('|')[1].strip()}: no test {test} in {target}")
     if missing:
         fail("CLAIMS.md points to missing files:\n" + "\n".join(missing))
     print(f"claims ok ({len(rows)} rows)")

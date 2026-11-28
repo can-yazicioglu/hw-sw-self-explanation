@@ -64,6 +64,7 @@ case "$N" in
     run "two-method rule: README numbers recomputed from raw logs" "$PY" scripts/recompute_from_logs.py
     run "README numbers match the results" "$PY" scripts/check_readme.py
     run "every claim row points to an existing file or test" "$PY" scripts/checks.py claims
+    run "relative links and paths in the documents" "$PY" scripts/check_links.py
     run "prose style of the documents" "$PY" scripts/checks.py style
     ;;
   7)

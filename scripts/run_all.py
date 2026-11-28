@@ -52,6 +52,24 @@ def headline(scenarios: dict, table: dict, sweep: dict) -> dict:
         "greedy_smallest": {
             m: sum(1 for s in scenarios.values() if s["greedy"][m]["is_smallest"]) for m in modes
         },
+        "default_core_holds_every_assumption": sum(
+            1
+            for s in scenarios.values()
+            if set(s["greedy"]["solver"]["cores"][0])
+            == set(s["soft_assumptions"]) | set(s["hard_assumptions"])
+        ),
+        "burst_minimised_core": {
+            "hard_in_core": len(
+                set(scenarios["uart:burst_blocked"]["greedy"]["solver_min"]["cores"][0])
+                & set(scenarios["uart:burst_blocked"]["hard_assumptions"])
+            ),
+            "hard_total": len(scenarios["uart:burst_blocked"]["hard_assumptions"]),
+            "soft_in_core": len(
+                set(scenarios["uart:burst_blocked"]["greedy"]["solver_min"]["cores"][0])
+                & set(scenarios["uart:burst_blocked"]["soft_assumptions"])
+            ),
+            "soft_total": len(scenarios["uart:burst_blocked"]["soft_assumptions"]),
+        },
         "sweep_runs": sum(cell["reduced"]["runs"] for cell in sweep.values()),
         "sweep_minimal": {m: sum(cell[m]["minimal"] for cell in sweep.values()) for m in modes},
         "sweep_smallest": {m: sum(cell[m]["smallest"] for cell in sweep.values()) for m in modes},

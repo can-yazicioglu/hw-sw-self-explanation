@@ -69,6 +69,7 @@ def scenario_report() -> dict:
         report[key] = {
             "bound": k,
             "soft_assumptions": soft,
+            "hard_assumptions": sorted(a.name for a in inst.hard),
             "weights": {a.name: a.weight for a in inst.soft},
             "minimal_explanations": _sorted_sets(truth.sets),
             "minimal_explanations_smt": _sorted_sets(by_smt.sets),

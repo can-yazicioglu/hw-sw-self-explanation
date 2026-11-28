@@ -110,6 +110,13 @@
     "status": "explained"
    }
   },
+  "hard_assumptions": [
+   "A.idle",
+   "A.write0",
+   "A.write1",
+   "C.link",
+   "C.target"
+  ],
   "minimal_explanations": [
    [
     "ctsen"
@@ -222,6 +229,12 @@
     "status": "explained"
    }
   },
+  "hard_assumptions": [
+   "A.idle",
+   "A.write0",
+   "C.link",
+   "C.target"
+  ],
   "minimal_explanations": [
    [
     "txen"
@@ -333,6 +346,12 @@
     "status": "explained"
    }
   },
+  "hard_assumptions": [
+   "A.idle",
+   "A.write0",
+   "C.link",
+   "C.target"
+  ],
   "minimal_explanations": [
    [
     "baud",
@@ -428,6 +447,12 @@
     "status": "explained"
    }
   },
+  "hard_assumptions": [
+   "A.idle",
+   "A.write0",
+   "C.link",
+   "C.target"
+  ],
   "minimal_explanations": [
    [
     "cts"
@@ -543,6 +568,14 @@
     "status": "explained"
    }
   },
+  "hard_assumptions": [
+   "A.idle",
+   "A.write0",
+   "A.write1",
+   "A.write2",
+   "C.link",
+   "C.target"
+  ],
   "minimal_explanations": [
    [
     "txen@0-2"
@@ -626,6 +659,12 @@
     "status": "explained"
    }
   },
+  "hard_assumptions": [
+   "A.idle",
+   "A.write0",
+   "C.link",
+   "C.target"
+  ],
   "minimal_explanations": [
    [
     "baud"
@@ -706,6 +745,12 @@
     "status": "explained"
    }
   },
+  "hard_assumptions": [
+   "A.1",
+   "C.0",
+   "C.1",
+   "C.2"
+  ],
   "minimal_explanations": [
    [
     "E.1"
@@ -811,6 +856,12 @@
     "status": "explained"
    }
   },
+  "hard_assumptions": [
+   "A.1",
+   "C.0",
+   "C.1",
+   "C.2"
+  ],
   "minimal_explanations": [
    [
     "E.1",
@@ -926,6 +977,12 @@
     "status": "explained"
    }
   },
+  "hard_assumptions": [
+   "A.1",
+   "C.0",
+   "C.1",
+   "C.2"
+  ],
   "minimal_explanations": [
    [
     "E.2"

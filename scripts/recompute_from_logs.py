@@ -78,6 +78,27 @@ def main() -> None:
             expect(f"{key} {mode}: is_smallest", is_smallest, sc["greedy"][mode]["is_smallest"])
             minimal_count[mode] += is_minimal
             smallest_count[mode] += is_smallest
+    everything = 0
+    for sc in scenarios.values():
+        names = sc["soft_assumptions"] + sc["hard_assumptions"]
+        everything += sorted(sc["greedy"]["solver"]["cores"][0]) == sorted(names)
+    expect(
+        "default core holds every assumption",
+        everything,
+        headline["default_core_holds_every_assumption"],
+    )
+    burst = scenarios["uart:burst_blocked"]
+    core = burst["greedy"]["solver_min"]["cores"][0]
+    expect(
+        "burst scenario, minimised core",
+        {
+            "hard_in_core": sum(n in core for n in burst["hard_assumptions"]),
+            "hard_total": len(burst["hard_assumptions"]),
+            "soft_in_core": sum(n in core for n in burst["soft_assumptions"]),
+            "soft_total": len(burst["soft_assumptions"]),
+        },
+        headline["burst_minimised_core"],
+    )
     expect("number of scenarios", len(scenarios), headline["scenarios"])
     expect(
         "scenarios with several minimal explanations",

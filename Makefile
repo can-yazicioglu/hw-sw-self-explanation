@@ -20,10 +20,13 @@ check:
 	$(PY) scripts/run_all.py --check
 	$(PY) scripts/recompute_from_logs.py
 	$(PY) scripts/check_readme.py
+	$(PY) scripts/checks.py claims
+	$(PY) scripts/check_links.py
 
 # Regenerate the committed results (use after an intended change, then review the diff).
 results:
 	$(PY) scripts/run_all.py --write
+	$(PY) scripts/render.py --update
 
 figures:
 	$(PY) scripts/make_figures.py

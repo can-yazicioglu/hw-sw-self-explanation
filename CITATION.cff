@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, and cite the papers it builds on."
+title: "hw-sw-self-explanation: a small reimplementation and exercise on self-explanation between interacting Mealy machines"
+type: software
+authors:
+  - family-names: "Yazıcıoğlu"
+    given-names: "Can"
+version: "0.1.0"
+date-released: "2026-11-29"
+license: MIT
+repository-code: "https://github.com/can-yazicioglu/hw-sw-self-explanation"
+abstract: "The SMT-based self-explanation method of Alkhiyami, Martino and Fey (DATE 2026) written from the paper, checked against solver-free oracles, and applied to a UART transmitter that explains itself to its driver."
+references:
+  - type: conference-paper
+    title: "Automated Self-Explanation of Expected versus Perceived Behavior for Interacting Digital Systems"
+    authors:
+      - family-names: "Alkhiyami"
+        given-names: "Mohammad"
+      - family-names: "Martino"
+        given-names: "Gianluca"
+      - family-names: "Fey"
+        given-names: "Goerschwin"
+    collection-title: "Design, Automation and Test in Europe Conference (DATE)"
+    year: 2026
+    doi: "10.23919/DATE69613.2026.11539701"
+  - type: article
+    title: "Adaptable Mealy Machine Models for Self-Explainable Systems"
+    authors:
+      - family-names: "Göttsch"
+        given-names: "Franziska-Sophie"
+      - family-names: "Fey"
+        given-names: "Goerschwin"
+    journal: "IEEE Embedded Systems Letters"
+    year: 2026
+    doi: "10.1109/LES.2026.3733188"
