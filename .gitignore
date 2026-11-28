@@ -1,0 +1,15 @@
+# Papers are never committed (some are not open access).
+papers/
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+# Local scratch
+/tmp/
+*.log
