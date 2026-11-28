@@ -1,9 +1,8 @@
 """Hand-worked examples for the Mealy machine core.
 
-Every expected value in this file was worked out on paper before the code was
-run. The check functions take the machine as an argument so that the planted
-fault script can pass a deliberately wrong machine and confirm that the check
-fails.
+Every expected value in this file was worked out on paper. The check functions
+take the machine as an argument so that the planted fault script can pass a
+deliberately wrong machine and confirm that the check fails.
 """
 
 from __future__ import annotations

@@ -96,10 +96,10 @@ Read them in this order.
 
 ## 7. How the results are checked
 
-- **Expected results come before the run.** Each scenario test states the trace, all minimal explanations and the greedy result as derived on paper. During the build this caught a real modelling error in the wind park model (decision D13).
+- **Expected results derived by hand.** Each scenario test states the trace, all minimal explanations and the greedy result with a reduced core as derived on paper. During the build one such expectation disagreed with the engine and was right: the wind park model had an error (decision D13).
 - **Independent oracles.** Engine S must agree with the layered checker on every test instance, and with the trace enumerator wherever the instance is small enough for it (the random instances and the UART scenarios with a single write). Its explanations are compared with the brute-force set of minimal explanations. Every satisfying run the solver returns is replayed without the solver.
 - **Planted faults.** `scripts/planted_faults.py` passes deliberately wrong models, missing assumptions and wrong bounds to the same check functions and requires them to fail.
-- **Two methods for every number.** `scripts/recompute_from_logs.py` recomputes each quoted number from the stored logs without importing the package.
+- **Two methods for every result number.** `scripts/recompute_from_logs.py` recomputes each quoted result number from the stored logs without importing the package. The model sizes are computed from the code and asserted in tests.
 - **Gates.** `scripts/gate.sh N` runs all checks of a phase and logs the result in `docs/VERIFICATION.md`.
 
 ## 8. The 30-minute path
@@ -115,10 +115,10 @@ Read them in this order.
 4. Make three small changes, one at a time, and run `.venv/bin/python -m pytest -q tests/test_uart.py` after each. Undo each change afterwards with `git checkout src`.
 
    - **Change the weights.** In `src/selfx/cases/uart.py` set `W_SETTING = 3`. Prediction: where flow control is involved the greedy step now picks `ctsen`, so the scenario tests `flow_blocked` and `burst_blocked` fail at the line that compares the greedy result. The new answers are minimal explanations too. Only the choice changed.
-   - **Break the device.** In `device_step` replace `finished = busy == 1 and i["baud"] == 1` with `finished = busy == 1`. Prediction: a stopped clock no longer matters. The scenario tests `no_clock` and `disabled_no_clock` fail, and so do the two device tests that depend on the clock. This is what a planted fault looks like.
-   - **Use a wrong bound.** In `SCENARIOS` change the bound of `burst_blocked` from 3 to 2. Prediction: at bound 2 the driver still expects "sending", there is nothing to explain, and the scenario test `burst_blocked` fails.
+   - **Break the device.** In `device_step` replace `finished = busy == 1 and i["baud"] == 1` with `finished = busy == 1`. Prediction: a stopped clock no longer matters. The scenario tests `no_clock` and `disabled_no_clock` fail, and so do several other tests that rely on the clock. This is what a planted fault looks like.
+   - **Use a wrong bound.** In `SCENARIOS` change the bound of `burst_blocked` from 3 to 2. Prediction: at bound 2 the driver still expects "sending", there is nothing to explain, and the scenario test `burst_blocked` fails, together with the test that checks that every scenario is a mismatch.
 
-   All three predictions were tried during the build and came out as stated.
+   The test `tests/test_explainer_changes.py` makes these three changes in a temporary copy and checks that the named tests fail, so this list stays true.
 
 ## 9. Twenty questions and short answers
 

@@ -51,6 +51,11 @@ case "$N" in
     run "planted faults on the UART use case" "$PY" scripts/planted_faults.py uart
     ;;
   4)
+    if [ ! -f tests/test_engine_g.py ]
+    then
+      echo "Gate 4: phase 4 (an engine after [1]) is not built in this version. Nothing to check."
+      exit 3
+    fi
     run "engine G" "$PY" -m pytest -q tests/test_engine_g.py
     ;;
   5)

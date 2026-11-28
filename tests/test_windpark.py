@@ -1,4 +1,4 @@
-"""Wind park reconstruction: expected results derived by hand before running.
+"""Wind park reconstruction: expected results derived by hand.
 
 Hand derivation for the scenario of [3], Sec. VII-A (wind above the
 threshold, park commands normal operation):

@@ -30,7 +30,7 @@ The method of [3] models two interacting systems as Mealy machines with assumpti
 | `windpark:low_battery` | 7 | {E.2}, {E.4} | {E.2} | {E.2} | {E.1, E.2} (not minimal) |
 <!-- END:scenarios -->
 
-How to read the table. "Minimal" means that no proper subset of the explanation restores consistency. "Smallest" means a minimal explanation with the fewest assumptions. The three greedy columns run the same algorithm and differ only in where the unsatisfiable core of each round comes from (see [Results](#results)). Only `windpark:high_wind` is the scenario of [3]. The other wind park row is our own variant of it. All entries are observations about our implementation, our encoding and our tie rule with one solver version. They say nothing about the implementation of the authors of [3], which we have not read.
+How to read the table. "Minimal" means that no proper subset of the explanation restores consistency. "Smallest" means a minimal explanation with the fewest assumptions. The three greedy columns run the same algorithm and differ only in where the unsatisfiable core of each round comes from (see [Results](#results)). Only `windpark:high_wind` is the scenario of [3], run on our reconstruction of the wind park model (see below). The other wind park row is our own variant of it. All entries are observations about our implementation, our encoding and our tie rule with one solver version. They say nothing about the implementation of the authors of [3], which we have not read.
 
 ![Timeline of the scenario burst_blocked: what the driver expects and what the device does](figures/uart_burst_blocked.svg)
 
@@ -42,7 +42,7 @@ One command sets up a virtual environment from the lock file, runs the tests, re
 make setup && make check
 ```
 
-This needs Python 3.11 or later and takes a few minutes. Graphviz is not needed.
+This was built and is tested with Python 3.13 and takes several minutes. Graphviz is not needed.
 
 To explain one scenario by hand:
 

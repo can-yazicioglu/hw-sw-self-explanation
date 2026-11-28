@@ -1,7 +1,9 @@
 """Explain one scenario on the command line.
 
-python -m selfx --list
-python -m selfx uart:flow_blocked
+make explain S=--list
+make explain S=uart:flow_blocked
+
+The make target sets the module path. Without it: PYTHONPATH=src python -m selfx ...
 """
 
 from __future__ import annotations
@@ -15,7 +17,7 @@ from selfx.experiments import scenario_instances
 def show(key: str) -> None:
     table = {k: (inst, bound) for k, inst, bound in scenario_instances()}
     if key not in table:
-        raise SystemExit(f"unknown scenario {key!r}. Try: python -m selfx --list")
+        raise SystemExit(f"unknown scenario {key!r}. Try: make explain S=--list")
     inst, k = table[key]
     target = next(a for a in inst.hard if a.steps.last_only)
     print(f"Scenario {key}, bound k = {k}")

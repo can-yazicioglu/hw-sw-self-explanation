@@ -1,4 +1,4 @@
-"""UART use case. Every expected value below was derived by hand first.
+"""UART use case. Every expected value below was derived by hand.
 
 Notation for the device state: (shift register busy, bytes in the FIFO).
 IDLE (0,0), DONE (0,0, just finished), TX (1,0), TX_Q1 (1,1), TX_FULL (1,2),

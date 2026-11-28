@@ -117,12 +117,16 @@ def review() -> None:
     if not path.is_file():
         fail("missing docs/REVIEW.md")
     text = path.read_text(encoding="utf-8")
-    rounds = re.findall(r"^## Round (\d+)", text, flags=re.M)
+    rounds = [int(n) for n in re.findall(r"^## Round (\d+)", text, flags=re.M)]
     if len(rounds) < 2:
         fail("REVIEW.md: fewer than two rounds")
-    last = re.split(r"^## Round \d+.*$", text, flags=re.M)[-1]
+    if rounds != sorted(rounds):
+        fail("REVIEW.md: the rounds are not in ascending order")
+    # The section of the round with the highest number, up to the next heading.
+    last = re.split(rf"^## Round {max(rounds)}\b.*$", text, flags=re.M)[1]
+    last = re.split(r"^## ", last, flags=re.M)[0]
     if "Material findings: none" not in last:
-        fail("REVIEW.md: the last round does not state 'Material findings: none'")
+        fail(f"REVIEW.md: round {max(rounds)} does not state 'Material findings: none'")
     print(f"review log ok ({len(rounds)} rounds)")
 
 

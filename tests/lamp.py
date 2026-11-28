@@ -4,7 +4,7 @@ Explainer E, the lamp: it is lit after a step exactly if the command is "on",
 mains power is present and the fuse is intact. Addressee A, the user's view:
 the lamp is lit exactly if the command is "on".
 
-Every expected result in `check_lamp` was worked out on paper first:
+Every expected result in `check_lamp` was worked out on paper:
 
 * power off, fuse intact: the only minimal explanation is {E1}.
 * power off and fuse blown: the only minimal explanation is {E1, E2}. The

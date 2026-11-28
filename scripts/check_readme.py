@@ -7,6 +7,10 @@ Checks:
 * every number word outside the blocks is either a listed fact, which is then
   checked against the code or the results, or a listed phrase without a fact,
 * the README names only make targets that exist and avoids a few words.
+
+This lowers the risk of a wrong number in the text. It is not a proof: ordinals
+and words such as "half" or "twice" are not scanned, and a sentence can be
+wrong without containing a number.
 """
 
 from __future__ import annotations
@@ -45,6 +49,15 @@ ALLOWED_DIGITS = re.compile(
     r"|\((DATE|REW) 20\d\d\)|(DATE\)|REW\)|access|Zenodo|Letters), 20\d\d"  # citation years
     r"|Python \d+(\.\d+)*|\bz3\b|v\d+\.\d+\.\d+"  # versions and the solver name
     r"|Sec\. [IVX]+|pp\. \d+-\d+|Definition \d|Algorithm \d|Eq\. \d|Figure \d"
+)
+
+
+# A code span may hold a digit only if it is a name, a path, a command or a
+# set of assumption names. Anything else with a digit is treated as a number.
+CODE_WITH_DIGITS = re.compile(
+    r"[\w.@:+\-/]+"  # one word without spaces: E.1, cts@0, uart:burst_blocked, a path
+    r"|make [\w =:.@\-]+"  # a make command
+    r"|\{[A-Z]\.\d(, [A-Z]\.\d)*\}"  # a set of assumption names
 )
 
 
@@ -136,7 +149,7 @@ def main() -> None:
     for line in outside.splitlines():
         # Digits: bare numbers in code spans count, paths and commands do not.
         for span in re.findall(r"`([^`]*)`", line):
-            if re.fullmatch(r"[\d.,% ]+", span):
+            if re.search(r"\d", span) and not CODE_WITH_DIGITS.fullmatch(span):
                 errors.append(f"number in a code span outside a block: `{span}`")
         plain = re.sub(r"`[^`]*`|\]\([^)]*\)|<[^>]*>|https?://\S+", " ", line)
         if re.search(r"\d", ALLOWED_DIGITS.sub(" ", plain)):
