@@ -38,3 +38,47 @@ Each gate run appends one dated entry. A gate passes only if every check in it p
 - PASS: every claim row points to an existing file or test
 - PASS: relative links and paths in the documents
 - PASS: prose style of the documents
+
+## Gate 0: PASSED (2026-11-28 23:18 GMT)
+
+- PASS: phase 0 documents exist and every source has a mark
+- PASS: prose style of the documents
+- PASS: papers folder is ignored and not tracked
+
+## Gate 1: PASSED (2026-11-28 23:18 GMT)
+
+- PASS: lint
+- PASS: Mealy machine tests (hand-worked and property-based)
+- PASS: planted fault: wrong transition is caught
+
+## Gate 2: PASSED (2026-11-28 23:20 GMT)
+
+- PASS: lint
+- PASS: formula interpreters and solver-free checkers
+- PASS: engine S against the oracles
+- PASS: wind park reconstruction returns the reported explanation
+- PASS: planted faults: wrong transition, missing assumption, wrong bound
+- PASS: planted faults inside engine S and the oracle
+
+## Gate 3: PASSED (2026-11-28 23:20 GMT)
+
+- PASS: lint
+- PASS: UART device, driver view and scenarios
+- PASS: planted faults on the UART use case
+
+## Gate 5: PASSED (2026-11-28 23:24 GMT)
+
+- PASS: comparison and measurements: tests
+- PASS: results regenerate and match the stored ones
+- PASS: two-method rule: quoted numbers recomputed from raw logs
+
+## Gate 6: PASSED (2026-11-28 23:33 GMT)
+
+- PASS: full test suite
+- PASS: results regenerate and match the committed ones (run 1)
+- PASS: results regenerate and match the committed ones (run 2)
+- PASS: two-method rule: README numbers recomputed from raw logs
+- PASS: README numbers match the results
+- PASS: every claim row points to an existing file or test
+- PASS: relative links and paths in the documents
+- PASS: prose style of the documents
