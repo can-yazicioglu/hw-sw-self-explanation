@@ -267,3 +267,27 @@ def constants_of(f: Formula) -> list[tuple[Ref, Hashable]]:
 
 def pairs_of(f: Formula) -> list[tuple[Ref, Ref]]:
     return [(g.left, g.right) for g in subformulas(f) if isinstance(g, Same)]
+
+
+def reweighted(instance: Instance, weights: dict[str, int]) -> Instance:
+    """A copy of the instance with new weights for the named soft assumptions."""
+    from dataclasses import replace
+
+    for name in weights:
+        if not instance.get(name).soft:
+            raise ModelError(f"{name} is not a soft assumption")
+    changed = tuple(
+        replace(a, weight=weights[a.name]) if a.name in weights else a for a in instance.assumptions
+    )
+    return replace(instance, assumptions=changed)
+
+
+def without_assumptions(instance: Instance, names: tuple[str, ...]) -> Instance:
+    """A copy of the instance that lacks the named assumptions."""
+    from dataclasses import replace
+
+    for name in names:
+        instance.get(name)
+    return replace(
+        instance, assumptions=tuple(a for a in instance.assumptions if a.name not in names)
+    )

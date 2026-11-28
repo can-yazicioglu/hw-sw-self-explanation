@@ -156,6 +156,7 @@ def test_high_wind_and_low_battery_variant():
 def test_solver_and_oracle_agree_on_every_subset():
     inst = windpark.instance()
     soft = [a.name for a in inst.soft]
+    smt = engine_s.consistency_checker(inst, 7)
     for mask in range(2 ** len(soft)):
         without = [n for bit, n in enumerate(soft) if mask >> bit & 1]
-        assert engine_s.is_consistent(inst, 7, without) == explicit.consistent(inst, 7, without)
+        assert smt(without) == explicit.consistent(inst, 7, without)

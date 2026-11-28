@@ -21,3 +21,9 @@ Each gate run appends one dated entry. A gate passes only if every check in it p
 - PASS: engine S against the oracles
 - PASS: wind park reconstruction returns the reported explanation
 - PASS: planted faults: wrong transition, missing assumption, wrong bound
+
+## Gate 3: PASSED (2026-11-28 21:20 GMT)
+
+- PASS: lint
+- PASS: UART device, driver view and scenarios
+- PASS: planted faults on the UART use case

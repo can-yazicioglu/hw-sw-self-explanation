@@ -78,3 +78,49 @@ def _bound4_is_hard_conflict(inst) -> None:
 
 
 GROUPS = {"engine": engine}
+
+
+def uart() -> list[bool]:
+    from dataclasses import replace
+
+    from selfx.cases import uart as case
+    from selfx.spec import without_assumptions
+    from tests.test_uart import check_scenario
+
+    def ignores_cts(scenario):
+        # Wrong transition: a device that starts a character although flow
+        # control should hold it back.
+        inst = case.instance(scenario)
+        dev = inst.machine("E")
+
+        def step(state, i):
+            return case.device_step(state, {**i, "ctsen": 0})
+
+        wrong = type(dev).from_function("E", dev.states, dev.initial, dev.inputs, dev.outputs, step)
+        return replace(inst, machines=(inst.machines[0], ("E", wrong)))
+
+    return [
+        _expect_caught(
+            "UART device that ignores CTS (wrong transition)",
+            lambda: check_scenario("flow_blocked", make=ignores_cts),
+        ),
+        _expect_caught(
+            "flow-control scenario without the condition ctsen (missing assumption)",
+            lambda: check_scenario(
+                "flow_blocked", make=lambda s: without_assumptions(case.instance(s), ("ctsen",))
+            ),
+        ),
+        _expect_caught(
+            "disabled scenario without the target (missing assumption)",
+            lambda: check_scenario(
+                "disabled", make=lambda s: without_assumptions(case.instance(s), ("C.target",))
+            ),
+        ),
+        _expect_caught(
+            "burst scenario at bound 2 instead of 3 (wrong bound)",
+            lambda: check_scenario("burst_blocked", bound=2),
+        ),
+    ]
+
+
+GROUPS["uart"] = uart

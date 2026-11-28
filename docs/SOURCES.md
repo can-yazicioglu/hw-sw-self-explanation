@@ -54,6 +54,30 @@ All of the following are **not read** beyond a title or a search snippet. They a
 - G. Fey and R. Drechsler, "Self-Explaining Digital Systems: Some Technical Steps", 2019, and R. Drechsler, C. Lüth, G. Fey and T. Güneysu, "Towards Self-Explaining Digital Systems: A Design Methodology for the Next Generation", IVSW 2018.
 - R. Nieuwenhuis, A. Oliveras and E. Rodríguez-Carbonell, "WhyUnsat: A Practical Explanation Tool", SAT 2026, https://doi.org/10.4230/LIPIcs.SAT.2026.39 (a tool for explaining unsatisfiability, not about self-explanation).
 
+## UART behaviour (background for the use case)
+
+The device in `src/selfx/cases/uart.py` is our own design and models no particular chip. The following vendor documents were found by one web search and are **read in part** (the passages on flow control shown in the search results). They are the basis for three generic behaviours of the model: CTS flow control can be switched on by a configuration bit, it holds back the start of the next character while a character in transmission is completed, and the transmit FIFO can still be written and can overflow while the transmitter is held.
+
+### TI TL16C550C datasheet, auto-CTS
+
+- Texas Instruments, "TL16C550C Asynchronous Communications Element with Autoflow Control", datasheet, section on autoflow control. https://www.ti.com/document-viewer/TL16C550C/datasheet/GUID-E4F349D1-BE51-4895-B80A-E4FC5EA8F6D4
+- Mark: **read in part**. Taken: when CTS is deasserted the transmitter finishes the current byte and does not send the next one, and resumes when CTS is asserted again.
+
+### Microchip SAM USART, hardware handshaking
+
+- Microchip, SAM family data sheet, section "Hardware Handshaking" of the USART chapter. https://onlinedocs.microchip.com/oxy/GUID-367ABF12-F0D1-4E67-88AA-F9C31CEB0550-en-US-1/GUID-A743CAAD-51D4-4FE7-90C2-9F2C27D4557B.html
+- Mark: **read in part**. Taken: a character starts only while CTS is asserted, and an ongoing transmission is completed.
+
+### TI MSPM0 UART, flow control enable bits
+
+- Texas Instruments, MSPM0 technical reference manual (SLAU846A), UART chapter, flow control. https://ti.com/document-viewer/lit/html/SLAU846A/GUID-00C2E1CE-1445-40AE-AB79-0C530BEA4C08
+- Mark: **read in part**. Taken: a CTSEN bit enables CTS flow control, and with it the transmitter sends only while CTS is asserted.
+
+### Intel 16550-compatible UART, automatic CTS mode
+
+- Intel, hard processor system technical reference manual, UART chapter, "Automatic CTS mode". https://intel.com/content/www/us/en/docs/programmable/683011/21-2/automatic-cts-mode.html
+- Mark: **read in part**. Taken: while the transmitter is held by CTS, software can keep writing to the transmit FIFO and can overflow it.
+
 ## Search for other public implementations
 
 Two web searches on 28 November 2026 (title of [3] with author names, and a keyword search for self-explanation with Mealy machines, unsatisfiable cores and SMT) returned one public implementation of [3]: the authors' own Zenodo record above. We found no public implementation of [1]. This is the result of a short search and not a statement that none exists.

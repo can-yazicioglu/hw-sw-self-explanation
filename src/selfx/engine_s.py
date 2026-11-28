@@ -188,6 +188,17 @@ def is_consistent(instance: Instance, k: int, without: Collection[str] = ()) -> 
     return encoding.check([a.name for a in instance.assumptions if a.name not in without])
 
 
+def consistency_checker(instance: Instance, k: int):
+    """A function `without -> bool` that reuses one unrolling for many checks."""
+    encoding = Encoding(instance, k)
+    names = [a.name for a in instance.assumptions]
+
+    def check(without: Collection[str] = ()) -> bool:
+        return encoding.check([name for name in names if name not in without])
+
+    return check
+
+
 def explain(instance: Instance, k: int, core_mode: str = "solver", seed: int = 0) -> Result:
     """The greedy weighted explanation of [3], Sec. V."""
     if core_mode not in ("solver", "reduced"):
