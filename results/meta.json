@@ -1,0 +1,9 @@
+{
+ "solver": "z3 5.4.1",
+ "sweep_runs_per_scenario": 100,
+ "sweep_seed": 20261128,
+ "weight_range": [
+  1,
+  4
+ ]
+}

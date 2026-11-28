@@ -1,0 +1,89 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='686' height='348' viewBox='0 0 686 348' role='img' aria-label='UART scenario late_enable: driver expectation and device behaviour per step'>
+<rect width='686' height='348' fill='#ffffff'/>
+<text x='12' y='26' font-family='Helvetica,Arial,sans-serif' font-size='13' font-weight='bold' fill='#1a1a1a'>Scenario late_enable: A three-byte burst before the transmitter is enabled loses a byte</text>
+<text x='261' y='56' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#444444'>step 0</text>
+<text x='379' y='56' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#444444'>step 1</text>
+<text x='497' y='56' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#444444'>step 2</text>
+<text x='615' y='56' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#444444'>step 3</text>
+<text x='12' y='86' font-family='Helvetica,Arial,sans-serif' font-size='13' fill='#1a1a1a'>driver action</text>
+<rect x='202' y='66' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='259' y='84' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>write</text>
+<rect x='320' y='66' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='377' y='84' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>write</text>
+<rect x='438' y='66' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='495' y='84' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>write</text>
+<rect x='556' y='66' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='613' y='84' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>idle</text>
+<text x='12' y='116' font-family='Helvetica,Arial,sans-serif' font-size='13' fill='#1a1a1a'>transmitter enabled</text>
+<rect x='202' y='96' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='259' y='114' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>0</text>
+<rect x='320' y='96' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='377' y='114' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>0</text>
+<rect x='438' y='96' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='495' y='114' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>0</text>
+<rect x='556' y='96' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='613' y='114' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>1</text>
+<text x='12' y='146' font-family='Helvetica,Arial,sans-serif' font-size='13' fill='#1a1a1a'>baud clock running</text>
+<rect x='202' y='126' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='259' y='144' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>1</text>
+<rect x='320' y='126' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='377' y='144' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>1</text>
+<rect x='438' y='126' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='495' y='144' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>1</text>
+<rect x='556' y='126' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='613' y='144' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>1</text>
+<text x='12' y='176' font-family='Helvetica,Arial,sans-serif' font-size='13' fill='#1a1a1a'>flow control on</text>
+<rect x='202' y='156' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='259' y='174' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>0</text>
+<rect x='320' y='156' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='377' y='174' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>0</text>
+<rect x='438' y='156' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='495' y='174' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>0</text>
+<rect x='556' y='156' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='613' y='174' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>0</text>
+<text x='12' y='206' font-family='Helvetica,Arial,sans-serif' font-size='13' fill='#1a1a1a'>CTS asserted</text>
+<rect x='202' y='186' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='259' y='204' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>1</text>
+<rect x='320' y='186' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='377' y='204' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>1</text>
+<rect x='438' y='186' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='495' y='204' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>1</text>
+<rect x='556' y='186' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='613' y='204' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>1</text>
+<text x='12' y='236' font-family='Helvetica,Arial,sans-serif' font-size='13' fill='#1a1a1a'>device state after step</text>
+<rect x='202' y='216' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='259' y='234' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>HOLD_1</text>
+<rect x='320' y='216' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='377' y='234' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>HOLD_FULL</text>
+<rect x='438' y='216' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='495' y='234' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>HOLD_FULL</text>
+<rect x='556' y='216' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='613' y='234' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>TX_Q1</text>
+<text x='12' y='266' font-family='Helvetica,Arial,sans-serif' font-size='13' fill='#1a1a1a'>device detail</text>
+<rect x='202' y='246' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='259' y='264' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>disabled</text>
+<rect x='320' y='246' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='377' y='264' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>disabled</text>
+<rect x='438' y='246' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='495' y='264' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>overrun</text>
+<rect x='556' y='246' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='613' y='264' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>ok</text>
+<text x='12' y='296' font-family='Helvetica,Arial,sans-serif' font-size='13' fill='#1a1a1a'>device status</text>
+<rect x='202' y='276' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='259' y='294' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>sending</text>
+<rect x='320' y='276' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='377' y='294' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>sending</text>
+<rect x='438' y='276' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='495' y='294' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>sending</text>
+<rect x='556' y='276' width='114' height='26' rx='4' fill='#fde2e2' stroke='#b42318'/>
+<text x='613' y='294' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>sending</text>
+<text x='12' y='326' font-family='Helvetica,Arial,sans-serif' font-size='13' fill='#1a1a1a'>driver expects</text>
+<rect x='202' y='306' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='259' y='324' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>sending</text>
+<rect x='320' y='306' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='377' y='324' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>sending</text>
+<rect x='438' y='306' width='114' height='26' rx='4' fill='#f3f5f7' stroke='#c5ccd3'/>
+<text x='495' y='324' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>sending</text>
+<rect x='556' y='306' width='114' height='26' rx='4' fill='#fde2e2' stroke='#b42318'/>
+<text x='613' y='324' font-family='Helvetica,Arial,sans-serif' font-size='13' text-anchor='middle' fill='#1a1a1a'>done</text>
+</svg>

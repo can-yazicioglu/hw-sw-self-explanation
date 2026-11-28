@@ -1,0 +1,238 @@
+"""Regenerate every result of the repository.
+
+    python scripts/run_all.py --write    write results/ (after an intended change)
+    python scripts/run_all.py --check    regenerate and compare with results/
+
+Everything except the timings must be reproduced exactly. Timings are
+compared with a stated tolerance: the fresh median must lie within a factor
+of TIMING_TOLERANCE of the committed one. That catches a broken measurement
+and still passes on a slower or faster machine.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import platform
+import statistics
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT))
+
+from selfx import engine_s, experiments  # noqa: E402
+
+RESULTS = ROOT / "results"
+REPS, WARMUP = 30, 5
+CHECK_REPS, CHECK_WARMUP = 5, 2
+LOOKUPS_PER_SAMPLE = 100_000
+TIMING_TOLERANCE = 25.0
+
+
+def dump(obj) -> str:
+    return json.dumps(obj, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def headline(scenarios: dict, table: dict, sweep: dict) -> dict:
+    """The numbers quoted in the README text (first method)."""
+    n = len(scenarios)
+    modes = engine_s.CORE_MODES
+    return {
+        "scenarios": n,
+        "scenarios_with_several_minimal": sum(
+            1 for s in scenarios.values() if len(s["minimal_explanations"]) > 1
+        ),
+        "greedy_minimal": {
+            m: sum(1 for s in scenarios.values() if s["greedy"][m]["is_minimal"]) for m in modes
+        },
+        "greedy_smallest": {
+            m: sum(1 for s in scenarios.values() if s["greedy"][m]["is_smallest"]) for m in modes
+        },
+        "sweep_runs": sum(cell["reduced"]["runs"] for cell in sweep.values()),
+        "sweep_minimal": {m: sum(cell[m]["minimal"] for cell in sweep.values()) for m in modes},
+        "sweep_smallest": {m: sum(cell[m]["smallest"] for cell in sweep.values()) for m in modes},
+        "table_situations": table["situations"],
+        "table_explained": sum(1 for d in table["details"].values() if d["status"] == "explained"),
+        "table_not_minimal": sum(
+            1
+            for d in table["details"].values()
+            if d["status"] == "explained" and not d["is_minimal"]
+        ),
+        "table_distinct_explanations": len(table["explanations"]),
+        "table_index_bits": table["index_bits"],
+        "table_subset_bits": table["subset_bits"],
+    }
+
+
+def deterministic() -> dict[str, str]:
+    """File name -> exact file content for everything that must reproduce."""
+    scenarios = experiments.scenario_report()
+    records = experiments.weight_sweep()
+    sweep = experiments.summarise_sweep(records)
+    table = experiments.precomputed_table()
+    meta = {
+        "solver": f"z3 {engine_s.z3.get_version_string()}",
+        "sweep_seed": experiments.SWEEP_SEED,
+        "sweep_runs_per_scenario": experiments.SWEEP_RUNS,
+        "weight_range": list(experiments.WEIGHT_RANGE),
+    }
+    from scripts.make_figures import figure_files
+
+    files = {
+        "scenarios.json": dump(scenarios),
+        "sweep_summary.json": dump(sweep),
+        "raw/sweep.jsonl": "".join(json.dumps(r, sort_keys=True) + "\n" for r in records),
+        "table.json": dump(table),
+        "headline.json": dump(headline(scenarios, table, sweep)),
+        "meta.json": dump(meta),
+    }
+    files.update({f"../figures/{name}": text for name, text in figure_files().items()})
+    return files
+
+
+# -- timings ---------------------------------------------------------------------
+
+
+def environment() -> dict:
+    cpu = platform.processor() or "unknown"
+    try:
+        for line in Path("/proc/cpuinfo").read_text().splitlines():
+            if line.startswith("model name"):
+                cpu = line.split(":", 1)[1].strip()
+                break
+    except OSError:
+        pass
+    mem_gb = None
+    try:
+        mem_gb = round(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30, 1)
+    except (ValueError, OSError):
+        pass
+    return {
+        "cpu": cpu,
+        "logical_cpus": os.cpu_count(),
+        "memory_gb": mem_gb,
+        "os": f"{platform.system()} {platform.release()}",
+        "python": platform.python_version(),
+        "z3": engine_s.z3.get_version_string(),
+    }
+
+
+def quartiles(samples: list[float]) -> dict:
+    q1, median, q3 = statistics.quantiles(samples, n=4, method="inclusive")
+    return {"q1": q1, "median": median, "q3": q3}
+
+
+def measure(fn, reps: int, warmup: int) -> list[float]:
+    for _ in range(warmup):
+        fn()
+    samples = []
+    for _ in range(reps):
+        start = time.perf_counter()
+        fn()
+        samples.append((time.perf_counter() - start) * 1e3)  # milliseconds
+    return samples
+
+
+def timings(reps: int, warmup: int) -> dict:
+    """Wall-clock times per scenario.
+
+    "build": constructing the unrolled formulas (Python and z3 objects).
+    "greedy_*": one greedy explanation on a prebuilt unrolling, fresh solver.
+    "all_minimal": all minimal explanations on a prebuilt unrolling.
+    An explanation from scratch costs build plus the method.
+    """
+    samples: dict = {}
+    for key, inst, k in experiments.scenario_instances():
+        base = engine_s.Encoding(inst, k)
+        cell = {"build": measure(lambda inst=inst, k=k: engine_s.Encoding(inst, k), reps, warmup)}
+        for mode in engine_s.CORE_MODES:
+            cell[f"greedy_{mode}"] = measure(
+                lambda mode=mode, inst=inst, k=k, base=base: engine_s.explain(
+                    inst, k, core_mode=mode, base=base
+                ),
+                reps,
+                warmup,
+            )
+        cell["all_minimal"] = measure(
+            lambda inst=inst, k=k, base=base: engine_s.all_minimal_explanations(inst, k, base),
+            reps,
+            warmup,
+        )
+        samples[key] = cell
+    # Run-time side of the precomputed table: one dictionary lookup per situation.
+    table = experiments.precomputed_table()
+    entries = table["entries"]
+    keys = list(entries)
+
+    def lookups():
+        for n in range(LOOKUPS_PER_SAMPLE):
+            entries[keys[n % len(keys)]]
+
+    lookup_ns = [ms * 1e6 / LOOKUPS_PER_SAMPLE for ms in measure(lookups, reps, warmup)]
+    return {
+        "environment": environment(),
+        "repetitions": reps,
+        "warmup": warmup,
+        "unit": "milliseconds per call, nanoseconds per table lookup",
+        "samples_ms": samples,
+        "table_lookup_ns": lookup_ns,
+        "summary_ms": {
+            key: {method: quartiles(vals) for method, vals in cell.items()}
+            for key, cell in samples.items()
+        },
+        "summary_table_lookup_ns": quartiles(lookup_ns),
+    }
+
+
+# -- main --------------------------------------------------------------------------
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--write", action="store_true")
+    group.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+
+    files = deterministic()
+    if args.write:
+        for name, text in files.items():
+            path = (RESULTS / name).resolve()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        (RESULTS / "timings.json").write_text(dump(timings(REPS, WARMUP)), encoding="utf-8")
+        print(f"wrote {len(files) + 1} files")
+        return
+
+    failed = False
+    for name, text in files.items():
+        path = (RESULTS / name).resolve()
+        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+            print(f"DIFFERS: {path.relative_to(ROOT)}")
+            failed = True
+    committed = json.loads((RESULTS / "timings.json").read_text(encoding="utf-8"))
+    fresh = timings(CHECK_REPS, CHECK_WARMUP)
+    for key, cell in fresh["summary_ms"].items():
+        for method, stats in cell.items():
+            old = committed["summary_ms"][key][method]["median"]
+            ratio = stats["median"] / old
+            if not (1 / TIMING_TOLERANCE <= ratio <= TIMING_TOLERANCE):
+                print(
+                    f"TIMING OUT OF TOLERANCE: {key} {method}: "
+                    f"{stats['median']:.2f} ms, committed {old:.2f} ms"
+                )
+                failed = True
+    if failed:
+        sys.exit(1)
+    print(
+        f"{len(files)} result files reproduced exactly, "
+        f"timings within a factor of {TIMING_TOLERANCE:g}"
+    )
+
+
+if __name__ == "__main__":
+    main()

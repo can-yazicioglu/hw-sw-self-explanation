@@ -1,0 +1,155 @@
+{
+ "uart:burst_blocked": {
+  "reduced": {
+   "minimal": 85,
+   "runs": 100,
+   "smallest": 38
+  },
+  "solver": {
+   "minimal": 15,
+   "runs": 100,
+   "smallest": 12
+  },
+  "solver_min": {
+   "minimal": 52,
+   "runs": 100,
+   "smallest": 23
+  }
+ },
+ "uart:disabled": {
+  "reduced": {
+   "minimal": 100,
+   "runs": 100,
+   "smallest": 100
+  },
+  "solver": {
+   "minimal": 10,
+   "runs": 100,
+   "smallest": 10
+  },
+  "solver_min": {
+   "minimal": 100,
+   "runs": 100,
+   "smallest": 100
+  }
+ },
+ "uart:disabled_no_clock": {
+  "reduced": {
+   "minimal": 100,
+   "runs": 100,
+   "smallest": 100
+  },
+  "solver": {
+   "minimal": 14,
+   "runs": 100,
+   "smallest": 14
+  },
+  "solver_min": {
+   "minimal": 100,
+   "runs": 100,
+   "smallest": 100
+  }
+ },
+ "uart:flow_blocked": {
+  "reduced": {
+   "minimal": 100,
+   "runs": 100,
+   "smallest": 100
+  },
+  "solver": {
+   "minimal": 46,
+   "runs": 100,
+   "smallest": 46
+  },
+  "solver_min": {
+   "minimal": 100,
+   "runs": 100,
+   "smallest": 100
+  }
+ },
+ "uart:late_enable": {
+  "reduced": {
+   "minimal": 100,
+   "runs": 100,
+   "smallest": 100
+  },
+  "solver": {
+   "minimal": 18,
+   "runs": 100,
+   "smallest": 18
+  },
+  "solver_min": {
+   "minimal": 100,
+   "runs": 100,
+   "smallest": 100
+  }
+ },
+ "uart:no_clock": {
+  "reduced": {
+   "minimal": 100,
+   "runs": 100,
+   "smallest": 100
+  },
+  "solver": {
+   "minimal": 34,
+   "runs": 100,
+   "smallest": 34
+  },
+  "solver_min": {
+   "minimal": 100,
+   "runs": 100,
+   "smallest": 100
+  }
+ },
+ "windpark:high_wind": {
+  "reduced": {
+   "minimal": 100,
+   "runs": 100,
+   "smallest": 100
+  },
+  "solver": {
+   "minimal": 64,
+   "runs": 100,
+   "smallest": 64
+  },
+  "solver_min": {
+   "minimal": 100,
+   "runs": 100,
+   "smallest": 100
+  }
+ },
+ "windpark:high_wind_low_battery": {
+  "reduced": {
+   "minimal": 100,
+   "runs": 100,
+   "smallest": 100
+  },
+  "solver": {
+   "minimal": 65,
+   "runs": 100,
+   "smallest": 65
+  },
+  "solver_min": {
+   "minimal": 100,
+   "runs": 100,
+   "smallest": 100
+  }
+ },
+ "windpark:low_battery": {
+  "reduced": {
+   "minimal": 100,
+   "runs": 100,
+   "smallest": 100
+  },
+  "solver": {
+   "minimal": 50,
+   "runs": 100,
+   "smallest": 50
+  },
+  "solver_min": {
+   "minimal": 100,
+   "runs": 100,
+   "smallest": 100
+  }
+ }
+}

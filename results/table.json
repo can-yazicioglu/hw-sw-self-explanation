@@ -1,0 +1,528 @@
+{
+ "details": {
+  "w1:txen0:baud0:ctsen0:cts0": {
+   "bound": 2,
+   "explanation": [
+    "baud",
+    "txen"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "baud",
+     "txen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w1:txen0:baud0:ctsen0:cts1": {
+   "bound": 2,
+   "explanation": [
+    "baud",
+    "txen"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "baud",
+     "txen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w1:txen0:baud0:ctsen1:cts0": {
+   "bound": 2,
+   "explanation": [
+    "baud",
+    "cts",
+    "txen"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "baud",
+     "cts",
+     "txen"
+    ],
+    [
+     "baud",
+     "ctsen",
+     "txen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w1:txen0:baud0:ctsen1:cts1": {
+   "bound": 2,
+   "explanation": [
+    "baud",
+    "txen"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "baud",
+     "txen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w1:txen0:baud1:ctsen0:cts0": {
+   "bound": 2,
+   "explanation": [
+    "txen"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "txen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w1:txen0:baud1:ctsen0:cts1": {
+   "bound": 2,
+   "explanation": [
+    "txen"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "txen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w1:txen0:baud1:ctsen1:cts0": {
+   "bound": 2,
+   "explanation": [
+    "cts",
+    "txen"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "cts",
+     "txen"
+    ],
+    [
+     "ctsen",
+     "txen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w1:txen0:baud1:ctsen1:cts1": {
+   "bound": 2,
+   "explanation": [
+    "txen"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "txen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w1:txen1:baud0:ctsen0:cts0": {
+   "bound": 2,
+   "explanation": [
+    "baud"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "baud"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w1:txen1:baud0:ctsen0:cts1": {
+   "bound": 2,
+   "explanation": [
+    "baud"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "baud"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w1:txen1:baud0:ctsen1:cts0": {
+   "bound": 2,
+   "explanation": [
+    "baud",
+    "cts"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "baud",
+     "cts"
+    ],
+    [
+     "baud",
+     "ctsen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w1:txen1:baud0:ctsen1:cts1": {
+   "bound": 2,
+   "explanation": [
+    "baud"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "baud"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w1:txen1:baud1:ctsen0:cts0": {
+   "bound": 2,
+   "explanation": [],
+   "is_minimal": true,
+   "minimal_explanations": [
+    []
+   ],
+   "status": "consistent"
+  },
+  "w1:txen1:baud1:ctsen0:cts1": {
+   "bound": 2,
+   "explanation": [],
+   "is_minimal": true,
+   "minimal_explanations": [
+    []
+   ],
+   "status": "consistent"
+  },
+  "w1:txen1:baud1:ctsen1:cts0": {
+   "bound": 2,
+   "explanation": [
+    "cts"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "cts"
+    ],
+    [
+     "ctsen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w1:txen1:baud1:ctsen1:cts1": {
+   "bound": 2,
+   "explanation": [],
+   "is_minimal": true,
+   "minimal_explanations": [
+    []
+   ],
+   "status": "consistent"
+  },
+  "w2:txen0:baud0:ctsen0:cts0": {
+   "bound": 3,
+   "explanation": [
+    "baud",
+    "txen"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "baud",
+     "txen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w2:txen0:baud0:ctsen0:cts1": {
+   "bound": 3,
+   "explanation": [
+    "baud",
+    "txen"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "baud",
+     "txen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w2:txen0:baud0:ctsen1:cts0": {
+   "bound": 3,
+   "explanation": [
+    "baud",
+    "cts",
+    "txen"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "baud",
+     "cts",
+     "txen"
+    ],
+    [
+     "baud",
+     "ctsen",
+     "txen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w2:txen0:baud0:ctsen1:cts1": {
+   "bound": 3,
+   "explanation": [
+    "baud",
+    "txen"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "baud",
+     "txen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w2:txen0:baud1:ctsen0:cts0": {
+   "bound": 3,
+   "explanation": [
+    "txen"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "txen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w2:txen0:baud1:ctsen0:cts1": {
+   "bound": 3,
+   "explanation": [
+    "txen"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "txen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w2:txen0:baud1:ctsen1:cts0": {
+   "bound": 3,
+   "explanation": [
+    "cts",
+    "txen"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "cts",
+     "txen"
+    ],
+    [
+     "ctsen",
+     "txen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w2:txen0:baud1:ctsen1:cts1": {
+   "bound": 3,
+   "explanation": [
+    "txen"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "txen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w2:txen1:baud0:ctsen0:cts0": {
+   "bound": 3,
+   "explanation": [
+    "baud"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "baud"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w2:txen1:baud0:ctsen0:cts1": {
+   "bound": 3,
+   "explanation": [
+    "baud"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "baud"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w2:txen1:baud0:ctsen1:cts0": {
+   "bound": 3,
+   "explanation": [
+    "baud",
+    "cts"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "baud",
+     "cts"
+    ],
+    [
+     "baud",
+     "ctsen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w2:txen1:baud0:ctsen1:cts1": {
+   "bound": 3,
+   "explanation": [
+    "baud"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "baud"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w2:txen1:baud1:ctsen0:cts0": {
+   "bound": 3,
+   "explanation": [],
+   "is_minimal": true,
+   "minimal_explanations": [
+    []
+   ],
+   "status": "consistent"
+  },
+  "w2:txen1:baud1:ctsen0:cts1": {
+   "bound": 3,
+   "explanation": [],
+   "is_minimal": true,
+   "minimal_explanations": [
+    []
+   ],
+   "status": "consistent"
+  },
+  "w2:txen1:baud1:ctsen1:cts0": {
+   "bound": 3,
+   "explanation": [
+    "cts"
+   ],
+   "is_minimal": true,
+   "minimal_explanations": [
+    [
+     "cts"
+    ],
+    [
+     "ctsen"
+    ]
+   ],
+   "status": "explained"
+  },
+  "w2:txen1:baud1:ctsen1:cts1": {
+   "bound": 3,
+   "explanation": [],
+   "is_minimal": true,
+   "minimal_explanations": [
+    []
+   ],
+   "status": "consistent"
+  }
+ },
+ "entries": {
+  "w1:txen0:baud0:ctsen0:cts0": 1,
+  "w1:txen0:baud0:ctsen0:cts1": 1,
+  "w1:txen0:baud0:ctsen1:cts0": 4,
+  "w1:txen0:baud0:ctsen1:cts1": 1,
+  "w1:txen0:baud1:ctsen0:cts0": 3,
+  "w1:txen0:baud1:ctsen0:cts1": 3,
+  "w1:txen0:baud1:ctsen1:cts0": 6,
+  "w1:txen0:baud1:ctsen1:cts1": 3,
+  "w1:txen1:baud0:ctsen0:cts0": 2,
+  "w1:txen1:baud0:ctsen0:cts1": 2,
+  "w1:txen1:baud0:ctsen1:cts0": 5,
+  "w1:txen1:baud0:ctsen1:cts1": 2,
+  "w1:txen1:baud1:ctsen0:cts0": 0,
+  "w1:txen1:baud1:ctsen0:cts1": 0,
+  "w1:txen1:baud1:ctsen1:cts0": 7,
+  "w1:txen1:baud1:ctsen1:cts1": 0,
+  "w2:txen0:baud0:ctsen0:cts0": 1,
+  "w2:txen0:baud0:ctsen0:cts1": 1,
+  "w2:txen0:baud0:ctsen1:cts0": 4,
+  "w2:txen0:baud0:ctsen1:cts1": 1,
+  "w2:txen0:baud1:ctsen0:cts0": 3,
+  "w2:txen0:baud1:ctsen0:cts1": 3,
+  "w2:txen0:baud1:ctsen1:cts0": 6,
+  "w2:txen0:baud1:ctsen1:cts1": 3,
+  "w2:txen1:baud0:ctsen0:cts0": 2,
+  "w2:txen1:baud0:ctsen0:cts1": 2,
+  "w2:txen1:baud0:ctsen1:cts0": 5,
+  "w2:txen1:baud0:ctsen1:cts1": 2,
+  "w2:txen1:baud1:ctsen0:cts0": 0,
+  "w2:txen1:baud1:ctsen0:cts1": 0,
+  "w2:txen1:baud1:ctsen1:cts0": 7,
+  "w2:txen1:baud1:ctsen1:cts1": 0
+ },
+ "explanations": [
+  [],
+  [
+   "baud",
+   "txen"
+  ],
+  [
+   "baud"
+  ],
+  [
+   "txen"
+  ],
+  [
+   "baud",
+   "cts",
+   "txen"
+  ],
+  [
+   "baud",
+   "cts"
+  ],
+  [
+   "cts",
+   "txen"
+  ],
+  [
+   "cts"
+  ]
+ ],
+ "index_bits": 3,
+ "signals": [
+  "txen",
+  "baud",
+  "ctsen",
+  "cts"
+ ],
+ "situations": 32,
+ "subset_bits": 4
+}

@@ -1,0 +1,959 @@
+{
+ "uart:burst_blocked": {
+  "all_minimal_solver_calls": 27,
+  "bound": 3,
+  "greedy": {
+   "reduced": {
+    "cores": [
+     [
+      "cts@1",
+      "ctsen"
+     ],
+     [
+      "cts@0",
+      "ctsen"
+     ]
+    ],
+    "explanation": [
+     "cts@1",
+     "cts@0"
+    ],
+    "is_minimal": true,
+    "is_smallest": false,
+    "solver_calls": 14,
+    "status": "explained"
+   },
+   "solver": {
+    "cores": [
+     [
+      "A.idle",
+      "A.write0",
+      "A.write1",
+      "C.link",
+      "C.target",
+      "baud",
+      "cts@0",
+      "cts@1",
+      "cts@2+",
+      "ctsen",
+      "txen"
+     ],
+     [
+      "A.idle",
+      "A.write0",
+      "A.write1",
+      "C.link",
+      "C.target",
+      "cts@0",
+      "cts@1",
+      "cts@2+",
+      "ctsen",
+      "txen"
+     ],
+     [
+      "A.idle",
+      "A.write0",
+      "A.write1",
+      "C.link",
+      "C.target",
+      "cts@1",
+      "cts@2+",
+      "ctsen",
+      "txen"
+     ]
+    ],
+    "explanation": [
+     "baud",
+     "cts@0",
+     "cts@1"
+    ],
+    "is_minimal": false,
+    "is_smallest": false,
+    "solver_calls": 4,
+    "status": "explained"
+   },
+   "solver_min": {
+    "cores": [
+     [
+      "A.idle",
+      "A.write1",
+      "C.target",
+      "cts@0",
+      "cts@1",
+      "ctsen"
+     ],
+     [
+      "A.idle",
+      "A.write1",
+      "C.target",
+      "baud",
+      "cts@1",
+      "ctsen"
+     ],
+     [
+      "A.idle",
+      "A.write1",
+      "C.link",
+      "C.target",
+      "cts@1",
+      "ctsen"
+     ]
+    ],
+    "explanation": [
+     "cts@0",
+     "baud",
+     "cts@1"
+    ],
+    "is_minimal": false,
+    "is_smallest": false,
+    "solver_calls": 4,
+    "status": "explained"
+   }
+  },
+  "minimal_explanations": [
+   [
+    "ctsen"
+   ],
+   [
+    "cts@0",
+    "cts@1"
+   ]
+  ],
+  "minimal_explanations_smt": [
+   [
+    "ctsen"
+   ],
+   [
+    "cts@0",
+    "cts@1"
+   ]
+  ],
+  "soft_assumptions": [
+   "baud",
+   "cts@0",
+   "cts@1",
+   "cts@2+",
+   "ctsen",
+   "txen"
+  ],
+  "subset_bits": 6,
+  "weights": {
+   "baud": 2,
+   "cts@0": 2,
+   "cts@1": 2,
+   "cts@2+": 2,
+   "ctsen": 1,
+   "txen": 2
+  }
+ },
+ "uart:disabled": {
+  "all_minimal_solver_calls": 10,
+  "bound": 2,
+  "greedy": {
+   "reduced": {
+    "cores": [
+     [
+      "txen"
+     ]
+    ],
+    "explanation": [
+     "txen"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 6,
+    "status": "explained"
+   },
+   "solver": {
+    "cores": [
+     [
+      "A.idle",
+      "A.write0",
+      "C.link",
+      "C.target",
+      "baud",
+      "cts",
+      "ctsen",
+      "txen"
+     ],
+     [
+      "A.idle",
+      "A.write0",
+      "C.link",
+      "C.target",
+      "cts",
+      "ctsen",
+      "txen"
+     ],
+     [
+      "A.idle",
+      "A.write0",
+      "C.link",
+      "C.target",
+      "ctsen",
+      "txen"
+     ]
+    ],
+    "explanation": [
+     "baud",
+     "cts",
+     "txen"
+    ],
+    "is_minimal": false,
+    "is_smallest": false,
+    "solver_calls": 4,
+    "status": "explained"
+   },
+   "solver_min": {
+    "cores": [
+     [
+      "A.idle",
+      "A.write0",
+      "C.target",
+      "txen"
+     ]
+    ],
+    "explanation": [
+     "txen"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 2,
+    "status": "explained"
+   }
+  },
+  "minimal_explanations": [
+   [
+    "txen"
+   ]
+  ],
+  "minimal_explanations_smt": [
+   [
+    "txen"
+   ]
+  ],
+  "soft_assumptions": [
+   "baud",
+   "cts",
+   "ctsen",
+   "txen"
+  ],
+  "subset_bits": 4,
+  "weights": {
+   "baud": 2,
+   "cts": 2,
+   "ctsen": 1,
+   "txen": 2
+  }
+ },
+ "uart:disabled_no_clock": {
+  "all_minimal_solver_calls": 14,
+  "bound": 2,
+  "greedy": {
+   "reduced": {
+    "cores": [
+     [
+      "txen"
+     ],
+     [
+      "baud"
+     ]
+    ],
+    "explanation": [
+     "txen",
+     "baud"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 10,
+    "status": "explained"
+   },
+   "solver": {
+    "cores": [
+     [
+      "A.idle",
+      "A.write0",
+      "C.link",
+      "C.target",
+      "baud",
+      "cts",
+      "ctsen",
+      "txen"
+     ],
+     [
+      "A.idle",
+      "A.write0",
+      "C.link",
+      "C.target",
+      "cts",
+      "ctsen",
+      "txen"
+     ],
+     [
+      "A.idle",
+      "A.write0",
+      "C.link",
+      "C.target",
+      "ctsen",
+      "txen"
+     ]
+    ],
+    "explanation": [
+     "baud",
+     "cts",
+     "txen"
+    ],
+    "is_minimal": false,
+    "is_smallest": false,
+    "solver_calls": 4,
+    "status": "explained"
+   },
+   "solver_min": {
+    "cores": [
+     [
+      "A.idle",
+      "A.write0",
+      "C.target",
+      "txen"
+     ],
+     [
+      "A.idle",
+      "A.write0",
+      "C.target",
+      "baud"
+     ]
+    ],
+    "explanation": [
+     "txen",
+     "baud"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 3,
+    "status": "explained"
+   }
+  },
+  "minimal_explanations": [
+   [
+    "baud",
+    "txen"
+   ]
+  ],
+  "minimal_explanations_smt": [
+   [
+    "baud",
+    "txen"
+   ]
+  ],
+  "soft_assumptions": [
+   "baud",
+   "cts",
+   "ctsen",
+   "txen"
+  ],
+  "subset_bits": 4,
+  "weights": {
+   "baud": 2,
+   "cts": 2,
+   "ctsen": 1,
+   "txen": 2
+  }
+ },
+ "uart:flow_blocked": {
+  "all_minimal_solver_calls": 7,
+  "bound": 2,
+  "greedy": {
+   "reduced": {
+    "cores": [
+     [
+      "cts",
+      "ctsen"
+     ]
+    ],
+    "explanation": [
+     "cts"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 6,
+    "status": "explained"
+   },
+   "solver": {
+    "cores": [
+     [
+      "A.idle",
+      "A.write0",
+      "C.link",
+      "C.target",
+      "baud",
+      "cts",
+      "ctsen",
+      "txen"
+     ],
+     [
+      "A.idle",
+      "A.write0",
+      "C.link",
+      "C.target",
+      "cts",
+      "ctsen",
+      "txen"
+     ]
+    ],
+    "explanation": [
+     "baud",
+     "cts"
+    ],
+    "is_minimal": false,
+    "is_smallest": false,
+    "solver_calls": 3,
+    "status": "explained"
+   },
+   "solver_min": {
+    "cores": [
+     [
+      "A.idle",
+      "A.write0",
+      "C.target",
+      "cts",
+      "ctsen"
+     ]
+    ],
+    "explanation": [
+     "cts"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 2,
+    "status": "explained"
+   }
+  },
+  "minimal_explanations": [
+   [
+    "cts"
+   ],
+   [
+    "ctsen"
+   ]
+  ],
+  "minimal_explanations_smt": [
+   [
+    "cts"
+   ],
+   [
+    "ctsen"
+   ]
+  ],
+  "soft_assumptions": [
+   "baud",
+   "cts",
+   "ctsen",
+   "txen"
+  ],
+  "subset_bits": 4,
+  "weights": {
+   "baud": 2,
+   "cts": 2,
+   "ctsen": 1,
+   "txen": 2
+  }
+ },
+ "uart:late_enable": {
+  "all_minimal_solver_calls": 18,
+  "bound": 4,
+  "greedy": {
+   "reduced": {
+    "cores": [
+     [
+      "txen@0-2"
+     ]
+    ],
+    "explanation": [
+     "txen@0-2"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 7,
+    "status": "explained"
+   },
+   "solver": {
+    "cores": [
+     [
+      "A.idle",
+      "A.write0",
+      "A.write1",
+      "A.write2",
+      "C.link",
+      "C.target",
+      "baud",
+      "cts",
+      "ctsen",
+      "txen@0-2",
+      "txen@3+"
+     ],
+     [
+      "A.idle",
+      "A.write0",
+      "A.write1",
+      "A.write2",
+      "C.link",
+      "C.target",
+      "cts",
+      "ctsen",
+      "txen@0-2",
+      "txen@3+"
+     ],
+     [
+      "A.idle",
+      "A.write0",
+      "A.write1",
+      "A.write2",
+      "C.link",
+      "C.target",
+      "ctsen",
+      "txen@0-2",
+      "txen@3+"
+     ]
+    ],
+    "explanation": [
+     "baud",
+     "cts",
+     "txen@0-2"
+    ],
+    "is_minimal": false,
+    "is_smallest": false,
+    "solver_calls": 4,
+    "status": "explained"
+   },
+   "solver_min": {
+    "cores": [
+     [
+      "A.idle",
+      "A.write2",
+      "C.target",
+      "txen@0-2"
+     ]
+    ],
+    "explanation": [
+     "txen@0-2"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 2,
+    "status": "explained"
+   }
+  },
+  "minimal_explanations": [
+   [
+    "txen@0-2"
+   ]
+  ],
+  "minimal_explanations_smt": [
+   [
+    "txen@0-2"
+   ]
+  ],
+  "soft_assumptions": [
+   "baud",
+   "cts",
+   "ctsen",
+   "txen@0-2",
+   "txen@3+"
+  ],
+  "subset_bits": 5,
+  "weights": {
+   "baud": 2,
+   "cts": 2,
+   "ctsen": 1,
+   "txen@0-2": 2,
+   "txen@3+": 2
+  }
+ },
+ "uart:no_clock": {
+  "all_minimal_solver_calls": 10,
+  "bound": 2,
+  "greedy": {
+   "reduced": {
+    "cores": [
+     [
+      "baud"
+     ]
+    ],
+    "explanation": [
+     "baud"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 6,
+    "status": "explained"
+   },
+   "solver": {
+    "cores": [
+     [
+      "A.idle",
+      "A.write0",
+      "C.link",
+      "C.target",
+      "baud",
+      "cts",
+      "ctsen",
+      "txen"
+     ]
+    ],
+    "explanation": [
+     "baud"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 2,
+    "status": "explained"
+   },
+   "solver_min": {
+    "cores": [
+     [
+      "A.idle",
+      "A.write0",
+      "C.target",
+      "baud"
+     ]
+    ],
+    "explanation": [
+     "baud"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 2,
+    "status": "explained"
+   }
+  },
+  "minimal_explanations": [
+   [
+    "baud"
+   ]
+  ],
+  "minimal_explanations_smt": [
+   [
+    "baud"
+   ]
+  ],
+  "soft_assumptions": [
+   "baud",
+   "cts",
+   "ctsen",
+   "txen"
+  ],
+  "subset_bits": 4,
+  "weights": {
+   "baud": 2,
+   "cts": 2,
+   "ctsen": 1,
+   "txen": 2
+  }
+ },
+ "windpark:high_wind": {
+  "all_minimal_solver_calls": 7,
+  "bound": 7,
+  "greedy": {
+   "reduced": {
+    "cores": [
+     [
+      "E.1",
+      "E.3"
+     ]
+    ],
+    "explanation": [
+     "E.1"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 6,
+    "status": "explained"
+   },
+   "solver": {
+    "cores": [
+     [
+      "A.1",
+      "C.0",
+      "C.2",
+      "E.1",
+      "E.2",
+      "E.3"
+     ]
+    ],
+    "explanation": [
+     "E.1"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 2,
+    "status": "explained"
+   },
+   "solver_min": {
+    "cores": [
+     [
+      "A.1",
+      "C.2",
+      "E.1",
+      "E.3"
+     ]
+    ],
+    "explanation": [
+     "E.1"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 2,
+    "status": "explained"
+   }
+  },
+  "minimal_explanations": [
+   [
+    "E.1"
+   ],
+   [
+    "E.3"
+   ]
+  ],
+  "minimal_explanations_smt": [
+   [
+    "E.1"
+   ],
+   [
+    "E.3"
+   ]
+  ],
+  "soft_assumptions": [
+   "E.1",
+   "E.2",
+   "E.3",
+   "E.4"
+  ],
+  "subset_bits": 4,
+  "weights": {
+   "E.1": 2,
+   "E.2": 2,
+   "E.3": 1,
+   "E.4": 1
+  }
+ },
+ "windpark:high_wind_low_battery": {
+  "all_minimal_solver_calls": 12,
+  "bound": 7,
+  "greedy": {
+   "reduced": {
+    "cores": [
+     [
+      "E.2",
+      "E.4"
+     ],
+     [
+      "E.1",
+      "E.3"
+     ]
+    ],
+    "explanation": [
+     "E.2",
+     "E.1"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 10,
+    "status": "explained"
+   },
+   "solver": {
+    "cores": [
+     [
+      "E.1",
+      "E.2",
+      "E.3",
+      "E.4"
+     ],
+     [
+      "A.1",
+      "C.0",
+      "C.2",
+      "E.2",
+      "E.3",
+      "E.4"
+     ]
+    ],
+    "explanation": [
+     "E.1",
+     "E.2"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 3,
+    "status": "explained"
+   },
+   "solver_min": {
+    "cores": [
+     [
+      "E.1",
+      "E.2",
+      "E.3",
+      "E.4"
+     ],
+     [
+      "A.1",
+      "C.2",
+      "E.2",
+      "E.4"
+     ]
+    ],
+    "explanation": [
+     "E.1",
+     "E.2"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 3,
+    "status": "explained"
+   }
+  },
+  "minimal_explanations": [
+   [
+    "E.1",
+    "E.2"
+   ],
+   [
+    "E.1",
+    "E.4"
+   ],
+   [
+    "E.2",
+    "E.3"
+   ],
+   [
+    "E.3",
+    "E.4"
+   ]
+  ],
+  "minimal_explanations_smt": [
+   [
+    "E.1",
+    "E.2"
+   ],
+   [
+    "E.1",
+    "E.4"
+   ],
+   [
+    "E.2",
+    "E.3"
+   ],
+   [
+    "E.3",
+    "E.4"
+   ]
+  ],
+  "soft_assumptions": [
+   "E.1",
+   "E.2",
+   "E.3",
+   "E.4"
+  ],
+  "subset_bits": 4,
+  "weights": {
+   "E.1": 2,
+   "E.2": 2,
+   "E.3": 1,
+   "E.4": 1
+  }
+ },
+ "windpark:low_battery": {
+  "all_minimal_solver_calls": 7,
+  "bound": 7,
+  "greedy": {
+   "reduced": {
+    "cores": [
+     [
+      "E.2",
+      "E.4"
+     ]
+    ],
+    "explanation": [
+     "E.2"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 6,
+    "status": "explained"
+   },
+   "solver": {
+    "cores": [
+     [
+      "A.1",
+      "C.0",
+      "C.2",
+      "E.1",
+      "E.2",
+      "E.4"
+     ],
+     [
+      "A.1",
+      "C.0",
+      "C.2",
+      "E.2",
+      "E.3",
+      "E.4"
+     ]
+    ],
+    "explanation": [
+     "E.1",
+     "E.2"
+    ],
+    "is_minimal": false,
+    "is_smallest": false,
+    "solver_calls": 3,
+    "status": "explained"
+   },
+   "solver_min": {
+    "cores": [
+     [
+      "A.1",
+      "C.2",
+      "E.2",
+      "E.4"
+     ]
+    ],
+    "explanation": [
+     "E.2"
+    ],
+    "is_minimal": true,
+    "is_smallest": true,
+    "solver_calls": 2,
+    "status": "explained"
+   }
+  },
+  "minimal_explanations": [
+   [
+    "E.2"
+   ],
+   [
+    "E.4"
+   ]
+  ],
+  "minimal_explanations_smt": [
+   [
+    "E.2"
+   ],
+   [
+    "E.4"
+   ]
+  ],
+  "soft_assumptions": [
+   "E.1",
+   "E.2",
+   "E.3",
+   "E.4"
+  ],
+  "subset_bits": 4,
+  "weights": {
+   "E.1": 2,
+   "E.2": 2,
+   "E.3": 1,
+   "E.4": 1
+  }
+ }
+}

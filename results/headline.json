@@ -1,0 +1,31 @@
+{
+ "greedy_minimal": {
+  "reduced": 9,
+  "solver": 3,
+  "solver_min": 8
+ },
+ "greedy_smallest": {
+  "reduced": 8,
+  "solver": 3,
+  "solver_min": 8
+ },
+ "scenarios": 9,
+ "scenarios_with_several_minimal": 5,
+ "sweep_minimal": {
+  "reduced": 885,
+  "solver": 316,
+  "solver_min": 852
+ },
+ "sweep_runs": 900,
+ "sweep_smallest": {
+  "reduced": 838,
+  "solver": 313,
+  "solver_min": 823
+ },
+ "table_distinct_explanations": 8,
+ "table_explained": 26,
+ "table_index_bits": 3,
+ "table_not_minimal": 0,
+ "table_situations": 32,
+ "table_subset_bits": 4
+}

@@ -53,7 +53,9 @@ case "$N" in
     run "engine G" "$PY" -m pytest -q tests/test_engine_g.py
     ;;
   5)
-    run "comparison and measurements" "$PY" -m pytest -q tests/test_measure.py
+    run "comparison and measurements: tests" "$PY" -m pytest -q tests/test_measure.py
+    run "results regenerate and match the stored ones" "$PY" scripts/run_all.py --check
+    run "two-method rule: quoted numbers recomputed from raw logs" "$PY" scripts/recompute_from_logs.py
     ;;
   6)
     run "full test suite" "$PY" -m pytest -q
