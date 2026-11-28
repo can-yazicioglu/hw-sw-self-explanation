@@ -13,3 +13,11 @@ Each gate run appends one dated entry. A gate passes only if every check in it p
 - PASS: lint
 - PASS: Mealy machine tests (hand-worked and property-based)
 - PASS: planted fault: wrong transition is caught
+
+## Gate 2: PASSED (2026-11-28 21:12 GMT)
+
+- PASS: lint
+- PASS: formula interpreters and solver-free checkers
+- PASS: engine S against the oracles
+- PASS: wind park reconstruction returns the reported explanation
+- PASS: planted faults: wrong transition, missing assumption, wrong bound
