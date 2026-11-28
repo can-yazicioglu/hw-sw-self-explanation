@@ -16,11 +16,11 @@ One row per factual statement or number in `README.md`, with the test, script, r
 | C08 | In `uart:burst_blocked` the core minimised by z3 leaves out hard assumptions and holds more soft ones, and the result is not minimal | `results/scenarios.json` (recorded cores), `results/headline.json` (field `burst_minimised_core`), recomputed by `scripts/recompute_from_logs.py` |
 | C09 | With a reduced core the result can still be not minimal for some weights | `tests/test_uart.py::test_greedy_result_can_be_not_minimal_by_hand` |
 | C10 | A minimal result need not be a smallest one (`uart:burst_blocked`) | `tests/test_uart.py::test_scenario`, `results/scenarios.json` |
-| C11 | [3] notes that cores can overlap and that the greedy choice is an approximation, and names the search for all minimal explanations as future work | `docs/PAPER_NOTES.md` (notes on [3], Sec. IV-B and V), source [3] in `docs/SOURCES.md` |
+| C11 | [3] notes that several minimal cores can exist and that a solver may return a core that is not minimal, uses a greedy approach for that reason, and names the search for all minimal explanations as future work | Source [3], Sec. IV-B after Eq. 7 and Sec. V, as read through a tool (`docs/SOURCES.md`, `docs/PAPER_NOTES.md`). Confirmed by the second review round (`docs/REVIEW.md`) |
 | C12 | Bits per explanation as a subset, per scenario | `results/scenarios.json`, `scripts/recompute_from_logs.py` |
 | C13 | Precomputed table: number of situations, how many need an explanation, number of distinct explanations, index bits, subset bits | `results/table.json`, `results/headline.json`, `tests/test_measure.py::test_precomputed_table_matches_the_hand_rule`, recomputed by `scripts/recompute_from_logs.py` |
 | C14 | The table is checked entry by entry against a rule derived by hand, and every entry restores consistency | `tests/test_measure.py::test_precomputed_table_matches_the_hand_rule`, `tests/test_measure.py::test_table_entries_restore_consistency` |
-| C15 | [3] proposes precomputed explanations for anticipated situations | `docs/PAPER_NOTES.md` (notes on [3], Sec. VIII), source [3] in `docs/SOURCES.md` |
+| C15 | [3] names precomputed explanations for anticipated situations as a plan for real-time use | Source [3], Sec. VIII, as read through a tool (`docs/SOURCES.md`, `docs/PAPER_NOTES.md`) |
 | C16 | Timings: machine, versions, repetitions, warm-up, medians and interquartile ranges | `results/timings.json` (raw samples and environment), statistics recomputed by `scripts/recompute_from_logs.py` |
 | C17 | Building the formulas dominates, and all minimal explanations cost about as much as one greedy explanation at these sizes | `results/timings.json` |
 | C18 | Everything except timings reproduces exactly, timings within a stated factor | `scripts/run_all.py` (option `--check`, constant `TIMING_TOLERANCE`) |
@@ -41,8 +41,8 @@ One row per factual statement or number in `README.md`, with the test, script, r
 | C28 | UART device behaviour as described (enable bit, clock, FIFO, flow control holds back only the start of a character) | `src/selfx/cases/uart.py`, `tests/test_uart.py::test_cts_and_disable_do_not_cut_a_running_character_by_hand`, UART sources in `docs/SOURCES.md` |
 | C29 | Driver view and device status agree under nominal conditions for all action sequences up to seven steps | `tests/test_uart.py::test_driver_view_matches_the_device_under_nominal_conditions` |
 | C30 | The six scenarios and what happens in each (traces) | `tests/test_uart.py::test_scenario`, `figures/uart_burst_blocked.svg`, `figures/uart_late_enable.svg` |
-| C31 | Traces, minimal explanations and greedy results were derived by hand before the engine ran | `tests/test_uart.py` (table `EXPECTED` and the module text), `tests/test_windpark.py` (module text), `docs/DECISIONS.md` (D13 records a hand-derived test that caught a model error) |
-| C32 | Engine S agrees with the solver-free checkers | `tests/test_engine_s.py::test_consistency_agrees_with_both_solver_free_checkers`, `tests/test_uart.py::test_solver_and_oracles_agree_on_every_subset_of_every_scenario`, `tests/test_windpark.py::test_solver_and_oracle_agree_on_every_subset` |
+| C31 | Traces, minimal explanations and greedy results with a reduced core were derived by hand and are written down in the tests | `tests/test_uart.py` (table `EXPECTED` and the module text), `tests/test_windpark.py` (module text). A reader cannot verify the order of events from the repository. `docs/DECISIONS.md` (D13, D14) records two cases in which a hand-derived expectation and the engine disagreed |
+| C32 | Engine S agrees with the solver-free checkers (the layered checker everywhere, the trace enumerator on random instances and the single-write UART scenarios) | `tests/test_engine_s.py::test_consistency_agrees_with_both_solver_free_checkers`, `tests/test_uart.py::test_solver_and_oracles_agree_on_every_subset_of_every_scenario`, `tests/test_windpark.py::test_solver_and_oracle_agree_on_every_subset` |
 | C33 | Planted faults are caught | `scripts/planted_faults.py`, `scripts/planted_engine.py`, `docs/VERIFICATION.md` |
 
 ## Limitations section
@@ -54,3 +54,9 @@ One row per factual statement or number in `README.md`, with the test, script, r
 | C36 | Ties are broken by name | `src/selfx/engine_s.py` (function `explain`), `docs/DECISIONS.md` (D6) |
 | C37 | At most six soft assumptions per scenario | `results/scenarios.json` |
 | C38 | The z3 version is pinned | `requirements.lock`, `results/meta.json` |
+| C39 | `make explain S=...` prints one scenario | `Makefile`, `tests/test_cli.py::test_documented_make_target_runs_the_module`, `tests/test_cli.py::test_show_flow_blocked` |
+| C40 | [2] is cited by [1] and [3] as earlier work, and only its abstract was read | `docs/SOURCES.md`, reference lists of [1] and [3] |
+| C41 | The soft assumptions are conditions the hardware knows and the driver view does not have | `src/selfx/cases/uart.py` (the device has the inputs `txen`, `baud`, `ctsen`, `cts`, the driver view has only `op`) |
+| C42 | Only `windpark:high_wind` is the scenario of [3], the other two wind park rows are our variants | `tests/test_windpark.py::test_low_battery_variant`, `tests/test_windpark.py::test_high_wind_and_low_battery_variant` |
+| C43 | The bound seven is that of the smallest configuration in Table III of [3], which lists ten turbine states, and our model has eleven | Source [3], Table III, as read through a tool (`docs/PAPER_NOTES.md`), `tests/test_windpark.py::test_model_shape` |
+| C44 | The paper prints the core {A.1, C.2, E.3}, and every core in our model contains `E.1` and `E.3` | Source [3], Sec. VII-A, as read through a tool (`docs/PAPER_NOTES.md`, item on the check-by-eye list), `tests/test_windpark.py::test_scenario_of_the_paper` |

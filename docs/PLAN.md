@@ -22,7 +22,7 @@ An instance is (M_A, M_E, Gamma_A, Gamma_C, Gamma_E, w, k).
 |---|---|---|
 | 0 | Sources, notes, plan | Every source has a mark. Notes checked against the papers a second time. Deviations listed. |
 | 1 | Mealy machines: data structure, validation, simulation, product, series composition with feedback (Definition 2 of [1]), Graphviz export | Hand-worked examples pass. Property tests on random machines pass. A planted wrong transition fails a test. |
-| 2 | Engine S after [3]: bounded unrolling, hard and soft assumptions, target, unsatisfiable core, greedy weighted explanation | Agrees with both solver-free checkers on every test instance. Every explanation restores consistency. Every satisfiable answer comes with a run that a solver-free replay accepts. The wind park reconstruction returns the explanation the paper reports. Planted faults (wrong transition, missing assumption, wrong bound) fail tests. |
+| 2 | Engine S after [3]: bounded unrolling, hard and soft assumptions, target, unsatisfiable core, greedy weighted explanation | Agrees with the layered checker on every test instance and with the trace enumerator wherever the instance is small enough. Every explanation restores consistency. Every satisfiable answer comes with a run that a solver-free replay accepts. The wind park reconstruction returns the explanation the paper reports. Planted faults (wrong transition, missing assumption, wrong bound) fail tests. |
 | 3 | UART transmitter and driver view | The driver view agrees with the device under nominal conditions for all short action sequences. At least four mismatch scenarios, each with its set of minimal explanations and the greedy result written by hand before the engine runs. |
 | 4 (optional) | Engine G after [1] | Only if phases 0 to 3 and 6 to 8 are green. |
 | 5 (optional) | All minimal explanations against the greedy choice, timings, explanation size in bits, precomputed table | Only if phases 0 to 3 and 6 to 8 are green. |
@@ -60,5 +60,6 @@ An instance is (M_A, M_E, Gamma_A, Gamma_C, Gamma_E, w, k).
 3. Because of 1 and 2 and because the paper prints no transition tables, the wind park "reproduction" is a reconstruction. The acceptance criterion is worded accordingly.
 4. The traffic controller case is not built. The paper gives the assumption table and state names but no transitions, and a second reconstruction would add little evidence beyond the first.
 5. The explicit-state oracle is implemented twice (trace enumerator and layered reachability). This is an addition.
-6. The GitHub repository could not be created from the build session. Can creates the empty private repository and the build pushes to it.
-7. The git identity was not configured for Can in the build session. The identity of his existing public repository is used and recorded in `DECISIONS.md` for his confirmation.
+6. The GitHub repository could not be created from the build session. It was created by hand and the build pushes to it.
+7. The author's git identity was not configured in the build session. The identity of the author's existing public repository is used and recorded in `DECISIONS.md`.
+8. Phase 5 was built before phase 4, and phase 4 (an engine after [1]) is not built. See `DECISIONS.md` (D21) and `REPORT.md`.

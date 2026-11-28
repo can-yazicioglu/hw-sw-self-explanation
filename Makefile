@@ -1,7 +1,7 @@
 # One command per task. `make check` regenerates every result and compares.
 PY ?= .venv/bin/python
 
-.PHONY: setup test lint check results figures gate clean
+.PHONY: setup test lint check results figures gate explain clean
 
 setup:
 	python3 -m venv .venv
@@ -30,6 +30,10 @@ results:
 
 figures:
 	$(PY) scripts/make_figures.py
+
+# Example: make explain S=uart:flow_blocked   (make explain S=--list shows all scenarios)
+explain:
+	PYTHONPATH=src $(PY) -m selfx $(S)
 
 # Example: make gate N=2
 gate:

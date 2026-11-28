@@ -23,6 +23,8 @@ jobs:
         run: make lint
       - name: Tests, regenerate all results, compare with the stored ones and the README
         run: make check
+      - name: The documented command works
+        run: make explain S=uart:flow_blocked
       - name: Planted faults must be caught
         run: |
           .venv/bin/python scripts/planted_faults.py mealy

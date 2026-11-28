@@ -4,7 +4,7 @@ Each entry: the choice, the reason, and whether it changes what can be claimed.
 
 | No | Decision | Reason | Changes a claim? |
 |---|---|---|---|
-| D1 | Commits use the identity `can-yazicioglu <252903975+can-yazicioglu@users.noreply.github.com>`. | The build session had a default identity that is not Can's. This is the identity on his public repository `lwip-fuzzing-showcase`. | No. Awaiting Can's confirmation. Nothing is public before he confirms. |
+| D1 | Commits use the identity `can-yazicioglu <252903975+can-yazicioglu@users.noreply.github.com>`. | The build session had a different default identity. This is the identity on the author's public repository `lwip-fuzzing-showcase`. | No. |
 | D2 | Python 3.13.18 and z3-solver 5.4.1.0, pinned in `requirements.lock`. | Versions available in the build environment. The task asks for Python 3.11 or later. | No. |
 | D3 | Assumptions are data (a small formula tree), with one interpreter per engine or oracle. | The oracles must share no code with engine S. Sharing only the data description of a scenario keeps the logic independent and lets random instances be generated for cross-checks. | No. |
 | D4 | Assumptions are step-local formulas with a step range. | Covers both examples of assumptions in [3] (a condition at one step, a condition at all steps) and keeps the solver-free check simple. Assumptions that relate different steps are not supported. | Yes, a limitation. Stated in the README. |

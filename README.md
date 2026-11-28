@@ -31,7 +31,7 @@ The method of [3] models two interacting systems as Mealy machines with assumpti
 | `windpark:low_battery` | 7 | {E.2}, {E.4} | {E.2} | {E.2} | {E.1, E.2} (not minimal) |
 <!-- END:scenarios -->
 
-How to read the table. "Minimal" means that no proper subset of the explanation restores consistency. "Smallest" means a minimal explanation with the fewest assumptions. The three greedy columns run the same algorithm and differ only in where the unsatisfiable core of each round comes from (see [Results](#results)). These are observations about our implementation, our encoding and our tie rule with one solver version. They say nothing about the implementation of the authors of [3], which we have not read.
+How to read the table. "Minimal" means that no proper subset of the explanation restores consistency. "Smallest" means a minimal explanation with the fewest assumptions. The three greedy columns run the same algorithm and differ only in where the unsatisfiable core of each round comes from (see [Results](#results)). Only `windpark:high_wind` is the scenario of [3]. The other two wind park rows are our own variants of it. All entries are observations about our implementation, our encoding and our tie rule with one solver version. They say nothing about the implementation of the authors of [3], which we have not read.
 
 ![Timeline of the scenario burst_blocked: what the driver expects and what the device does](figures/uart_burst_blocked.svg)
 
@@ -48,10 +48,10 @@ This needs Python 3.11 or later and takes a few minutes. Graphviz is not needed.
 To explain one scenario by hand:
 
 ```sh
-.venv/bin/python -m selfx uart:flow_blocked
+make explain S=uart:flow_blocked
 ```
 
-## What was reproduced from which paper
+## What was reimplemented from which paper
 
 **[3] Alkhiyami, Martino, Fey (DATE 2026).** Engine S (`src/selfx/engine_s.py`) follows the paper: bounded unrolling of both Mealy machines, hard assumptions (the addressee's expectations and the connectivity, which includes the explanation target), soft assumptions (the explainer's conditions) with weights, and the greedy loop that moves the highest-weighted soft assumption of an unsatisfiable core into the explanation until the check is satisfiable.
 
@@ -63,11 +63,13 @@ The wind park case study is a reconstruction and not a reproduction of the autho
 
 On this reconstruction engine S returns the explanation that the paper reports for the scenario "the park commands normal operation while the wind speed is above the threshold": the wind speed assumption `E.1`. Two things are worth knowing about this result. In our model `E.1` (the wind speed fact) and `E.3` (the rule that sends the turbine to blade adjustment) are both minimal explanations, so the weights decide. We chose weights that rank a condition above a rule, which selects the reported explanation, and with the opposite ranking the same algorithm returns `E.3` (`tests/test_windpark.py`). The paper does not print its weights.
 
+Three more points where our reconstruction and the printed paper differ or where we had to choose. The bound seven is the bound of the smallest configuration in Table III of [3]. That table lists ten turbine states for it, and our model has eleven (the three outward states and the eight named internal ones). For this scenario the paper prints the core `{A.1, C.2, E.3}`, while every core in our model contains both `E.1` and `E.3`. We do not know the reasons and draw no conclusion from these differences.
+
 The traffic controller case study of [3] is not built. The paper gives its assumption table and state names but no transitions, and a second reconstruction would add little.
 
 **[1] Göttsch and Fey (IEEE Embedded Systems Letters, 2026).** Read in full. It is not implemented here. The Mealy machine core follows its definitions (input completion with `err` self-loops, series composition with feedback loop), and `docs/PAPER_NOTES.md` holds our notes on its algorithm. An engine after [1] is left for later work.
 
-**[2] Fey, Fränzle, Drechsler (REW 2022).** The conceptual framework that [1] and [3] build on. We read its abstract only, and nothing here rests on it.
+**[2] Fey, Fränzle, Drechsler (REW 2022).** A conceptual framework for self-explanation that [1] and [3] cite as earlier work. We read its abstract only, and nothing here rests on it.
 
 ## The UART use case
 
@@ -93,7 +95,7 @@ Under nominal conditions the driver view and the device status agree for every a
 | `burst_blocked` | Two writes while CTS is deasserted fill the FIFO. CTS is asserted afterwards. | The device needs longer than the driver expects. |
 | `late_enable` | Three writes before the transmitter is enabled. The third byte is lost. | The device is still sending when the driver expects "done". |
 
-The soft assumptions are the conditions the hardware knows and the driver does not: the enable bit, the baud clock, the flow control setting and the CTS line. For each scenario the trace, the set of all minimal explanations and the greedy result were derived by hand before the engine ran. They are written down in `tests/test_uart.py`.
+The soft assumptions are the conditions the hardware knows and the driver does not: the enable bit, the baud clock, the flow control setting and the CTS line. For each scenario the trace, the set of all minimal explanations and the greedy result with a reduced core were derived by hand and are written down in `tests/test_uart.py`.
 
 ## Results
 
@@ -118,9 +120,9 @@ Core sizes with the default weights: in 6 of 9 scenarios the default z3 core of 
 What we take from this, for our implementation:
 
 - The greedy result always restores consistency and always contains a minimal explanation. This is a tested property on random instances in all three core modes (`tests/test_engine_s.py`).
-- Whether the result is itself minimal depends mostly on the core. With z3's default settings the cores we got were large (see the note under the table), and the greedy step then removed assumptions that play no part, because weights tie and our tie rule goes by name.
+- Whether the result is itself minimal depends mostly on the core. With z3's default settings the cores we got were large (see the note under the table). The greedy step then removed assumptions that play no part whenever one of them had the highest weight in the core, or tied for it and came earlier by name.
 - A core that is minimal over hard and soft assumptions together can still hold more soft assumptions than necessary. In `uart:burst_blocked` z3 returned such a core (it leaves out some hard assumptions and holds more soft ones in exchange), and the result is not minimal.
-- With a core reduced over the soft assumptions only, the result can still be not minimal for some weights, because two cores share an assumption. One such case is derived by hand in `tests/test_uart.py`. [3] already notes that cores can overlap and that the greedy choice is an approximation.
+- With a core reduced over the soft assumptions only, the result can still be not minimal for some weights, because two cores share an assumption. One such case is derived by hand in `tests/test_uart.py`. [3] notes that several minimal cores can exist and that a solver may return a core that is not minimal, and it uses a greedy approach for that reason. That two cores of one instance share an assumption is our own observation on this scenario.
 - A minimal result need not be a smallest one. In `uart:burst_blocked` the default weights give two CTS facts where the single flow-control setting would also do.
 
 ### Size of an explanation
@@ -141,7 +143,7 @@ What we take from this, for our implementation:
 Precomputed table: 32 situations, 8 distinct explanations (the empty one included), so an index needs 3 bits. The same explanations as subsets of the 4 condition signals need 4 bits.
 <!-- END:bits -->
 
-The table follows the proposal in [3] to store precomputed explanations for anticipated situations. Here the situations are one or two writes with each of the four conditions held constant. The table is computed offline with engine S and checked entry by entry against a rule derived by hand (`tests/test_measure.py`).
+The table follows the plan named in [3] to store precomputed explanations for anticipated situations. Here the situations are one or two writes with each of the four conditions held constant. The table is computed offline with engine S and checked entry by entry against a rule derived by hand (`tests/test_measure.py`).
 
 ### Timings
 
@@ -170,7 +172,7 @@ These are software measurements in Python on a small virtual machine. They are n
 - The paper [3] was read through a text reading tool. The wind park model is a reconstruction. Nothing here was compared with the authors' code.
 - Assumptions are restricted to conditions on single steps with a step range. Assumptions that relate different steps are not supported.
 - The explanation target compares an outward state that both machines output at the last step. This is our reading of "both models end in the same state".
-- Ties between equal weights are broken by name. This rule is ours and it affects the results with unminimised cores.
+- Ties between equal weights are broken by name. This rule is ours and it decides which assumption is removed whenever weights tie, in every core mode.
 - All minimal explanations are found by trying subsets in order of size. The number of checks grows exponentially with the number of soft assumptions. The scenarios here have at most six.
 - The UART model is coarse: one step is one character time, and there is no receiver, no parity and no framing. A lost byte is visible in the trace and not in the driver view, so "FIFO full" is a state of the device and not an assumption that can be part of an explanation.
 - The results for the two z3 core modes belong to the pinned z3 version. Another version may return other cores.
@@ -186,8 +188,9 @@ These are software measurements in Python on a small virtual machine. They are n
 | `make check` | Tests, then regenerates all results and compares them with `results/`, recomputes every quoted number from the raw logs with a second script, and compares this README with the results. |
 | `make results` | Rewrites `results/` and the figures. Use after an intended change and review the diff. |
 | `make gate N=2` | Runs the checks of one phase and appends an entry to `docs/VERIFICATION.md`. |
+| `make explain S=uart:burst_blocked` | Prints one scenario: assumptions, trace, all minimal explanations, greedy results. |
 
-Everything except the timings must reproduce exactly. A fresh timing median must lie within a stated factor of the stored one (`scripts/run_all.py`).
+Everything except the timings must reproduce exactly. A fresh timing median must lie within a fixed factor of the stored one (`TIMING_TOLERANCE` in `scripts/run_all.py`).
 
 ## Repository layout
 
@@ -204,7 +207,7 @@ Everything except the timings must reproduce exactly. A fresh timing median must
 | `scripts/` | Gates, result pipeline, second-method recomputation, checks |
 | `results/` | Stored results and raw logs |
 | `docs/EXPLAINER.md` | A walk-through from SAT to the code |
-| `docs/CLAIMS.md` | Every statement of this README with its evidence |
+| `docs/CLAIMS.md` | The statements of this README with their evidence |
 | `docs/SOURCES.md`, `docs/PAPER_NOTES.md` | What was read and how, and notes on the papers |
 | `docs/PLAN.md`, `docs/DECISIONS.md`, `docs/VERIFICATION.md`, `docs/REVIEW.md` | Plan, choices, gate log, review log |
 

@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
 
 from selfx.__main__ import main
@@ -29,3 +34,21 @@ def test_unknown_scenario_and_usage():
         main(["uart:nope"])
     with pytest.raises(SystemExit):
         main([])
+
+
+def test_documented_make_target_runs_the_module():
+    # `make explain S=...` runs exactly this: the module with src on the path.
+    root = Path(__file__).resolve().parent.parent
+    makefile = (root / "Makefile").read_text(encoding="utf-8")
+    assert "explain:\n\tPYTHONPATH=src $(PY) -m selfx $(S)" in makefile
+    env = {**os.environ, "PYTHONPATH": "src"}
+    done = subprocess.run(
+        [sys.executable, "-m", "selfx", "uart:disabled"],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
+    assert "IDLE -> HOLD_1 -> HOLD_1" in done.stdout and "  {txen}\n" in done.stdout

@@ -47,6 +47,12 @@ def main() -> None:
         plain = ALLOWED_NUMBER_CONTEXT.sub(" ", plain)
         if re.search(r"\d", plain):
             errors.append(f"number outside a generated block: {line.strip()[:90]}")
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+    for target in set(re.findall(r"`make (\w+)", text) + re.findall(r"^make (\w+)", text, re.M)):
+        if not re.search(rf"^{target}:", makefile, re.M):
+            errors.append(f"README names the make target '{target}', which does not exist")
+    if ".venv/bin/python -m selfx" in text:
+        errors.append("README runs the module directly. Use `make explain` (sets the path)")
     if errors:
         print("\n".join(errors))
         sys.exit(1)

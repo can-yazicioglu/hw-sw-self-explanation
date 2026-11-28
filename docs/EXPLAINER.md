@@ -10,11 +10,11 @@ Two systems interact. One of them, the addressee, has a simple picture of the ot
 
 **SAT.** You know the question "is there an assignment that makes this propositional formula true". A SAT solver answers it and gives the assignment if there is one.
 
-**SMT.** An SMT solver answers the same question for formulas that also talk about other things, for example integers. In this repository every variable is an integer that is used as an index into a small finite set, for example the index of a state. So the formulas here could be translated to pure SAT. We use the SMT solver z3 because [3] uses SMT and because it gives two features directly: assumptions and unsatisfiable cores.
+**SMT.** An SMT solver answers the same question for formulas that also talk about other things, for example integers. In this repository the variables for states, inputs and outputs are integers that are used as indices into small finite sets, for example the index of a state. The switches described below are Booleans. So the formulas here could be translated to pure SAT. We use the SMT solver z3 because [3] uses SMT and because it gives two features directly: assumptions and unsatisfiable cores.
 
 **Assumption literals.** Suppose you want to switch a constraint C on and off without rebuilding the formula. Introduce a fresh Boolean variable p and add the implication "p implies C" once. Then ask the solver for satisfiability "under the assumption p". If p is assumed, C must hold. If p is not assumed, the solver is free to make p false and C does not matter. Engine S gives every assumption of the instance such a switch.
 
-**Unsatisfiable core.** If the answer under a set of assumed switches is "unsatisfiable", the solver can name a subset of the switches that is already contradictory together with the rest of the formula. That subset is an unsatisfiable core. A core is a proof of where the conflict lies. It need not be minimal: it may contain switches that have nothing to do with the conflict. You will see below that this matters.
+**Unsatisfiable core.** If the answer under a set of assumed switches is "unsatisfiable", the solver can name a subset of the switches that is already contradictory together with the rest of the formula. That subset is an unsatisfiable core. A core points to where the conflict lies. It need not be minimal: it may contain switches that have nothing to do with the conflict. You will see below that this matters.
 
 ## 3. From transition systems to a formula: bounded unrolling
 
@@ -44,9 +44,9 @@ The greedy algorithm of [3]:
 
 ## 5. One scenario by hand: flow_blocked
 
-Run `.venv/bin/python -m selfx uart:flow_blocked` to see the same content printed.
+Run `make explain S=uart:flow_blocked` to see the same content printed.
 
-**The device.** State = (is the shift register busy, how many bytes wait in the FIFO). In each step: a busy shift register finishes its character if the baud clock runs. A written byte enters the FIFO if there was room. If the shift register is now free, a byte waits, the transmitter is enabled and flow control does not hold it back, the next character starts. Flow control holds back only if it is switched on (ctsen = 1) and CTS is deasserted (cts = 0).
+**The device.** State = (is the shift register busy, how many bytes wait in the FIFO, and a flag that is set when a character has just finished and nothing is left to send). In each step: a busy shift register finishes its character if the baud clock runs. A written byte enters the FIFO if there was room. If the shift register is now free, a byte waits, the transmitter is enabled and flow control does not hold it back, the next character starts. Flow control holds back only if it is switched on (ctsen = 1) and CTS is deasserted (cts = 0).
 
 **The driver view.** Three states. A write leads to "sending". From "sending" one step without a write leads to "done". Otherwise "ready".
 
@@ -97,7 +97,7 @@ Read them in this order.
 ## 7. How the results are checked
 
 - **Expected results come before the run.** Each scenario test states the trace, all minimal explanations and the greedy result as derived on paper. During the build this caught a real modelling error in the wind park model (decision D13).
-- **Independent oracles.** Engine S must agree with two solver-free checkers on every test instance, and its explanations are compared with the brute-force set of minimal explanations. Every satisfying run the solver returns is replayed without the solver.
+- **Independent oracles.** Engine S must agree with the layered checker on every test instance, and with the trace enumerator wherever the instance is small enough for it (the random instances and the UART scenarios with a single write). Its explanations are compared with the brute-force set of minimal explanations. Every satisfying run the solver returns is replayed without the solver.
 - **Planted faults.** `scripts/planted_faults.py` passes deliberately wrong models, missing assumptions and wrong bounds to the same check functions and requires them to fail.
 - **Two methods for every number.** `scripts/recompute_from_logs.py` recomputes each quoted number from the stored logs without importing the package.
 - **Gates.** `scripts/gate.sh N` runs all checks of a phase and logs the result in `docs/VERIFICATION.md`.
@@ -108,7 +108,7 @@ Read them in this order.
 2. Run the one command and read its output next to section 5:
 
    ```sh
-   .venv/bin/python -m selfx uart:flow_blocked
+   make explain S=uart:flow_blocked
    ```
 
 3. Read `src/selfx/cases/uart.py` from top to bottom (5 minutes). Then the function `explain` in `src/selfx/engine_s.py` (5 minutes).
@@ -128,17 +128,17 @@ Read them in this order.
 4. **What is the difference between hard and soft assumptions?** Hard ones always hold: what the addressee expects, the wiring and the target. Soft ones are the explainer's conditions and are the only candidates for an explanation.
 5. **What is an unsatisfiable core?** A subset of the assumed switch literals that is already contradictory with the formula. It need not be minimal or unique.
 6. **Why can the greedy result be not minimal?** Because the core may contain assumptions that are not needed for the conflict, and because two cores can share an assumption. In both cases an assumption is removed that a later removal makes redundant.
-7. **How do you know your engine is right?** It agrees with two solver-free checkers and a brute-force search on random instances and on all scenarios, and every model it returns is replayed without the solver.
+7. **How do you know your engine is right?** On random instances it agrees with two solver-free checkers and a brute-force search. On the scenarios it agrees with the layered checker and the brute-force search, and with the trace enumerator where the scenario is small enough. Every model it returns is replayed without the solver.
 8. **Why two solver-free checkers?** The trace enumerator is the definition written as code and only works for tiny instances. The layered search is fast enough for the case studies. They check each other.
 9. **Why is the layered search correct?** Every assumption here constrains single steps. So whether a step is allowed depends only on the step number, the joint state and the joint input, and reachable state sets can be computed step by step.
-10. **What did you reproduce from the DATE paper?** The method. For the wind park case I built my own model from the paper's description, and the engine returns the explanation the paper reports. I did not reproduce the authors' model or their numbers.
-11. **What is your own contribution?** A small new use case (a UART transmitter and its driver), the comparison of the greedy choice with all minimal explanations on it, and the checking infrastructure. It is an exercise, not a research result.
+10. **What was taken from the DATE paper?** The method, reimplemented from the description. The wind park model here is a reconstruction from the paper's prose, and the engine returns the explanation the paper reports on it. The authors' model and their numbers are not reproduced.
+11. **What does this repository add?** A small new use case (a UART transmitter and its driver), the comparison of the greedy choice with all minimal explanations on it, and the checking infrastructure. It is an exercise, not a research result.
 12. **Why a UART?** It is a simple device where the hardware knows things the driver does not: enable bit, clock, flow control. That is the situation in which a hardware explanation for low-level software makes sense.
 13. **How big is an explanation?** As a subset of n soft assumptions it needs n bits. As an index into a table of the distinct explanations that both sides hold it needs the logarithm of the table size, rounded up.
-14. **What would real-time use look like?** [3] proposes to precompute explanations for anticipated situations. Here a table for a small family of situations is computed offline and a lookup replaces the solver at run time.
+14. **What would real-time use look like?** [3] names precomputed explanations for anticipated situations as a plan. Here a table for a small family of situations is computed offline and a lookup replaces the solver at run time.
 15. **What do the timings mean?** They are Python measurements on a virtual machine. They show that building the formulas dominates at these sizes. They are not comparable with the papers and say nothing about hardware.
-16. **What is the bound k and how do you choose it?** The number of steps that are unrolled. For each scenario it is the earliest step count at which the driver's expectation and the device differ. A test checks that smaller bounds are consistent.
+16. **What is the bound k and how is it chosen?** The number of steps that are unrolled. For each UART scenario it is the earliest step count at which the driver's expectation and the device differ, and a test checks that smaller bounds are consistent. For the wind park it is seven, the bound of the smallest configuration in Table III of [3]. There the mismatch can be explained from bound five on, and shorter bounds give a hard conflict.
 17. **What happens if the hard assumptions contradict each other?** No removal of soft assumptions can help. The engine reports this as a separate outcome. In the wind park model it happens for bounds that are too short to reach normal operation.
 18. **Why three core modes?** z3's default cores were far from minimal, which hid the behaviour of the greedy choice. So there is one mode with z3's own minimisation and one with a deterministic reduction over the soft assumptions.
 19. **What are the main limitations?** The paper [3] was read through a tool. The wind park model is a reconstruction. Assumptions are single-step conditions. The UART model is coarse. [1] is not implemented.
-20. **What would you do next?** Implement the model-based approach of [1] on the same use case and compare. Look at what a table-based explanation costs in real hardware. Extend assumptions to conditions over several steps.
+20. **What could come next?** Implement the model-based approach of [1] on the same use case and compare. Look at what a table-based explanation costs in real hardware. Extend assumptions to conditions over several steps.

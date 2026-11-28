@@ -5,7 +5,7 @@ The papers are the authority. Where these notes and a paper disagree, the paper 
 
 ## [3] Alkhiyami, Martino, Fey (DATE 2026)
 
-Read through a text reading tool, not on the typeset pages (see `SOURCES.md`). Section 3 of these notes lists what a reader with the PDF should check by eye.
+Read through a text reading tool, not on the typeset pages (see `SOURCES.md`). Section 4 of these notes lists what a reader with the PDF should check by eye.
 
 ### 1. What the paper does
 
@@ -24,14 +24,14 @@ Read through a text reading tool, not on the typeset pages (see `SOURCES.md`). S
 - Explanation target (Sec. IV): T is a subset of Gamma_C. Sec. IV-B gives the form "both models end in the same state at step k".
 - Explanation (Sec. IV-A): if T cannot be achieved, a minimal subset E of Gamma_E whose removal lets T be achieved.
 - Weights (Sec. IV-A): a function from Gamma_E to the natural numbers. The paper calls the values penalties for removed assumptions.
-- Formalisation (Sec. IV-B, Eq. 4 to 7): the joint unrolling is the conjunction of both unrollings. All three assumption classes are conjoined. If the result is satisfiable, no explanation is needed. If it is unsatisfiable, the highest-weighted soft assumption inside an unsatisfiable core is selected (Eq. 7 uses argmax). The paper says that cores can overlap, need not be minimal and need not be unique, and that it therefore uses a greedy approximation over one core.
+- Formalisation (Sec. IV-B, Eq. 4 to 7): the joint unrolling is the conjunction of both unrollings. All three assumption classes are conjoined. If the result is satisfiable, no explanation is needed. If it is unsatisfiable, the highest-weighted soft assumption inside an unsatisfiable core is selected (Eq. 7 uses argmax). After Eq. 7 the paper says that several minimal cores can exist, that these cores "may not overlap", and that the solver may return a core that is not minimal. It handles this with a greedy approach over one core.
 - Algorithm (Sec. V), in our words:
   1. Start with an empty explanation.
   2. Build the joint unrolling with all assumptions.
   3. While the solver answers "unsatisfiable": take the soft assumptions that occur in the unsatisfiable core, order them by weight, move the highest-weighted one into the explanation, and check again without the assumptions in the explanation.
   4. Return the explanation.
 - Properties claimed (Sec. V): the explanation is causal (the removed assumptions are linked to the inconsistency) and counterfactual (without them consistency is restored).
-- Open points named by the authors: several minimal explanations can exist and the algorithm picks one by a heuristic order, exploring all of them is future work (Sec. V). Solving the bounded instances at run time is not feasible for real-time use, so the authors propose to store precomputed explanations for anticipated situations (Sec. VIII).
+- Open points named by the authors: several minimal explanations can exist and the algorithm picks one by a heuristic order, exploring all of them is future work (Sec. V). Solving the bounded instances at run time is not feasible for real-time use, so the authors plan to explore storing precomputed explanations for anticipated situations (Sec. VIII).
 
 ### 3. Case studies and reported results
 
@@ -49,6 +49,7 @@ Read through a text reading tool, not on the typeset pages (see `SOURCES.md`). S
 3. Sec. IV-A: that weights are described as penalties and that Eq. 7 and the listing take the highest weight first.
 4. Sec. V: the algorithm listing has the steps given above and no loop over k.
 5. Sec. IV-B: the form of the target constraint (equal final states).
+6. Sec. IV-B after Eq. 7: the sentence about several minimal cores and whether they overlap.
 
 ### 5. Points we are unsure about
 
@@ -82,7 +83,7 @@ Read in full on the pages.
   - a's own output is valid and the belief predicts a valid output: take the transition, update both states.
   - a's own output is valid and the belief predicts `none`: adapt the belief once the real output is observed.
   - a's own output is valid and the belief predicts `err`: ask b to verify the belief and whether to avoid.
-  - a's own output is `err`: run the error-avoidance search. If a path is found, explain that input i leads to an error and propose the path. If the search met unknown transitions, ask b to explain its behaviour. Otherwise tell b that no error-free path is known.
+  - a's own output is `err`: run the error-avoidance search. If a path is found, explain that input i leads to an error and propose the path. If the search met unknown transitions, ask b to explain its behaviour. Otherwise send b an explanation request to confirm that there is no error-free path.
 - Valid transition (Sec. III-D): a's external and shared outputs are not `err`, and the belief's output for a's shared output is neither `err` nor `none`.
 - Algorithm 1 (Sec. III-D): breadth-first search over the composed state space from the current state with a visited set and a queue of (state, path) pairs. A dequeued entry whose path has length at least k is returned as (ok, path). For every input of a, candidates with an `err` output are skipped, candidates whose belief output is `none` set a flag and are skipped, and unvisited successors are enqueued. When the queue is empty the result is (fail, unknown) if the flag is set and (fail, noPath) otherwise.
 - Cost for deterministic models (Sec. V): the product of the two state counts and a's input alphabet size.
@@ -99,7 +100,7 @@ Read in full on the pages.
 ### 5. Points we are unsure about
 
 - V1. Algorithm 1 iterates over all inputs of a. An input has a shared part that, by Definition 2, comes from the partner's previous output. The listing does not show how the shared part of candidate inputs is restricted. The narrative of Sec. IV-B uses the belief's predicted output as the next shared input.
-- V2. With the listing as we read it, a state is enqueued at most once, so a returned path never revisits a composed state. The early belief of Fig. 4 has one state and a has three, so the composition has three states. A literal implementation then returns a path only for k = 1 from the state of Sec. IV-B. The paper reports a path of length 3. We do not know how the authors' implementation counts length or treats revisits. This needs the authors' code or a statement from them, and we make no claim about it.
+- V2. Hand analysis only, not implemented. With the listing as we read it, a state is enqueued at most once, so a returned path never revisits a composed state. The early belief of Fig. 4 has one state and a has three, so the composition has three states. A literal implementation then returns a path only for k = 1 from the state of Sec. IV-B. The paper reports a path of length 3. We do not know how the authors' implementation counts length or treats revisits. This needs the authors' code or a statement from them, and we make no claim about it.
 - V2a. Hand analysis only, not implemented: if the search state also holds the pending shared input (the partner's last predicted output) and only the external part of an input is varied, the path P0, P1, P1 of length 3 exists from the state of Sec. IV-B and starts with the relaxed demand that the paper describes. This is one reading under which the reported length comes out. We do not know whether it is the authors' reading.
 - V3. The horizon k used in Sec. IV-B is not stated.
 - V4. The requested input is an argument of Algorithm 1 but is not used in the listing body.
