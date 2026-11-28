@@ -43,13 +43,14 @@ jobs:
       - name: External links
         uses: lycheeverse/lychee-action@v2
         with:
-          # 403 and 429: publisher sites answer automated requests this way.
+          # 202, 403 and 429: publisher and index sites (IEEE Xplore behind the
+          # DOI links, dblp) answer automated requests this way.
           # The DATE proceedings host answered "not found" to a browser while
           # the paper was readable through another client (see docs/SOURCES.md).
           # The repository's own pages are not reachable while it is private.
           args: >-
             --no-progress
-            --accept 200,206,403,429
+            --accept 200,202,206,403,429
             --exclude 'past\.date-conference\.com'
             --exclude 'github\.com/can-yazicioglu/hw-sw-self-explanation'
             README.md docs/*.md
