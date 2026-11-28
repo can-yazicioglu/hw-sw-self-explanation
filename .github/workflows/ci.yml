@@ -29,6 +29,7 @@ jobs:
         run: |
           .venv/bin/python scripts/planted_faults.py mealy
           .venv/bin/python scripts/planted_faults.py engine
+          .venv/bin/python scripts/planted_faults.py internals
           .venv/bin/python scripts/planted_faults.py uart
 
   links:

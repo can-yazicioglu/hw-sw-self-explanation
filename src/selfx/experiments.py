@@ -27,12 +27,18 @@ WEIGHT_RANGE = (1, 4)
 
 
 def scenario_instances() -> list[tuple[str, Instance, int]]:
-    """(key, instance, bound) for every scenario of the repository."""
+    """(key, instance, bound) for every mismatch scenario of the repository.
+
+    In a mismatch scenario all assumptions except the explanation target can
+    hold together: something really happens, and it is not what the addressee
+    expects. The wind park variant with high wind and low battery is not in
+    this list, because there the explainer's own assumptions contradict each
+    other (two rules demand different next states). It is kept as an engine
+    test in tests/test_windpark.py."""
     k = windpark.BASELINE_BOUND
     items = [
         ("windpark:high_wind", windpark.instance(), k),
         ("windpark:low_battery", windpark.instance(wind="below", battery="low"), k),
-        ("windpark:high_wind_low_battery", windpark.instance(battery="low"), k),
     ]
     items += [(f"uart:{s.key}", uart.instance(s), s.bound) for s in uart.SCENARIOS]
     return items
@@ -89,9 +95,11 @@ def weight_sweep(runs: int = SWEEP_RUNS, seed: int = SWEEP_SEED) -> list[dict]:
     computed once per scenario and logged in one extra record per scenario.
     Otherwise one record per (scenario, weights, core mode).
     """
-    rng = random.Random(seed)
     records = []
     for key, inst, k in scenario_instances():
+        # One generator per scenario, so that the weights of a scenario do not
+        # depend on which other scenarios exist.
+        rng = random.Random(f"{seed}/{key}")
         truth = bruteforce.minimal_explanations(inst, k)
         minimal = _sorted_sets(truth.sets)
         soft = sorted(a.name for a in inst.soft)

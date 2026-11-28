@@ -58,18 +58,6 @@ def headline(scenarios: dict, table: dict, sweep: dict) -> dict:
             if set(s["greedy"]["solver"]["cores"][0])
             == set(s["soft_assumptions"]) | set(s["hard_assumptions"])
         ),
-        "burst_minimised_core": {
-            "hard_in_core": len(
-                set(scenarios["uart:burst_blocked"]["greedy"]["solver_min"]["cores"][0])
-                & set(scenarios["uart:burst_blocked"]["hard_assumptions"])
-            ),
-            "hard_total": len(scenarios["uart:burst_blocked"]["hard_assumptions"]),
-            "soft_in_core": len(
-                set(scenarios["uart:burst_blocked"]["greedy"]["solver_min"]["cores"][0])
-                & set(scenarios["uart:burst_blocked"]["soft_assumptions"])
-            ),
-            "soft_total": len(scenarios["uart:burst_blocked"]["soft_assumptions"]),
-        },
         "sweep_runs": sum(cell["reduced"]["runs"] for cell in sweep.values()),
         "sweep_minimal": {m: sum(cell[m]["minimal"] for cell in sweep.values()) for m in modes},
         "sweep_smallest": {m: sum(cell[m]["smallest"] for cell in sweep.values()) for m in modes},
@@ -159,8 +147,9 @@ def timings(reps: int, warmup: int) -> dict:
     """Wall-clock times per scenario.
 
     "build": constructing the unrolled formulas (Python and z3 objects).
-    "greedy_*": one greedy explanation on a prebuilt unrolling, fresh solver.
-    "all_minimal": all minimal explanations on a prebuilt unrolling.
+    "greedy_*": one greedy explanation on a prebuilt unrolling. This includes
+    copying the formulas into a new solver context.
+    "all_minimal": all minimal explanations on a prebuilt unrolling, likewise.
     An explanation from scratch costs build plus the method.
     """
     samples: dict = {}
@@ -232,6 +221,14 @@ def main() -> None:
         if not path.is_file() or path.read_text(encoding="utf-8") != text:
             print(f"DIFFERS: {path.relative_to(ROOT)}")
             failed = True
+    # No stale files: the result folders hold exactly what this script writes.
+    expected = {(RESULTS / name).resolve() for name in files} | {RESULTS / "timings.json"}
+    present = {
+        p for folder in (RESULTS, ROOT / "figures") for p in folder.rglob("*") if p.is_file()
+    }
+    for path in sorted(present - expected):
+        print(f"STALE FILE: {path.relative_to(ROOT)}")
+        failed = True
     committed = json.loads((RESULTS / "timings.json").read_text(encoding="utf-8"))
     fresh = timings(CHECK_REPS, CHECK_WARMUP)
     for key, cell in fresh["summary_ms"].items():
@@ -244,6 +241,11 @@ def main() -> None:
                     f"{stats['median']:.2f} ms, committed {old:.2f} ms"
                 )
                 failed = True
+    look_old = committed["summary_table_lookup_ns"]["median"]
+    look_ratio = fresh["summary_table_lookup_ns"]["median"] / look_old
+    if not (1 / TIMING_TOLERANCE <= look_ratio <= TIMING_TOLERANCE):
+        print("TIMING OUT OF TOLERANCE: table lookup")
+        failed = True
     if failed:
         sys.exit(1)
     print(

@@ -1,19 +1,19 @@
 {
  "uart:burst_blocked": {
   "reduced": {
-   "minimal": 85,
+   "minimal": 76,
    "runs": 100,
-   "smallest": 38
+   "smallest": 41
   },
   "solver": {
-   "minimal": 15,
+   "minimal": 25,
    "runs": 100,
-   "smallest": 12
+   "smallest": 15
   },
   "solver_min": {
-   "minimal": 52,
+   "minimal": 86,
    "runs": 100,
-   "smallest": 23
+   "smallest": 51
   }
  },
  "uart:disabled": {
@@ -23,9 +23,9 @@
    "smallest": 100
   },
   "solver": {
-   "minimal": 10,
+   "minimal": 13,
    "runs": 100,
-   "smallest": 10
+   "smallest": 13
   },
   "solver_min": {
    "minimal": 100,
@@ -40,9 +40,9 @@
    "smallest": 100
   },
   "solver": {
-   "minimal": 14,
+   "minimal": 15,
    "runs": 100,
-   "smallest": 14
+   "smallest": 15
   },
   "solver_min": {
    "minimal": 100,
@@ -57,9 +57,9 @@
    "smallest": 100
   },
   "solver": {
-   "minimal": 46,
+   "minimal": 50,
    "runs": 100,
-   "smallest": 46
+   "smallest": 50
   },
   "solver_min": {
    "minimal": 100,
@@ -74,9 +74,9 @@
    "smallest": 100
   },
   "solver": {
-   "minimal": 18,
+   "minimal": 15,
    "runs": 100,
-   "smallest": 18
+   "smallest": 15
   },
   "solver_min": {
    "minimal": 100,
@@ -91,9 +91,9 @@
    "smallest": 100
   },
   "solver": {
-   "minimal": 34,
+   "minimal": 33,
    "runs": 100,
-   "smallest": 34
+   "smallest": 33
   },
   "solver_min": {
    "minimal": 100,
@@ -108,26 +108,9 @@
    "smallest": 100
   },
   "solver": {
-   "minimal": 64,
+   "minimal": 71,
    "runs": 100,
-   "smallest": 64
-  },
-  "solver_min": {
-   "minimal": 100,
-   "runs": 100,
-   "smallest": 100
-  }
- },
- "windpark:high_wind_low_battery": {
-  "reduced": {
-   "minimal": 100,
-   "runs": 100,
-   "smallest": 100
-  },
-  "solver": {
-   "minimal": 65,
-   "runs": 100,
-   "smallest": 65
+   "smallest": 71
   },
   "solver_min": {
    "minimal": 100,
@@ -142,9 +125,9 @@
    "smallest": 100
   },
   "solver": {
-   "minimal": 50,
+   "minimal": 57,
    "runs": 100,
-   "smallest": 50
+   "smallest": 57
   },
   "solver_min": {
    "minimal": 100,

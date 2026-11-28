@@ -108,15 +108,11 @@ def block_sweep() -> str:
             f"| {label} | {h['sweep_minimal'][mode]} of {runs} "
             f"| {h['sweep_smallest'][mode]} of {runs} |"
         )
-    b = h["burst_minimised_core"]
     lines += [
         "",
         f"Core sizes with the default weights: in {h['default_core_holds_every_assumption']} of "
         f"{h['scenarios']} scenarios the default z3 core of the opening round held every "
-        "assumption of the instance. In `uart:burst_blocked` the core minimised by z3 held "
-        f"{b['hard_in_core']} of the {b['hard_total']} hard assumptions and {b['soft_in_core']} "
-        f"of the {b['soft_total']} soft ones, while a conflict needs only two soft ones "
-        "together with all hard ones.",
+        "assumption of the instance.",
     ]
     return "\n".join(lines)
 

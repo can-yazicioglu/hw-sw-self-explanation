@@ -1,33 +1,27 @@
 {
- "burst_minimised_core": {
-  "hard_in_core": 3,
-  "hard_total": 5,
-  "soft_in_core": 3,
-  "soft_total": 6
- },
  "default_core_holds_every_assumption": 6,
  "greedy_minimal": {
-  "reduced": 9,
-  "solver": 3,
+  "reduced": 8,
+  "solver": 2,
   "solver_min": 8
  },
  "greedy_smallest": {
-  "reduced": 8,
-  "solver": 3,
-  "solver_min": 8
+  "reduced": 7,
+  "solver": 2,
+  "solver_min": 7
  },
- "scenarios": 9,
- "scenarios_with_several_minimal": 5,
+ "scenarios": 8,
+ "scenarios_with_several_minimal": 4,
  "sweep_minimal": {
-  "reduced": 885,
-  "solver": 316,
-  "solver_min": 852
+  "reduced": 776,
+  "solver": 279,
+  "solver_min": 786
  },
- "sweep_runs": 900,
+ "sweep_runs": 800,
  "sweep_smallest": {
-  "reduced": 838,
-  "solver": 313,
-  "solver_min": 823
+  "reduced": 741,
+  "solver": 269,
+  "solver_min": 751
  },
  "table_distinct_explanations": 8,
  "table_explained": 26,

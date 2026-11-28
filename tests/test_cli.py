@@ -16,7 +16,7 @@ def test_list(capsys):
     main(["--list"])
     out = capsys.readouterr().out
     assert "uart:flow_blocked (bound 2)" in out and "windpark:high_wind (bound 7)" in out
-    assert len(out.strip().splitlines()) == 9
+    assert len(out.strip().splitlines()) == 8
 
 
 def test_show_flow_blocked(capsys):
@@ -27,6 +27,29 @@ def test_show_flow_blocked(capsys):
     assert "  {cts}\n  {ctsen}\n" in out
     assert "core mode reduced    -> {cts} (minimal" in out
     assert out.rstrip().endswith("CTS is deasserted.")
+
+
+def test_every_scenario_can_be_shown(capsys):
+    from selfx.experiments import scenario_instances
+
+    for key, _, bound in scenario_instances():
+        main([key])
+        out = capsys.readouterr().out
+        assert f"Scenario {key}, bound k = {bound}" in out
+        assert "What happens" in out and "core mode reduced" in out
+
+
+def test_a_contradictory_instance_is_reported_not_crashed(capsys, monkeypatch):
+    # Found in review: the variant whose soft assumptions contradict each
+    # other crashed the command line.
+    import selfx.__main__ as cli
+    from selfx.cases import windpark
+
+    monkeypatch.setattr(
+        cli, "scenario_instances", lambda: [("variant", windpark.instance(battery="low"), 7)]
+    )
+    main(["variant"])
+    assert "No run satisfies all assumptions except the target" in capsys.readouterr().out
 
 
 def test_unknown_scenario_and_usage():

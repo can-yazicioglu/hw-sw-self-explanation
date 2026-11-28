@@ -134,3 +134,132 @@ def test_reduced_mode_does_not_depend_on_the_solver_seed(inst, k):
         second.explanation,
         second.cores,
     )
+
+
+# -- added after review round 1 -------------------------------------------------------
+
+
+def check_same_semantics(consistent=engine_s.is_consistent) -> None:
+    """`Same` compares values, not positions in the two domains. By hand:
+    A's output domain is (0, 1), E's is (1, 0, 2). Value 1 has position 1 in
+    A's domain and position 0 in E's. Value 0 has position 0 in A's domain."""
+    from selfx.mealy import Alphabet, Mealy
+    from selfx.spec import Assumption, Instance, Same, last, out
+
+    def constant(name, domain, value):
+        return Mealy.from_function(
+            name,
+            ("s",),
+            "s",
+            Alphabet.of(x=(0,)),
+            Alphabet.of(o=domain),
+            lambda s, i: (s, {"o": value}),
+        )
+
+    def inst(a_value, e_value):
+        target = Assumption("T", "C", Same(out("A", "o"), out("E", "o")), last())
+        machines = (("A", constant("A", (0, 1), a_value)), ("E", constant("E", (1, 0, 2), e_value)))
+        return Instance("same", machines, (target,))
+
+    assert consistent(inst(1, 1), 1)  # equal values, different positions
+    assert consistent(inst(0, 0), 1)
+    assert not consistent(inst(0, 1), 1)  # different values, equal positions
+    assert not consistent(inst(1, 0), 1)
+
+
+def test_same_compares_values_not_positions_by_hand():
+    check_same_semantics()
+    check_same_semantics(lambda inst, k: explicit.consistent(inst, k))
+    check_same_semantics(lambda inst, k: explicit.enumerate_traces(inst, k) is not None)
+
+
+def test_greedy_choice_by_hand():
+    weight = {"a": 1, "b": 3, "c": 3, "d": 2}
+    assert engine_s.choose(["a", "d"], weight) == "d"  # highest weight
+    assert engine_s.choose(["c", "b", "a"], weight) == "b"  # tie: smallest name
+    assert engine_s.choose(["a"], weight) == "a"
+
+
+def test_names_with_dots_do_not_collide():
+    # Found in review: role "A" with field "in.c" and role "A.in" with field
+    # "c" must be different variables. By hand: the two inputs are
+    # independent, so pinning them to different values is consistent.
+    from selfx.mealy import Alphabet, Mealy
+    from selfx.spec import Assumption, Eq, Instance, inp
+
+    def machine(name, field):
+        ab = Alphabet.of(**{field: (0, 1)})
+        return Mealy.from_function(
+            name, ("s",), "s", ab, Alphabet.of(o=(0,)), lambda s, i: (s, {"o": 0})
+        )
+
+    inst = Instance(
+        "dots",
+        (("A", machine("A", "in.c")), ("A.in", machine("A.in", "c"))),
+        (
+            Assumption("H0", "A", Eq(inp("A", "in.c"), 0)),
+            Assumption("H1", "A", Eq(inp("A.in", "c"), 1)),
+        ),
+    )
+    assert explicit.consistent(inst, 1) and explicit.enumerate_traces(inst, 1) is not None
+    assert engine_s.is_consistent(inst, 1)
+    assert engine_s.explain(inst, 1).status == "consistent"
+
+
+def _outcome(res):
+    return (res.status, res.explanation, res.cores)
+
+
+def test_results_do_not_depend_on_what_was_solved_before():
+    # Found in review: with one shared solver context, identical calls gave
+    # different cores. Every solver now has a context of its own.
+    from selfx.cases import uart
+
+    inst = uart.instance(uart.BY_KEY["burst_blocked"])
+    other = uart.instance(uart.BY_KEY["late_enable"])
+    base = engine_s.Encoding(inst, 3)
+    for mode in engine_s.CORE_MODES:
+        first = _outcome(engine_s.explain(inst, 3, core_mode=mode))
+        for filler in engine_s.CORE_MODES:  # unrelated solving in between
+            engine_s.explain(other, 4, core_mode=filler)
+        assert _outcome(engine_s.explain(inst, 3, core_mode=mode)) == first
+        for _ in range(3):  # and a prebuilt unrolling changes nothing
+            assert _outcome(engine_s.explain(inst, 3, core_mode=mode, base=base)) == first
+
+
+@settings(max_examples=60)
+@given(instances(), st.integers(0, 3), st.sampled_from(engine_s.CORE_MODES))
+def test_repeated_and_prebuilt_runs_give_the_same_result(inst, k, mode):
+    first = _outcome(engine_s.explain(inst, k, core_mode=mode))
+    base = engine_s.Encoding(inst, k)
+    assert _outcome(engine_s.explain(inst, k, core_mode=mode, base=base)) == first
+    assert _outcome(engine_s.explain(inst, k, core_mode=mode, base=base)) == first
+    assert _outcome(engine_s.explain(inst, k, core_mode=mode)) == first
+
+
+@settings(max_examples=150)
+@given(instances(), st.integers(0, 3))
+def test_cores_minimised_by_the_solver_are_minimal(inst, k):
+    # In mode solver_min every core is unsatisfiable on its own and loses
+    # that property when any one assumption is dropped (solver-free check).
+    res = engine_s.explain(inst, k, core_mode="solver_min")
+    names = [a.name for a in inst.assumptions]
+
+    def consistent(subset):
+        return explicit.consistent(inst, k, [n for n in names if n not in subset])
+
+    for core in res.cores:
+        assert not consistent(core)
+        for dropped in core:
+            assert consistent([n for n in core if n != dropped])
+
+
+def test_base_must_fit_for_all_minimal_explanations_too():
+    from selfx.cases import uart
+
+    disabled = uart.instance(uart.BY_KEY["disabled"])
+    no_clock = uart.instance(uart.BY_KEY["no_clock"])
+    base = engine_s.Encoding(disabled, 2)
+    assert engine_s.all_minimal_explanations(disabled, 2, base).sets == (frozenset({"txen"}),)
+    with pytest.raises(ValueError):
+        engine_s.all_minimal_explanations(no_clock, 2, base)

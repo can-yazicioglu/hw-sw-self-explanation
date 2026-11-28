@@ -77,7 +77,70 @@ def _bound4_is_hard_conflict(inst) -> None:
     assert engine_s.explain(inst, 4, core_mode="reduced").status == "hard_conflict"
 
 
-GROUPS = {"engine": engine}
+def internals() -> list[bool]:
+    """Faults planted in engine S and in the oracle themselves (not in a model)."""
+    from selfx import engine_s, explicit
+    from selfx.spec import Implies, Same
+    from tests.test_engine_s import check_same_semantics
+    from tests.test_uart import check_scenario
+    from tests.test_windpark import check_windpark
+
+    results = []
+
+    # 1. The greedy step takes the lightest assumption instead of the heaviest.
+    original_choose = engine_s.choose
+    engine_s.choose = lambda candidates, weight: min(candidates, key=lambda n: (weight[n], n))
+    try:
+        results.append(
+            _expect_caught(
+                "engine S that removes the lightest assumption of the core",
+                lambda: check_scenario("flow_blocked"),
+            )
+        )
+    finally:
+        engine_s.choose = original_choose
+
+    # 2. The encoding compares positions in the domains instead of values.
+    original_compile = engine_s.Encoding._compile
+
+    def wrong_compile(self, formula, t):
+        if isinstance(formula, Same):
+            return self._ref(formula.left, t)[0] == self._ref(formula.right, t)[0]
+        return original_compile(self, formula, t)
+
+    engine_s.Encoding._compile = wrong_compile
+    try:
+        results.append(
+            _expect_caught(
+                "engine S that compares domain positions instead of values",
+                lambda: check_same_semantics(),
+            )
+        )
+    finally:
+        engine_s.Encoding._compile = original_compile
+
+    # 3. The oracle evaluates an implication as its converse.
+    original_holds = explicit.holds
+
+    def wrong_holds(formula, lookup):
+        if isinstance(formula, Implies):
+            return (not wrong_holds(formula.right, lookup)) or wrong_holds(formula.left, lookup)
+        return original_holds(formula, lookup)
+
+    explicit.holds = wrong_holds
+    try:
+        results.append(
+            _expect_caught(
+                "solver-free oracle that reads an implication backwards",
+                lambda: check_windpark(),
+            )
+        )
+    finally:
+        explicit.holds = original_holds
+    return results
+
+
+GROUPS = {"engine": engine, "internals": internals}
 
 
 def uart() -> list[bool]:

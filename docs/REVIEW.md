@@ -1,3 +1,47 @@
 # Review log
 
 Fresh-eyes reviews by a reviewer that sees only the repository. Each round lists its findings and what was done about them.
+
+Rounds 1 and 2 ran side by side on commit `e768396`. Each reviewer had a fresh clone and nothing else. The reviewer of round 2 also had the PDF of [1] and read [3] through the same kind of reading tool as the build.
+
+## Round 2: every sentence of the README and the explainer against evidence and papers
+
+Reviewed: `README.md`, `docs/EXPLAINER.md`, `REPORT.md`, `docs/PAPER_NOTES.md`, `docs/CLAIMS.md`, with [1] read in full on the pages and [3] through 14 targeted questions.
+
+| No | Severity | Finding | What was done |
+|---|---|---|---|
+| 2.1 | material | The README, claim C11 and the notes said that [3] notes that cores can overlap and calls the greedy choice an approximation. The paper says that several minimal cores can exist, that they "may not overlap", and that the solver may return a larger core, and it speaks of a greedy approach. | Corrected in all three places. The overlap of two cores is now stated as our own observation. The sentence was added to the check-by-eye list. |
+| 2.2 | material | The documented command `.venv/bin/python -m selfx ...` failed after `make setup`, because the package is not installed. | New target `make explain S=...` that sets the path. Documents changed. A test runs the command, the CI runs it, and the README check rejects the old form. |
+| 2.3 | material | The README did not say that two of the three wind park rows are our own variants. | Stated under the table and backed by claim C42. |
+| 2.4 | material | Explainer, question 16: the rule for the bound was wrong for the wind park case. | Corrected: the UART rule, and for the wind park the bound of the smallest configuration in Table III of [3]. |
+| 2.5 | material | "Two solver-free checkers on all scenarios" was overstated. The trace enumerator runs on random instances and on the four single-write UART scenarios. | Wording corrected in the explainer, the report, the plan and claim C32. |
+| 2.6 | minor | "Derived by hand before the engine ran" cannot be verified from the repository. | The README now says that the expectations were derived by hand and are written down in the tests. The report lists the order of events as something that must not be claimed as checkable. |
+| 2.7 | minor | The README did not disclose that the bound comes from Table III, that Table III lists ten turbine states against our eleven, and that the printed core differs from ours. | One neutral paragraph added, claims C43 and C44. |
+| 2.8 | minor | [2] was called the framework that [1] and [3] build on. [3] "proposes" precomputed explanations. | Now: [1] and [3] cite [2] as earlier work. [3] names precomputed explanations as a plan. |
+| 2.9 | minor | Results that are not minimal were blamed on ties alone, although the sweep with random weights shows them too. | Wording corrected in the results and limitations sections. |
+| 2.10 | minor | Explainer: "every variable is an integer", "a core is a proof", the device state has a third component. | Corrected. |
+| 2.11 | minor | The claims table had no row for three README statements, and "every number" was too wide for the model sizes. | Rows C39 to C41 added. The report now says "every result number" and names the tests for the model sizes. |
+| 2.12 | minor | Notes: a wrong section number, one imprecise sentence about Figure 1 of [1], and V2 not labelled as hand analysis. | Corrected. |
+| 2.13 | minor | "Reproduced" in a heading and in question 10. | Now "reimplemented". |
+
+Confirmed by the reviewer: every generated README block matches the result files (own recomputation). The worked scenario of the explainer was re-derived by hand and equals the program output. The three predictions of the 30-minute path hold. The notes on [1] are accurate, and the reasoning in V2 and V2a was verified by hand and with a scratch simulation from the reviewer's own transcription of the figures. The statements about [3] other than 2.1 and 2.8 are supported.
+
+## Round 1: bugs, wrong results, untested paths
+
+Reviewed: all of `src/selfx/`, the tests and the scripts. The reviewer ran the test suite and `make check`, wrote a fuzzer (500 instances with one to three machines, bounds 0 to 3, empty step ranges, reordered and partly overlapping domains, weight 0 and equal weights), re-derived by hand all six UART scenarios, the wind park scenarios and one table entry, and wrote a solver-free reimplementation of the greedy loop with reduced cores.
+
+| No | Severity | Finding | What was done |
+|---|---|---|---|
+| 1.1 | material | The results of the two z3 core modes depended on earlier solver calls in the same process, because all solvers shared z3's default context. Four identical calls for `uart:burst_blocked` returned two different results. Running the table before the scenario report changed a headline number. The stored sweep counts for the minimised core were an artefact of one call order. `make check` replayed one fixed order and could not see this. | Every unrolling now builds its formulas in a context of its own, and every solver gets a new context (decision D24). New tests repeat calls, interleave unrelated solving and compare runs with and without a prebuilt unrolling, as a fixed test and as a property test. All results were regenerated. The README states the dependence and no longer draws a conclusion from a core that z3 happened to return. |
+| 1.2 | material | The documented command did not run after `make setup`. | Same as finding 2.2: `make explain`. |
+| 1.3 | material | The command line crashed on the wind park variant with high wind and low battery. Cause: in that variant the explainer's own assumptions contradict each other, so it is not a mismatch scenario. | The variant is no longer a reported scenario (decision D25). The command line reports the case and does not crash. A test shows every scenario and checks that each one is a mismatch and not a contradiction. |
+| 1.4 | material, low reach | Solver variable names were built from role and field names and collided when those contain dots. Engine S then disagreed with both oracles. | Variables and switch literals are named by a running number (decision D26). The reviewer's case is a regression test. |
+| 1.5 | minor | No test depended on the mode with cores minimised by z3, and none on "smallest". | Property test: in that mode every core is unsatisfiable on its own and loses that when any one assumption is dropped (solver-free check). Hand-derived assertions for "smallest". |
+| 1.6 | minor | The rule "room in the FIFO is judged at the start of the step" was not tested where it matters. | Hand-derived test that writes into a full FIFO in the step in which a slot frees. |
+| 1.7 | minor | The README check ignored number words, bare numbers in code spans, decimals and years. | The check now verifies number words against the code and the results, rejects bare numbers in code spans, and allows years and versions only in citation and version contexts. |
+| 1.8 | minor | The second-method script did not cover runs per scenario, the weight range or the number of repetitions. `--check` ignored the lookup timing and stale files. | Added. Dead code removed. |
+| 1.9 | minor | `all_minimal_explanations` accepted a prebuilt unrolling of a different instance. | The same validation as in `explain`, with a test. |
+| 1.10 | minor | Planted faults existed only in models, none in engine S or the oracle. | Three more: a greedy step that takes the lightest assumption, an encoding that compares domain positions instead of values, an oracle that reads an implication backwards. Each is caught. |
+| 1.11 | minor | Property tests drew different examples in every run. The gate log had no entry for gate 5. One claim said "every core mode" for a test that ran two. | Property tests are derandomised (decision D28). Gate 5 is run. The test runs all three modes. |
+
+Confirmed by the reviewer: the device model matches its description. The hand derivations of all six UART scenarios, the wind park scenarios and one table entry agree with the tests. The fuzzer found no disagreement between engine S and the oracles apart from finding 1.4. The solver-free reimplementation of the greedy loop reproduced every stored result of the reduced core mode. The second-method script does not import the package. A broken test makes a gate fail.

@@ -33,7 +33,7 @@ def check_windpark(make=windpark.instance, k: int = windpark.BASELINE_BOUND) -> 
     truth = bruteforce.minimal_explanations(inst, k)
     assert not truth.hard_conflict
     assert set(truth.sets) == {frozenset({"E.1"}), frozenset({"E.3"})}
-    for mode in ("reduced", "solver"):
+    for mode in engine_s.CORE_MODES:
         res = engine_s.explain(inst, k, core_mode=mode)
         assert res.status == "explained"
         assert res.explanation == ("E.1",)  # the explanation reported in [3]
@@ -90,7 +90,7 @@ def test_model_shape():
 
 def test_reversed_weights_select_the_rule():
     inst = windpark.instance(fact_weight=1, rule_weight=2)
-    for mode in ("reduced", "solver"):
+    for mode in engine_s.CORE_MODES:
         res = engine_s.explain(inst, windpark.BASELINE_BOUND, core_mode=mode)
         assert res.status == "explained" and res.explanation == ("E.3",)
 
@@ -134,7 +134,12 @@ def test_low_battery_variant():
 
 
 def test_high_wind_and_low_battery_variant():
-    # Our variant, by hand: E.3 and E.4 demand two different next states, and
+    # This variant is not a mismatch scenario: the turbine's own assumptions
+    # contradict each other, whatever the park expects. It is kept as a test
+    # of the engine and is not part of the reported scenarios.
+    inst = windpark.instance(wind="above", battery="low")
+    assert explicit.layered(inst, 1, without=[a.name for a in inst.hard]) is None
+    # By hand: E.3 and E.4 demand two different next states, and
     # normal operation needs both triggers switched off. Four minimal
     # explanations of size two. Reduced cores by deletion in name order:
     # round 1 core {E.2, E.4}, pick E.2. Round 2 core {E.1, E.3}, pick E.1.

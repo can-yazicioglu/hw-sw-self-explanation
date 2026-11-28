@@ -76,18 +76,10 @@
     "cores": [
      [
       "A.idle",
-      "A.write1",
+      "A.write0",
+      "C.link",
       "C.target",
       "cts@0",
-      "cts@1",
-      "ctsen"
-     ],
-     [
-      "A.idle",
-      "A.write1",
-      "C.target",
-      "baud",
-      "cts@1",
       "ctsen"
      ],
      [
@@ -101,12 +93,11 @@
     ],
     "explanation": [
      "cts@0",
-     "baud",
      "cts@1"
     ],
-    "is_minimal": false,
+    "is_minimal": true,
     "is_smallest": false,
-    "solver_calls": 4,
+    "solver_calls": 3,
     "status": "explained"
    }
   },
@@ -765,137 +756,6 @@
    ],
    [
     "E.3"
-   ]
-  ],
-  "soft_assumptions": [
-   "E.1",
-   "E.2",
-   "E.3",
-   "E.4"
-  ],
-  "subset_bits": 4,
-  "weights": {
-   "E.1": 2,
-   "E.2": 2,
-   "E.3": 1,
-   "E.4": 1
-  }
- },
- "windpark:high_wind_low_battery": {
-  "all_minimal_solver_calls": 12,
-  "bound": 7,
-  "greedy": {
-   "reduced": {
-    "cores": [
-     [
-      "E.2",
-      "E.4"
-     ],
-     [
-      "E.1",
-      "E.3"
-     ]
-    ],
-    "explanation": [
-     "E.2",
-     "E.1"
-    ],
-    "is_minimal": true,
-    "is_smallest": true,
-    "solver_calls": 10,
-    "status": "explained"
-   },
-   "solver": {
-    "cores": [
-     [
-      "E.1",
-      "E.2",
-      "E.3",
-      "E.4"
-     ],
-     [
-      "A.1",
-      "C.0",
-      "C.2",
-      "E.2",
-      "E.3",
-      "E.4"
-     ]
-    ],
-    "explanation": [
-     "E.1",
-     "E.2"
-    ],
-    "is_minimal": true,
-    "is_smallest": true,
-    "solver_calls": 3,
-    "status": "explained"
-   },
-   "solver_min": {
-    "cores": [
-     [
-      "E.1",
-      "E.2",
-      "E.3",
-      "E.4"
-     ],
-     [
-      "A.1",
-      "C.2",
-      "E.2",
-      "E.4"
-     ]
-    ],
-    "explanation": [
-     "E.1",
-     "E.2"
-    ],
-    "is_minimal": true,
-    "is_smallest": true,
-    "solver_calls": 3,
-    "status": "explained"
-   }
-  },
-  "hard_assumptions": [
-   "A.1",
-   "C.0",
-   "C.1",
-   "C.2"
-  ],
-  "minimal_explanations": [
-   [
-    "E.1",
-    "E.2"
-   ],
-   [
-    "E.1",
-    "E.4"
-   ],
-   [
-    "E.2",
-    "E.3"
-   ],
-   [
-    "E.3",
-    "E.4"
-   ]
-  ],
-  "minimal_explanations_smt": [
-   [
-    "E.1",
-    "E.2"
-   ],
-   [
-    "E.1",
-    "E.4"
-   ],
-   [
-    "E.2",
-    "E.3"
-   ],
-   [
-    "E.3",
-    "E.4"
    ]
   ],
   "soft_assumptions": [

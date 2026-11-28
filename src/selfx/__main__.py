@@ -24,10 +24,14 @@ def show(key: str) -> None:
         kind = f"soft, weight {a.weight}" if a.soft else "hard"
         print(f"  {a.name:10} [{kind}] {a.text}")
     real = explicit.layered(inst, k, without=[target.name])
-    print(f"\nWhat happens (every assumption holds except the target {target.name}):")
-    for role, machine in inst.machines:
-        print(f"  {role} ({machine.name}) states:  " + " -> ".join(map(str, real.states[role])))
-        print(f"  {role} outputs: " + "  ".join("/".join(map(str, o)) for o in real.outputs[role]))
+    if real is None:
+        print(f"\nNo run satisfies all assumptions except the target {target.name}.")
+    else:
+        print(f"\nWhat happens (every assumption holds except the target {target.name}):")
+        for role, _ in inst.machines:
+            print(f"  {role} states:  " + " -> ".join(map(str, real.states[role])))
+            outputs = "  ".join("/".join(map(str, o)) for o in real.outputs[role])
+            print(f"  {role} outputs: {outputs}")
     truth = bruteforce.minimal_explanations(inst, k)
     print("\nAll minimal explanations (solver-free brute force):")
     for s in truth.sets:

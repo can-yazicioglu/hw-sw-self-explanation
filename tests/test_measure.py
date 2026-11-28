@@ -55,7 +55,7 @@ def test_table_entries_restore_consistency():
 
 def test_scenario_report_two_methods_agree():
     report = experiments.scenario_report()
-    assert len(report) == 3 + len(uart.SCENARIOS)
+    assert len(report) == 2 + len(uart.SCENARIOS)
     for key, sc in report.items():
         assert sc["minimal_explanations"] == sc["minimal_explanations_smt"], key
         assert sc["subset_bits"] == len(sc["soft_assumptions"])
@@ -63,18 +63,24 @@ def test_scenario_report_two_methods_agree():
             assert sc["greedy"][mode]["status"] == "explained"
         # The reduced-core results are the hand-derived ones of the scenario tests.
         assert sc["greedy"]["reduced"]["is_minimal"]
+    # "Smallest", by hand: in the burst scenario the greedy result with a
+    # reduced core has two assumptions and {ctsen} has one. In the
+    # flow-control scenario both minimal explanations have one.
+    assert not report["uart:burst_blocked"]["greedy"]["reduced"]["is_smallest"]
+    assert report["uart:flow_blocked"]["greedy"]["reduced"]["is_smallest"]
+    assert report["windpark:high_wind"]["greedy"]["reduced"]["is_smallest"]
 
 
 def test_weight_sweep_is_deterministic_and_summarised_consistently():
-    first = experiments.weight_sweep(runs=3, seed=7)
-    second = experiments.weight_sweep(runs=3, seed=7)
+    first = experiments.weight_sweep(runs=6, seed=7)
+    second = experiments.weight_sweep(runs=6, seed=7)
     assert first == second
-    assert experiments.weight_sweep(runs=3, seed=8) != first
+    assert experiments.weight_sweep(runs=6, seed=8) != first
     summary = experiments.summarise_sweep(first)
     for cell in summary.values():
         for mode in engine_s.CORE_MODES:
-            assert cell[mode]["runs"] == 3
-            assert 0 <= cell[mode]["smallest"] <= cell[mode]["minimal"] <= 3
+            assert cell[mode]["runs"] == 6
+            assert 0 <= cell[mode]["smallest"] <= cell[mode]["minimal"] <= 6
     # Weights never change which explanations are minimal, and in reduced
     # mode the result always restores consistency.
     truth = {r["scenario"]: r["minimal_explanations"] for r in first if "soft" in r}

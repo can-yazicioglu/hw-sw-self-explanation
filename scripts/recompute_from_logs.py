@@ -5,6 +5,8 @@ and raw logs and recomputes the quoted numbers with its own code:
 
 * the sweep counts from the raw log results/raw/sweep.jsonl,
 * "minimal" and "smallest" per scenario from the listed sets alone,
+* runs per scenario and the weight range from the raw log, the number of
+  repetitions from the number of timing samples,
 * the agreement of the two ways to compute all minimal explanations,
 * the table counts and the index width from the table entries,
 * medians and quartiles from the raw timing samples.
@@ -87,18 +89,6 @@ def main() -> None:
         everything,
         headline["default_core_holds_every_assumption"],
     )
-    burst = scenarios["uart:burst_blocked"]
-    core = burst["greedy"]["solver_min"]["cores"][0]
-    expect(
-        "burst scenario, minimised core",
-        {
-            "hard_in_core": sum(n in core for n in burst["hard_assumptions"]),
-            "hard_total": len(burst["hard_assumptions"]),
-            "soft_in_core": sum(n in core for n in burst["soft_assumptions"]),
-            "soft_total": len(burst["soft_assumptions"]),
-        },
-        headline["burst_minimised_core"],
-    )
     expect("number of scenarios", len(scenarios), headline["scenarios"])
     expect(
         "scenarios with several minimal explanations",
@@ -130,6 +120,12 @@ def main() -> None:
             cell["minimal"] += 1
             cell["smallest"] += len(chosen) == min(len(s) for s in sets)
     expect("sweep summary", sweep, stored_sweep)
+    meta = load("meta.json")
+    per_scenario = {cell[m]["runs"] for cell in sweep.values() for m in MODES}
+    expect("runs per scenario and mode", per_scenario, {meta["sweep_runs_per_scenario"]})
+    weights = [w for rec in runs for w in rec["weights"]]
+    expect("weight range seen in the raw log", [min(weights), max(weights)], meta["weight_range"])
+    expect("scenarios in the raw log", sorted(truth), sorted(scenarios))
     for key, sets in truth.items():
         expect(
             f"{key}: sweep log and scenario file list the same minimal explanations",
@@ -176,8 +172,8 @@ def main() -> None:
                 errors.append(
                     f"{label} {name}: recomputed {quantile(ordered, p)}, stored {stored[name]}"
                 )
-        if len(samples) < 30 and label != "check":
-            errors.append(f"{label}: fewer than 30 repetitions")
+        if len(samples) != timings["repetitions"] or len(samples) < 30:
+            errors.append(f"{label}: {len(samples)} samples, stated {timings['repetitions']}")
 
     for key, cell in timings["samples_ms"].items():
         for method, samples in cell.items():

@@ -17,6 +17,13 @@ ties between equal weights are broken by name, a conflict among the hard
 assumptions alone is reported as `hard_conflict`, and the core of each round
 can come from three places (see CORE_MODES).
 
+Solver contexts. Which core z3 returns depends on internal state. All z3
+objects of one process normally live in one shared context, and then the core
+of a run can depend on what was solved before it. To make a result a function
+of the instance, the bound, the mode and the seed, the formulas of an
+unrolling are built in a context of their own, and every solver gets a new
+context into which the formulas are copied.
+
 This module is the only one that imports z3.
 """
 
@@ -52,6 +59,12 @@ class Result:
     core_mode: str
 
 
+def choose(candidates: Collection[str], weight: dict[str, int]) -> str:
+    """The greedy choice: highest weight ([3], Eq. 7 and the listing).
+    Ties go to the smallest name (our rule)."""
+    return min(candidates, key=lambda name: (-weight[name], name))
+
+
 class Encoding:
     """The unrolled instance in z3, with one switch literal per assumption."""
 
@@ -63,52 +76,75 @@ class Encoding:
         self.instance = instance
         self.k = k
         self.calls = 0
+        self._build = z3.Context()  # formulas are built here and never solved here
         self._constraints: list[z3.BoolRef] = []
         self._vars: dict[tuple[str, str, str | None, int], z3.ArithRef] = {}
         for role, machine in instance.machines:
             self._unroll(role, machine)
         self.literals: dict[str, z3.BoolRef] = {}
-        for a in instance.assumptions:
-            literal = z3.Bool(f"assume[{a.name}]")
+        for n, a in enumerate(instance.assumptions):
+            literal = z3.Bool(f"a{n}", self._build)  # the number makes the name unique
             self.literals[a.name] = literal
             body = [self._compile(a.formula, t) for t in a.steps.resolve(k)]
-            self._constraints.append(
-                z3.Implies(literal, z3.And(body) if body else z3.BoolVal(True))
-            )
+            self._constraints.append(z3.Implies(literal, self._and(body), self._build))
         self._new_solver(seed, minimize_core)
 
+    # -- solvers ----------------------------------------------------------------
+
     def _new_solver(self, seed: int, minimize_core: bool) -> None:
-        self.solver = z3.Solver()
+        context = z3.Context()  # a solver never shares a context with another solver
+        self.solver = z3.Solver(ctx=context)
         self.solver.set("random_seed", seed)
         if minimize_core:
             self.solver.set("core.minimize", True)  # z3 reduces its own core
-        self.solver.add(self._constraints)
+        self.solver.add([c.translate(context) for c in self._constraints])
+        self._switch = {name: lit.translate(context) for name, lit in self.literals.items()}
+        self._name_of = {str(lit): name for name, lit in self._switch.items()}
+        self._context = context
 
     def fresh(self, seed: int = 0, minimize_core: bool = False) -> Encoding:
-        """The same formulas in a new solver with no history.
+        """The same formulas in a new solver with a new context.
 
         Building the formulas is the slow part in Python. Experiments that run
         many explanations on one unrolling (for example with different
         weights, which are not part of the formulas) build it once and take a
-        fresh solver for every run, so that no run can influence another."""
+        fresh solver for every run."""
         other = object.__new__(Encoding)
         other.instance, other.k, other.calls = self.instance, self.k, 0
-        other._constraints, other._vars, other.literals = (
-            self._constraints,
-            self._vars,
-            self.literals,
-        )
+        other._build, other._constraints = self._build, self._constraints
+        other._vars, other.literals = self._vars, self.literals
         other._new_solver(seed, minimize_core)
         return other
 
+    def matches(self, instance: Instance, k: int) -> bool:
+        """Does this unrolling have the machines and formulas of `instance` at bound k?
+        Weights are not part of the formulas and may differ."""
+
+        def shape(inst: Instance):
+            return [(a.name, a.cls, a.formula, a.steps) for a in inst.assumptions]
+
+        return (
+            self.k == k
+            and self.instance.machines == instance.machines
+            and shape(self.instance) == shape(instance)
+        )
+
     # -- variables and unrolling ---------------------------------------------
+
+    def _and(self, parts: list) -> z3.BoolRef:
+        return z3.And(*parts, self._build) if parts else z3.BoolVal(True, self._build)
+
+    def _or(self, parts: list) -> z3.BoolRef:
+        return z3.Or(*parts, self._build) if parts else z3.BoolVal(False, self._build)
 
     def _var(self, role: str, kind: str, field: str | None, t: int, size: int) -> z3.ArithRef:
         key = (role, kind, field, t)
         if key not in self._vars:
-            var = z3.Int(f"{role}.{kind}.{field or 'q'}@{t}")
+            # The running number makes the name unique whatever characters the
+            # role and field names contain.
+            var = z3.Int(f"x{len(self._vars)}", self._build)
             # The value is an index into the domain.
-            self._constraints.append(z3.And(var >= 0, var < size))
+            self._constraints.append(self._and([var >= 0, var < size]))
             self._vars[key] = var
         return self._vars[key]
 
@@ -135,7 +171,9 @@ class Encoding:
                         var == dom.index(value)
                         for var, value, (_, dom) in zip(outs, output, out_fields, strict=True)
                     ]
-                    self._constraints.append(z3.Implies(z3.And(here), z3.And(then)))
+                    self._constraints.append(
+                        z3.Implies(self._and(here), self._and(then), self._build)
+                    )
 
     # -- formulas ---------------------------------------------------------------
 
@@ -150,7 +188,7 @@ class Encoding:
 
     def _compile(self, formula: Formula, t: int) -> z3.BoolRef:
         if isinstance(formula, Top):
-            return z3.BoolVal(True)
+            return z3.BoolVal(True, self._build)
         if isinstance(formula, Eq):
             var, domain = self._ref(formula.ref, t)
             return var == domain.index(formula.value)
@@ -160,17 +198,22 @@ class Encoding:
             left, left_dom = self._ref(formula.left, t)
             right, right_dom = self._ref(formula.right, t)
             common = [v for v in left_dom if v in right_dom]
-            return z3.Or(
-                [z3.And(left == left_dom.index(v), right == right_dom.index(v)) for v in common]
+            return self._or(
+                [
+                    self._and([left == left_dom.index(v), right == right_dom.index(v)])
+                    for v in common
+                ]
             )
         if isinstance(formula, Not):
-            return z3.Not(self._compile(formula.arg, t))
+            return z3.Not(self._compile(formula.arg, t), self._build)
         if isinstance(formula, And):
-            return z3.And([self._compile(g, t) for g in formula.args])
+            return self._and([self._compile(g, t) for g in formula.args])
         if isinstance(formula, Or):
-            return z3.Or([self._compile(g, t) for g in formula.args])
+            return self._or([self._compile(g, t) for g in formula.args])
         if isinstance(formula, Implies):
-            return z3.Implies(self._compile(formula.left, t), self._compile(formula.right, t))
+            return z3.Implies(
+                self._compile(formula.left, t), self._compile(formula.right, t), self._build
+            )
         raise TypeError(f"not a formula: {formula!r}")
 
     # -- queries ----------------------------------------------------------------
@@ -178,15 +221,14 @@ class Encoding:
     def check(self, active: Collection[str]) -> bool:
         """True if the unrolling together with the named assumptions is satisfiable."""
         self.calls += 1
-        answer = self.solver.check(*[self.literals[name] for name in sorted(active)])
+        answer = self.solver.check(*[self._switch[name] for name in sorted(active)])
         if answer == z3.unknown:
             raise RuntimeError(f"solver answered unknown: {self.solver.reason_unknown()}")
         return answer == z3.sat
 
     def core(self) -> tuple[str, ...]:
         """Assumption names in the solver's unsatisfiable core of the last check."""
-        by_literal = {str(lit): name for name, lit in self.literals.items()}
-        return tuple(sorted(by_literal[str(lit)] for lit in self.solver.unsat_core()))
+        return tuple(sorted(self._name_of[str(lit)] for lit in self.solver.unsat_core()))
 
     def reduced_core(self, hard: Collection[str], soft: Collection[str]) -> tuple[str, ...]:
         """A minimal set of soft assumptions that conflicts with the hard ones.
@@ -210,11 +252,22 @@ class Encoding:
             for t in range(self.k):
                 symbol = []
                 for field, domain in machine.inputs.fields:
-                    var = self._vars[(role, "in", field, t)]
+                    var = self._vars[(role, "in", field, t)].translate(self._context)
                     symbol.append(domain[model.eval(var, model_completion=True).as_long()])
                 word.append(tuple(symbol))
             words[role] = tuple(word)
         return words
+
+
+def _encoding(
+    instance: Instance, k: int, base: Encoding | None, seed: int = 0, minimize: bool = False
+) -> Encoding:
+    """A new unrolling, or a fresh solver on `base` after checking that it fits."""
+    if base is None:
+        return Encoding(instance, k, seed, minimize_core=minimize)
+    if not base.matches(instance, k):
+        raise ValueError("the base encoding belongs to a different instance or bound")
+    return base.fresh(seed, minimize_core=minimize)
 
 
 def is_consistent(instance: Instance, k: int, without: Collection[str] = ()) -> bool:
@@ -247,16 +300,7 @@ def explain(
     formulas (weights may differ). A fresh solver is taken from it."""
     if core_mode not in CORE_MODES:
         raise ValueError(f"core_mode must be one of {CORE_MODES}")
-    minimize = core_mode == "solver_min"
-    if base is None:
-        encoding = Encoding(instance, k, seed, minimize_core=minimize)
-    else:
-        same = [(a.name, a.formula, a.steps) for a in instance.assumptions] == [
-            (a.name, a.formula, a.steps) for a in base.instance.assumptions
-        ]
-        if not same or base.k != k or base.instance.machines != instance.machines:
-            raise ValueError("the base encoding belongs to a different instance or bound")
-        encoding = base.fresh(seed, minimize_core=minimize)
+    encoding = _encoding(instance, k, base, seed, minimize=core_mode == "solver_min")
     hard = [a.name for a in instance.hard]
     weight = {a.name: a.weight for a in instance.soft}
     remaining = set(weight)
@@ -276,8 +320,7 @@ def explain(
         if not candidates:
             # The core holds hard assumptions only: no soft assumption can help.
             return Result(HARD_CONFLICT, (), tuple(cores), None, encoding.calls, core_mode)
-        # Highest weight first ([3], Eq. 7 and the listing). Ties: smallest name.
-        pick = min(candidates, key=lambda name: (-weight[name], name))
+        pick = choose(candidates, weight)
         removed.append(pick)
         remaining.discard(pick)
 
@@ -305,7 +348,7 @@ def all_minimal_explanations(
     The number of checks grows exponentially with the number of soft
     assumptions, so this is for small instances.
     """
-    encoding = Encoding(instance, k) if base is None else base.fresh()
+    encoding = _encoding(instance, k, base)
     hard = [a.name for a in instance.hard]
     soft = sorted(a.name for a in instance.soft)
     if not encoding.check(hard):

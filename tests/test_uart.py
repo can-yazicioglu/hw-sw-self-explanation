@@ -82,6 +82,18 @@ def test_cts_and_disable_do_not_cut_a_running_character_by_hand():
     assert DEV.simulate([sym("write", ctsen=0, cts=0)]).states == ("IDLE", "TX")
 
 
+def test_write_into_a_full_fifo_is_lost_even_if_a_slot_frees_in_the_same_step_by_hand():
+    # Room is judged at the start of the step. Fill behind a stopped clock:
+    # TX, TX_Q1, TX_FULL. Then write once more with the clock running. In that
+    # step the character in the shift register finishes and the next one
+    # starts, so a slot frees, but the FIFO was full at the start: the byte is
+    # lost. Two bytes are left: TX_Q1, then TX, then DONE.
+    noclk = dict(baud=0)
+    run = DEV.simulate([sym("write", **noclk)] * 3 + [sym("write")] + [sym()] * 3)
+    assert run.states == ("IDLE", "TX", "TX_Q1", "TX_FULL", "TX_Q1", "TX", "DONE", "IDLE")
+    assert run.outputs[3] == ("sending", "overrun")
+
+
 def test_driver_view_by_hand():
     w, i = ("write",), ("idle",)
     run = DRV.simulate([w, i, i, w, w, i])
@@ -92,7 +104,7 @@ def test_driver_view_by_hand():
 def test_driver_view_matches_the_device_under_nominal_conditions(ctsen, cts):
     # For every action sequence of up to seven steps the driver's view and the
     # observable device status are equal when nothing is wrong.
-    for length in range(8):
+    for length in range(uart.NOMINAL_CHECK_STEPS + 1):
         for ops in product(("idle", "write"), repeat=length):
             device_run = DEV.simulate([sym(op, ctsen=ctsen, cts=cts) for op in ops])
             driver_run = DRV.simulate([(op,) for op in ops])
@@ -200,6 +212,35 @@ def test_nominal_scenario_needs_no_explanation():
     real = explicit.layered(inst, 3)
     assert real.states["E"] == ("IDLE", "TX", "DONE", "IDLE")
     assert real.states["A"] == ("ready", "sending", "done", "ready")
+
+
+def test_every_scenario_is_a_mismatch_and_not_a_contradiction():
+    # All assumptions except the target can hold together: something really
+    # happens, and only the driver's expectation is not met.
+    for scenario in uart.SCENARIOS:
+        inst = uart.instance(scenario)
+        assert explicit.layered(inst, scenario.bound, without=["C.target"]) is not None
+        assert explicit.layered(inst, scenario.bound) is None
+
+
+def test_a_core_over_hard_and_soft_assumptions_can_hold_more_soft_ones_by_hand():
+    # Burst scenario. A conflict with all hard assumptions needs two soft
+    # ones (ctsen with cts@0, or ctsen with cts@1). Without the hard
+    # assumptions A.write0 and C.link the device need not see a write in step
+    # 0, so the hold in step 0 alone no longer conflicts, and neither does the
+    # hold in step 1 alone: the set below needs all three soft assumptions.
+    # It is unsatisfiable and no element can be dropped (solver-free check).
+    inst = uart.instance(uart.BY_KEY["burst_blocked"])
+    names = [a.name for a in inst.assumptions]
+    mixed = ["A.idle", "A.write1", "C.target", "cts@0", "cts@1", "ctsen"]
+
+    def consistent(subset):
+        return explicit.consistent(inst, 3, [n for n in names if n not in subset])
+
+    assert not consistent(mixed)
+    assert all(consistent([n for n in mixed if n != dropped]) for dropped in mixed)
+    hard = [a.name for a in inst.hard]
+    assert not consistent([*hard, "cts@0", "ctsen"]) and not consistent([*hard, "cts@1", "ctsen"])
 
 
 def test_greedy_result_can_be_not_minimal_by_hand():

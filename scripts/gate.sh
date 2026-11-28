@@ -43,6 +43,7 @@ case "$N" in
     run "engine S against the oracles" "$PY" -m pytest -q tests/test_engine_s.py
     run "wind park reconstruction returns the reported explanation" "$PY" -m pytest -q tests/test_windpark.py
     run "planted faults: wrong transition, missing assumption, wrong bound" "$PY" scripts/planted_faults.py engine
+    run "planted faults inside engine S and the oracle" "$PY" scripts/planted_faults.py internals
     ;;
   3)
     run "lint" "$PY" -m ruff check src tests scripts

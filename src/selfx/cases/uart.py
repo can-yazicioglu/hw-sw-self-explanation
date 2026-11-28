@@ -41,6 +41,7 @@ from selfx.spec import (
 )
 
 FIFO_DEPTH = 2
+NOMINAL_CHECK_STEPS = 7  # the nominal agreement is tested for action sequences up to this length
 STATUS = ("ready", "sending", "done")
 
 # Internal states: (shift register busy, bytes in the FIFO, a character just finished)
