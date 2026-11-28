@@ -76,10 +76,15 @@ def papers() -> None:
     if tracked:
         fail(f"files under papers/ are tracked: {tracked}")
     history = subprocess.run(
-        ["git", "log", "--all", "--name-only", "--format="], cwd=ROOT,
-        capture_output=True, text=True, check=False,
+        ["git", "log", "--all", "--name-only", "--format="],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
     ).stdout
-    hits = [p for p in history.splitlines() if p.startswith("papers/") or p.lower().endswith(".pdf")]
+    hits = [
+        p for p in history.splitlines() if p.startswith("papers/") or p.lower().endswith(".pdf")
+    ]
     if hits:
         fail(f"history contains paper files: {sorted(set(hits))}")
     print("papers folder ok")
@@ -118,7 +123,13 @@ def review() -> None:
 
 
 if __name__ == "__main__":
-    commands = {"docs0": docs0, "style": style, "papers": papers, "claims": claims, "review": review}
+    commands = {
+        "docs0": docs0,
+        "style": style,
+        "papers": papers,
+        "claims": claims,
+        "review": review,
+    }
     if len(sys.argv) != 2 or sys.argv[1] not in commands:
         fail(f"usage: checks.py {{{'|'.join(commands)}}}")
     commands[sys.argv[1]]()
