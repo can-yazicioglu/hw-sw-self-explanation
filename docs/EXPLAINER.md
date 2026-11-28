@@ -120,7 +120,7 @@ Read them in this order.
 
    All three predictions were tried during the build and came out as stated.
 
-## 9. Twenty questions an interviewer could ask
+## 9. Twenty questions and short answers
 
 1. **What is a Mealy machine and why use it here?** A finite state machine whose output depends on state and input. Both papers model reactive systems this way, and a finite machine can be unrolled into a formula.
 2. **What is an explanation in this framework?** A set of the explainer's soft assumptions whose removal makes expected and perceived behaviour consistent. It is defined in [3].

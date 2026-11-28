@@ -1,3 +1,4 @@
+codespell==2.4.3
 hypothesis==6.170.23
 iniconfig==2.3.1
 packaging==26.4
