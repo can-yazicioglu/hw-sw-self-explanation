@@ -71,7 +71,7 @@ def test_consistency_agrees_with_both_solver_free_checkers(inst, k, data):
 
 
 @settings(max_examples=300, deadline=None)
-@given(instances(), st.integers(0, 3), st.sampled_from(("solver", "reduced")))
+@given(instances(), st.integers(0, 3), st.sampled_from(engine_s.CORE_MODES))
 def test_greedy_explanation_properties(inst, k, mode):
     res = engine_s.explain(inst, k, core_mode=mode)
     truth = bruteforce.minimal_explanations(inst, k)
@@ -113,6 +113,15 @@ def test_greedy_explanation_properties(inst, k, mode):
     run = explicit.replay(inst, res.witness)
     assert run.k == k
     assert explicit.violated(inst, run, without=res.explanation) == []
+
+
+@settings(max_examples=150, deadline=None)
+@given(instances(), st.integers(0, 3))
+def test_all_minimal_explanations_by_solver_equal_brute_force(inst, k):
+    by_smt = engine_s.all_minimal_explanations(inst, k)
+    truth = bruteforce.minimal_explanations(inst, k)
+    assert by_smt.hard_conflict == truth.hard_conflict
+    assert set(by_smt.sets) == set(truth.sets)
 
 
 @settings(max_examples=100, deadline=None)
