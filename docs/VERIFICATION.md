@@ -27,3 +27,14 @@ Each gate run appends one dated entry. A gate passes only if every check in it p
 - PASS: lint
 - PASS: UART device, driver view and scenarios
 - PASS: planted faults on the UART use case
+
+## Gate 6: PASSED (2026-11-28 22:11 GMT)
+
+- PASS: full test suite
+- PASS: results regenerate and match the committed ones (run 1)
+- PASS: results regenerate and match the committed ones (run 2)
+- PASS: two-method rule: README numbers recomputed from raw logs
+- PASS: README numbers match the results
+- PASS: every claim row points to an existing file or test
+- PASS: relative links and paths in the documents
+- PASS: prose style of the documents
