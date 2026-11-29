@@ -561,3 +561,16 @@ Each gate run appends one dated entry. A gate passes only if every check in it p
 - PASS: comparison and measurements: tests
 - PASS: results regenerate and match the stored ones
 - PASS: two-method rule: quoted numbers recomputed from raw logs
+
+## Gate 6: PASSED (2026-11-29 17:26 GMT)
+
+- PASS: full test suite
+- PASS: results regenerate and match the committed ones (run 1)
+- PASS: results regenerate and match the committed ones (run 2)
+- PASS: two-method rule: README numbers recomputed from raw logs
+- PASS: README numbers match the results
+- PASS: every claim row points to an existing file or test
+- PASS: relative links and paths in the documents
+- PASS: prose style of the documents
+- PASS: spelling
+- PASS: static part of the release audit
