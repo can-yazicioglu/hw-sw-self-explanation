@@ -7,7 +7,8 @@ returns the first dequeued entry whose path has length at least k. So it
 returns (ok, pi) exactly when some search state lies at distance k from the
 start, and pi is then a shortest path of length k. Otherwise it expands every
 reachable search state and fails, with the reason "unknown" if one of them
-has an input for which a's output is valid and the belief answers none.
+has an input for which a's output contains no err and the belief's answer
+contains none and no err (line 13 of Algorithm 1 is tested before line 15).
 
 This module computes the distance layers directly, layer by layer, and checks
 a returned path step by step. It shares no code with engine_g.py: it reads

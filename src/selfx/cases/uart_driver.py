@@ -8,11 +8,12 @@ extended to the input err (unknown, output none) so that Definition 2 of [1]
 can compose it with the driver.
 
 The driver is our own design. It sends one byte for each request of the
-application and polls the status. It requires that the device took the byte
-in the step in which it was written (status "sending") and that the last
-byte finished one character time later (status "done"). A status it does
-not expect is an input it does not handle: an erroneous transition, a
-self-loop with the output err ([1], Sec. III-B).
+application and polls the status. It requires that the device reports
+"sending" in the step of each write and "done" one character time after its
+last write. It reads only the status, so a byte lost to an overrun still
+shows "sending" (scenario late_enable). A status it does not expect is an
+input it does not handle: an erroneous transition, a self-loop with the
+output err ([1], Sec. III-B).
 
 Timing (Definition 2 of [1]): in step t the driver reads the request of the
 application and the status the device reported in step t-1, and writes or

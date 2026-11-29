@@ -25,6 +25,12 @@ def _boxes(outcomes: list[tuple[int, engine_g.Outcome]]) -> str:
     )
 
 
+def _legend(boxes: set[str]) -> None:
+    print("  The boxes of Fig. 1 of [1]:")
+    for box in sorted(boxes):
+        print(f"    {box}: {engine_g.BOXES[box]}")
+
+
 def show(key: str) -> None:
     if key == EXAMPLE:
         show_example()
@@ -81,12 +87,14 @@ def show_driver(scenario: uart.Scenario) -> None:
         " Its own output is err, so the error-avoidance search runs."
     )
     comp = uart_driver.component()
+    seen = set()
     for reading in engine_g.READINGS:
         outcomes = [
             (k, engine_g.decide(comp, last.state, last.input, k, reading)) for k in G_HORIZONS
         ]
         print(f"  reading {reading:7} {_boxes(outcomes)}")
-    print("  Box H proposes a path, box J sends the device a request: no known error-free path.")
+        seen |= {o.box for _, o in outcomes}
+    _legend(seen)
 
 
 def show_example() -> None:
@@ -103,11 +111,14 @@ def show_example() -> None:
         f"\nSec. IV-B: state {tuple(record['start'])}, requested input "
         f"{tuple(record['requested'])}. The software's own output is err, so the search runs."
     )
+    seen = set()
     for reading, cell in record["search"].items():
         print(f"  reading {reading}:")
         for row in cell["horizons"]:
             path = " ".join(f"({p}, {s})" for p, s in row["path"])
             print(f"    k={row['k']}: box {row['box']} {path}".rstrip())
+            seen.add(row["box"])
+    _legend(seen)
     print("\nWhich reading the authors' implementation uses is not known here (notes V1, V2, V2a).")
 
 

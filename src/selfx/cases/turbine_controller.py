@@ -4,7 +4,8 @@ What comes from the paper:
 
 * Fig. 3: the hardware model M_b (states H0 stopped, H1 idle, H2 rotating,
   H3 generating) and the software model M_a (S0 off, S1 transitioning, S2 on).
-  Every drawn edge is listed below with its label as printed. Erroneous
+  Every drawn edge is listed below with its label as printed, except that
+  the bar over S_eB is written "not S_eB". Erroneous
   transitions are not drawn in the figure: every input that no drawn edge
   takes is a self-loop with the output err, as the caption says.
 * Fig. 2: the hardware reads the wind class W0 to W3 and the software's
@@ -62,7 +63,8 @@ def _hw(text: str, guard: Guard, out: str, target: str) -> tuple[str, Guard, str
     return text, guard, out, target
 
 
-# Fig. 3, top. (source, label as printed, guard over (wind, cmd), output, target).
+# Fig. 3, top. (source, label as printed with the bar written "not", guard over
+# (wind, cmd), output, target).
 # "|" is or, "&" is and, a bar over S_eB is "not S_eB".
 HARDWARE_EDGES: dict[str, list[tuple[str, Guard, str, str]]] = {
     "H0": [

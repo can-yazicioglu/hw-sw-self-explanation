@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from selfx import bruteforce, engine_s, experiments
 from selfx.cases import uart
 
@@ -155,6 +157,31 @@ def test_second_method_for_the_stop_step_does_not_use_engine_g(monkeypatch):
         stop = experiments._driver_stop_by_replay(scenario, experiments.G_STEPS)
         assert stop == t2.EXPECTED[scenario.key][0]
     assert experiments._driver_stop_by_replay(uart.NOMINAL, experiments.G_STEPS) is None
+
+
+def test_the_report_refuses_a_stop_that_depends_on_the_reading_or_the_horizon(monkeypatch):
+    # The report stores one stop per scenario, so the stop must be the same for
+    # both readings and every horizon. A fake run stops at the step k.
+    from types import SimpleNamespace
+
+    from selfx import explicit
+    from selfx.cases import uart_driver
+
+    class Fake:
+        status = "consistent"
+        explanation = ()
+
+    monkeypatch.setattr(engine_s, "explain", lambda inst, k, core_mode: Fake())
+    monkeypatch.setattr(engine_s, "is_consistent", lambda inst, k: True)
+    monkeypatch.setattr(explicit, "consistent", lambda inst, k, without=(): True)
+
+    def run_scenario(scenario, steps, k, reading):
+        last = SimpleNamespace(state=("WAIT", "done"), input=("nothing", "sending"))
+        return SimpleNamespace(stopped_at=k, steps=[last]), None
+
+    monkeypatch.setattr(uart_driver, "run_scenario", run_scenario)
+    with pytest.raises(RuntimeError, match="depends on the reading or the horizon"):
+        experiments.engine_g_report()
 
 
 def test_the_report_stores_what_each_second_method_returns(monkeypatch):

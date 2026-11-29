@@ -171,6 +171,24 @@ def test_nominal_scenario_by_hand():
     assert device.states[:4] == ["IDLE", "TX", "DONE", "IDLE"]
 
 
+def test_a_byte_lost_to_an_overrun_still_shows_sending():
+    # late_enable, by hand: three writes while the transmitter is disabled. The
+    # third finds the FIFO full, so HOLD_FULL stays HOLD_FULL and the byte is
+    # lost (detail overrun), but the status of that step, step 2, is sending.
+    # The driver reads it at step 3 in BUSY, as it expects, and takes the
+    # transition (box C). It stops only at step 4, where it expects done.
+    scenario = uart.BY_KEY["late_enable"]
+    write = uart.DEVICE_INPUTS.sym(op="write", **ud.conditions_at(scenario, 2))
+    assert uart.device().step("HOLD_FULL", write) == ("HOLD_FULL", ("sending", "overrun"))
+    for reading in engine_g.READINGS:
+        result, device = ud.run_scenario(scenario, 8, 1, reading)
+        assert device.states[2:4] == ["HOLD_FULL", "HOLD_FULL"]
+        step = result.steps[3]
+        assert step.state[0] == "BUSY" and step.input == ("nothing", "sending")
+        assert step.outcome.box == "C"
+        assert result.stopped_at == 4
+
+
 def test_both_engines_flag_the_same_scenarios_at_the_same_bound():
     # Engine S: the instance first becomes inconsistent at the scenario's bound.
     # Engine G: the driver meets its erroneous transition at the step with that

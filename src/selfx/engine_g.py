@@ -11,11 +11,13 @@ Written from the paper. In the paper's terms:
 * The two are composed in series with a feedback loop, M_a;b̂ (Definition 2,
   `mealy.series_feedback`).
 * For an input i in the composed state (s_a, ŝ_b) the decision structure of
-  Fig. 1 decides: take the transition (box C), adapt the belief (D), consult
-  b (E), or, if a's own output is err, run the error-avoidance search of
-  Algorithm 1 and then explain an alternative path (H), request an
-  explanation of b's behaviour (I), or tell b that no error-free path is
-  known (J).
+  Fig. 1 decides: take the transition (box C), start adapting the belief (D),
+  consult b (E), or, if a's own output is err, run the error-avoidance search
+  of Algorithm 1 and then explain an alternative path (H), request an
+  explanation of b's behaviour (I), or send b an explanation request to
+  confirm that there is no error-free path (J). `decide` reports the box, and
+  a run with the real partner stops at the first box other than C (`run`),
+  so the belief is not adapted during a run.
 
 We are unsure about two points of Algorithm 1 (notes V1, V2 and V2a in
 docs/PAPER_NOTES.md), so the search has two readings:
@@ -228,10 +230,6 @@ class Outcome:
     def alternative(self) -> Symbol | None:
         """The alternative input i_alt = pi[0] proposed in box H."""
         return self.search.path[0] if self.box == "H" else None
-
-    @property
-    def action(self) -> str:
-        return BOXES[self.box]
 
 
 def decide(

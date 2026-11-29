@@ -11,6 +11,13 @@ import pytest
 
 from selfx.__main__ import main
 
+# The meaning of the boxes that occur, in the words of tests/test_engine_g.py.
+LEGEND = (
+    "  The boxes of Fig. 1 of [1]:\n"
+    "    H: explain the alternative: input i leads to err, propose path pi\n"
+    "    J: send b an explanation request: no known error-free path\n"
+)
+
 
 def test_list(capsys):
     main(["--list"])
@@ -33,6 +40,7 @@ def test_show_flow_blocked(capsys):
     assert "Step 2: in ('WAIT', 'done') the driver does not handle ('nothing', 'sending')." in out
     assert "reading listing k=1: H ('nothing', 'done'), k=2: J," in out
     assert "reading fed     k=1: J, k=2: J, k=3: J, k=4: J, k=5: J, k=6: J\n" in out
+    assert LEGEND in out
 
 
 def test_show_the_example_of_the_paper(capsys):
@@ -43,6 +51,7 @@ def test_show_the_example_of_the_paper(capsys):
     assert "S_eB/H_nR  S_dB/H_spin  S_w/H_power  S_r/H_brake  err/none" in out
     assert "    k=1: box H (P0, H_nR)\n    k=2: box J\n" in out
     assert "    k=3: box H (P0, H_brake) (P1, H_nR) (P1, H_spin)\n    k=4: box J\n" in out
+    assert LEGEND in out
 
 
 def test_nominal_driver_is_shown_without_a_stop(capsys):

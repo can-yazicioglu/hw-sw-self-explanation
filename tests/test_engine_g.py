@@ -201,6 +201,28 @@ def test_arguments_are_checked():
         pathcheck.instance(own, belief, ("z",), ("p", "u"), "fed")
     with pytest.raises(ValueError):
         pathcheck.instance(own, belief, ("z",), ("p", "u"), "other", (0, 0))
+    # Each check by its own message, so that another error further on does
+    # not stand in for it.
+    with pytest.raises(ModelError, match="is not a state of the composition"):
+        engine_g.decide(comp, ("p", "nowhere"), (1, 0), 1)
+    # In the reading fed the search uses only the shared part of the requested
+    # input, so a wrong external part would otherwise pass unnoticed.
+    with pytest.raises(ModelError, match="is not in the domain"):
+        engine_g.search(comp, ("p", "u"), 1, engine_g.FED, (9, 0))
+    with pytest.raises(ModelError, match="is not a possible answer of the belief"):
+        pathcheck.instance(own, belief, ("z",), ("p", "u"), "fed", (1, 7))
+
+
+def test_each_box_has_its_meaning_in_figure_1():
+    # Fig. 1 of [1], box by box, in our words.
+    assert engine_g.BOXES == {
+        "C": "take the transition and update the state of a and the believed state of b",
+        "D": "start adapting the belief",
+        "E": "consult b to verify the belief and whether to avoid",
+        "H": "explain the alternative: input i leads to err, propose path pi",
+        "I": "request an explanation about the behaviour of b",
+        "J": "send b an explanation request: no known error-free path",
+    }
 
 
 def test_component_checks_the_wiring():
