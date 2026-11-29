@@ -1,4 +1,4 @@
-"""The three small changes suggested in docs/EXPLAINER.md, section 8.
+"""The three small changes suggested in docs/EXPLAINER.md, section 9.
 
 Each change is made in a temporary copy of the sources, the UART tests are
 run there, and the tests that the explainer names must be among the failures.

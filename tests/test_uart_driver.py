@@ -69,6 +69,7 @@ def test_driver_tables_by_hand():
                 assert op == ("write" if sym[0] == "send" else "idle")
             else:
                 assert (target, op) == (state, ERR), (state, sym)
+    assert DRV.states == ("IDLE", "BUSY", "WAIT") and DRV.inputs.size() == 6
     assert DRV.step("BUSY", ("none", "sending")) == ("WAIT", ("idle",))
     assert DRV.step("WAIT", ("none", "done")) == ("IDLE", ("idle",))
     assert DRV.step("WAIT", ("send", "done")) == ("BUSY", ("write",))

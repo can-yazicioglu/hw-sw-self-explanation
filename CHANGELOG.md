@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0
+
+Adds engine G, after the model-based method of Göttsch and Fey [1].
+
+- Algorithm 1 of [1] (error avoidance by search) and the decision structure of its Fig. 1, written from the paper. The listing leaves open how the part of an input that the partner sends is chosen during the search, so the search has two readings, reported side by side. Which one the authors' implementation uses is not known here.
+- The wind turbine controller example of [1]: both machines of Fig. 3 transcribed edge by edge, the trace of Sec. IV-A replayed with a timing of ours, the belief of Fig. 4 rebuilt from it with our own update rule, and the search of Sec. IV-B in both readings.
+- The UART use case from the driver's side: the driver is the component, the device its partner, and the driver view its belief.
+- A solver-free oracle for engine G, and the error-free run question posed to engine S.
+- A comparison of the two engines on the UART scenarios and the example of [1].
+
+What it does not contain: passive k-Tails and the simulation of Sec. IV-C of [1]. The wind park scenarios of [3] are not run on engine G.
+
 ## 0.1.0
 
 A small reimplementation and exercise on self-explanation between interacting Mealy machines.

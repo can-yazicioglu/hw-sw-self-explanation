@@ -24,8 +24,8 @@ An instance is (M_A, M_E, Gamma_A, Gamma_C, Gamma_E, w, k).
 | 1 | Mealy machines: data structure, validation, simulation, product, series composition with feedback (Definition 2 of [1]), Graphviz export | Hand-worked examples pass. Property tests on random machines pass. A planted wrong transition fails a test. |
 | 2 | Engine S after [3]: bounded unrolling, hard and soft assumptions, target, unsatisfiable core, greedy weighted explanation | Agrees with the layered checker on every test instance and with the trace enumerator wherever the instance is small enough. Every explanation restores consistency. Every satisfiable answer comes with a run that a solver-free replay accepts. The wind park reconstruction returns the explanation the paper reports. Planted faults (wrong transition, missing assumption, wrong bound) fail tests. |
 | 3 | UART transmitter and driver view | The driver view agrees with the device under nominal conditions for all short action sequences. At least four mismatch scenarios, each with its set of minimal explanations and the greedy result written by hand before the engine runs. |
-| 4 (optional) | Engine G after [1] | Only if phases 0 to 3 and 6 to 8 are green. |
-| 5 (optional) | All minimal explanations against the greedy choice, timings, explanation size in bits, precomputed table | Only if phases 0 to 3 and 6 to 8 are green. |
+| 4 | Engine G after [1]: Algorithm 1 in two readings, the decision structure of Fig. 1, the belief, the example of Sec. IV of [1], the UART use case from the driver's side | Built only on a green base. Expected paths and boxes derived by hand. Agrees with a solver-free oracle on random components in both readings. Planted faults (wrong transitions, a wrong belief, a wrong horizon, faults inside the engine and the oracle, a missing assumption in the error-free run question) fail checks. |
+| 5 | All minimal explanations against the greedy choice, timings, explanation size in bits, precomputed table. Engine G against engine S on the UART scenarios and the example of [1] | Built only on a green base. Every quoted number computed by two methods or recomputed from the stored results by a second script. |
 | 6 | README, EXPLAINER, CLAIMS, `make check` | `make check` regenerates all results and fails if a README number differs. Every README sentence with a fact has a row in `CLAIMS.md`. |
 | 7 | Fresh-eyes reviews | At least two rounds by a reviewer that sees only the repository. A final round with no material finding. |
 | 8 | Release audit and GitHub | Fresh clone, clean environment from the lock file, all gates pass, results identical to the committed ones. Link, spelling, licence and secret checks. History clean. |
@@ -36,6 +36,7 @@ An instance is (M_A, M_E, Gamma_A, Gamma_C, Gamma_E, w, k).
 - Explanations: brute force over all subsets of the soft assumptions with the solver-free checker gives the true set of minimal explanations.
 - Reproduction: the explanation reported in [3] for the wind park case.
 - Planted faults: each must make a test fail.
+- Engine G: a solver-free oracle that computes the result of Algorithm 1 from distance layers and checks every returned path. Error-free runs with revisits: engine S on `pathcheck` instances against walks in `reach`. Between the engines: a returned path is an error-free run, and where no error-free run exists engine G must fail.
 
 ## Risks
 
@@ -51,7 +52,8 @@ An instance is (M_A, M_E, Gamma_A, Gamma_C, Gamma_E, w, k).
 - Any comparison of our timings with the timings in the papers.
 - Hardware implementation, synthesis, RTL. The use case is a model.
 - The traffic controller case of [3] (see deviations).
-- Matching the numbers of the random simulation in [1].
+- Matching the numbers of the random simulation in [1], and passive k-Tails.
+- Running the wind park scenarios of [3] on engine G.
 
 ## Deviations from the task description, with reasons
 
@@ -60,4 +62,8 @@ An instance is (M_A, M_E, Gamma_A, Gamma_C, Gamma_E, w, k).
 3. Because of 1 and 2 and because the paper prints no transition tables, the wind park "reproduction" is a reconstruction. The acceptance criterion is worded accordingly.
 4. The traffic controller case is not built. The paper gives the assumption table and state names but no transitions, and a second reconstruction would add little evidence beyond the first.
 5. The explicit-state oracle is implemented twice (trace enumerator and layered reachability). This is an addition.
-6. Phase 5 was built before phase 4, and phase 4 (an engine after [1]) is not built. See `DECISIONS.md` (D21).
+6. Phase 5 was built before phase 4 (D21). Phase 4 was added afterwards, and phases 5 to 8 were run again.
+7. Engine G implements Algorithm 1 in two readings, because the paper leaves open how the shared part of an input is chosen during the search (D29, D30).
+8. The belief is adapted by our own rule and not by passive k-Tails (D31).
+9. The UART scenarios are run on engine G from the driver's side, with a driver of our own (D35). The wind park scenarios of [3] are not run on engine G (D38).
+10. Engine G has no timing measurements (D40).

@@ -108,6 +108,7 @@ def test_figure_3_by_hand():
     hw, sw = tc.hardware(), tc.software()
     assert hw.states == ("H0", "H1", "H2", "H3") and hw.initial == "H0"
     assert sw.states == ("S0", "S1", "S2") and sw.initial == "S0"
+    assert hw.inputs.size() == 16 and sw.inputs.size() == 8
     assert sum(len(edges) for edges in tc.HARDWARE_EDGES.values()) == 14
     assert sum(len(edges) for edges in tc.SOFTWARE_EDGES.values()) == 8
     check_figure_3(hw, sw)

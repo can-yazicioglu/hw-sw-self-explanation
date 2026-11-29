@@ -5,11 +5,11 @@ type: software
 authors:
   - family-names: "Yazıcıoğlu"
     given-names: "Can"
-version: "0.1.0"
+version: "0.2.0"
 date-released: "2026-11-29"
 license: MIT
 repository-code: "https://github.com/can-yazicioglu/hw-sw-self-explanation"
-abstract: "The SMT-based self-explanation method of Alkhiyami, Martino and Fey (DATE 2026) written from the paper, checked against solver-free oracles, and applied to a UART transmitter that explains itself to its driver."
+abstract: "The SMT-based self-explanation method of Alkhiyami, Martino and Fey (DATE 2026) and the model-based method of Göttsch and Fey (IEEE Embedded Systems Letters 2026), each written from its paper and checked against solver-free oracles, applied to a UART transmitter and its driver."
 references:
   - type: conference-paper
     title: "Automated Self-Explanation of Expected versus Perceived Behavior for Interacting Digital Systems"

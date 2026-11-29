@@ -1,6 +1,6 @@
 # Explainer
 
-A walk-through for someone who knows propositional logic, SAT, transition systems and a little temporal logic, and has not used an SMT solver in a project. It starts from what you know, works one scenario completely by hand, and then goes through the code file by file. At the end there is a 30-minute path and twenty questions with short answers.
+A walk-through for someone who knows propositional logic, SAT, transition systems and a little temporal logic, and has not used an SMT solver in a project. It starts from what you know, works one scenario completely by hand, does the same for the method of [1], and then goes through the code file by file. At the end there is a 30-minute path and twenty-four questions with short answers.
 
 ## 1. The idea in one paragraph
 
@@ -81,7 +81,28 @@ So there are exactly two minimal explanations: {cts} and {ctsen}.
 
 **What a non-minimal core does.** With default settings z3 returned a core for this scenario that contained all eight assumptions. Among the soft ones three have weight 2, and our tie rule takes the smallest name, which is `baud`. So the greedy step removed `baud` first, which does not help, and `cts` in the next round. The result {baud, cts} restores consistency and is not minimal. This is why the results are reported for three ways of getting the core.
 
-## 6. The code, file by file
+## 6. Engine G after [1], and one search by hand
+
+**The idea.** In [1] a component a has a complete model of itself and a belief about its partner b. Both are Mealy machines. An input that a does not handle gives the output `err` and leaves the state unchanged. An answer of the belief that a does not know yet is the output `none`. The two machines are composed in series with a feedback loop (Definition 2 of [1]): a's shared output goes to the belief in the same step, and the belief's answer becomes the shared part of a's input in the next step. Engine S asks "why can the expectation not be met". Engine G asks "this input is not handled, what now".
+
+**The decision for one input (Fig. 1 of [1]).** If a's own output is `err`, run the error-avoidance search. If it finds a path, propose it (box H). If it met unknown answers, ask b to explain its behaviour (box I). Otherwise tell b that no error-free path is known (box J). If a's own output is valid, look at the belief's answer: valid means take the transition (box C), `none` means start adapting the belief (box D), `err` means consult b (box E).
+
+**The search (Algorithm 1 of [1]).** A breadth-first search over the composed states, with one visited set. A transition is valid if no output of a is `err` and the belief's answer is neither `err` nor `none`. The search returns the first path whose length reaches the horizon k. Because no state enters the queue twice, a path of length k comes back only if some state lies at distance k from the start.
+
+**Two readings.** The listing tries every input of a, including every value of the part of the input that b sends, and its search state is the pair of states. Definition 2 and the text of the example feed the belief's answer back as that part of the next input. Engine G has both: the reading `listing` and the reading `fed` (notes V1, V2 and V2a in `docs/PAPER_NOTES.md`). Nobody here knows which one the authors use.
+
+**The example of [1] by hand.** After the trace of Sec. IV-A the software is in S2, the belief of Fig. 4 is in its only state, and the hardware reports H_brake. The demand is P1. S2 does not handle (P1, H_brake), so the output is `err` and the search runs. The belief answers S_eB with H_nR, S_dB with H_spin, S_w with H_power and S_r with H_brake.
+
+- Reading `listing`. From S2 every input with P0 leads to S0, the inputs (P1, H_nR) and (P1, H_spin) lead to S1, and (P1, H_power) stays in S2. After one step all three composed states are visited. So there is a path for k = 1, and for k = 2 the search fails with the reason noPath (box J).
+- Reading `fed`. The pending status is H_brake. P0 leads to S0, the belief answers H_nR. From (S0, H_nR): P0 leads back to a visited state, P1 leads to S1 with S_dB, answer H_spin. From (S1, H_spin): P1 leads to S1 with S_w, answer H_power. From (S1, H_power) both successors are visited. So the path P0, P1, P1 comes back for k = 3, and for k = 4 the search fails.
+
+Error-free runs of any length exist in both readings: P0 and then P0 again keeps the software in S0. The search does not find them for larger k because it never revisits a state. Engine S, asked the same question without that restriction, finds them (`src/selfx/pathcheck.py`).
+
+**The UART from the driver's side.** The driver is component a, the device is b, and the driver view is the belief. The driver writes when asked, expects "sending" in the step after a write and "done" one character time after its last write. In the scenario `disabled`: step 0, the driver reads "ready" and writes. Step 1, it reads "sending", as expected, and idles. Step 2, it reads "sending" again where it expects "done". It does not handle that input, so the search runs from (WAIT, done). In the reading `fed` the pending status is "sending", and WAIT handles no input with "sending": no step is possible, box J, a request to the device. In the reading `listing` the search may pick the status "done" itself and finds a path of length one. Engine S on the device side names the cause, {txen}.
+
+Run `make explain S=controller:example` and `make explain S=uart:disabled` to see both printed.
+
+## 7. The code, file by file
 
 Read them in this order.
 
@@ -92,17 +113,22 @@ Read them in this order.
 5. `src/selfx/bruteforce.py`. All minimal explanations by trying every subset with the solver-free check.
 6. `src/selfx/cases/windpark.py` and `src/selfx/cases/uart.py`. The models and scenarios as data.
 7. `src/selfx/experiments.py` and `scripts/run_all.py`. The comparison experiments and the pipeline that writes `results/`.
-8. `tests/`. `handworked.py`, `lamp.py`, `test_windpark.py` and `test_uart.py` contain the hand-derived expectations. `instances.py` generates random instances for the property tests.
+8. `src/selfx/engine_g.py`. Engine G. `Component` holds a's model, the belief and the wiring. `search` is Algorithm 1, line by line, with the two readings. `decide` is Fig. 1 for one input. `run` applies `decide` step by step against the real partner. `unknown_belief`, `adapt` and `belief_from_trace` are our belief rule. No solver here.
+9. `src/selfx/reach.py`. The oracle for engine G. It computes the distance layers over valid transitions, the expected result for each horizon, checks a returned path step by step, and counts walks that may revisit states. It shares no code with engine G.
+10. `src/selfx/pathcheck.py`. The question "is there an error-free run of length k" as an instance for engine S: the two machines, hard assumptions for the wiring and the validity of each step, and in the reading `fed` a register that holds the belief's answer.
+11. `src/selfx/cases/turbine_controller.py` and `src/selfx/cases/uart_driver.py`. The example of [1] (Fig. 3 edge by edge, the trace, the scenario of Sec. IV-B) and the UART driver with its belief.
+12. `tests/`. `handworked.py`, `lamp.py`, `test_windpark.py`, `test_uart.py`, `test_turbine_controller.py` and `test_uart_driver.py` contain the hand-derived expectations. `instances.py` generates random instances for the property tests, and `test_engine_g.py` random components.
 
-## 7. How the results are checked
+## 8. How the results are checked
 
 - **Expected results derived by hand.** Each scenario test states the trace, all minimal explanations and the greedy result with a reduced core as derived on paper. During the build one such expectation disagreed with the engine and was right: the wind park model had an error (decision D13).
 - **Independent oracles.** Engine S must agree with the layered checker on every test instance, and with the trace enumerator wherever the instance is small enough for it (the random instances and the UART scenarios with a single write). Its explanations are compared with the brute-force set of minimal explanations. Every satisfying run the solver returns is replayed without the solver.
 - **Planted faults.** `scripts/planted_faults.py` passes deliberately wrong models, missing assumptions and wrong bounds to the check functions of the test suite and requires them to fail. One fault is caught by an assertion in the script that repeats a test.
 - **Two methods for every result number.** `scripts/recompute_from_logs.py` recomputes each quoted result number from the stored logs without importing the package. The model sizes are computed from the code and asserted in tests.
+- **Engine G.** The paths and boxes for the example of [1] and the UART scenarios are derived by hand in `tests/test_turbine_controller.py` and `tests/test_uart_driver.py`. On random components engine G must give the result that the oracle computes from distance layers, and every returned path must pass the oracle's step-by-step check. A returned path is an error-free run, so engine S must find one there, and where engine S finds none engine G must fail. Ten planted faults (wrong transitions, a wrong belief, a wrong horizon, faults inside the engine and the oracle, a missing assumption in the error-free run question) must be caught (`scripts/planted_faults.py g`).
 - **Gates.** `scripts/gate.sh N` runs all checks of a phase and logs the result in `docs/VERIFICATION.md`.
 
-## 8. The 30-minute path
+## 9. The 30-minute path
 
 1. Read sections 1 to 5 of this file (10 minutes).
 2. Run the one command and read its output next to section 5:
@@ -120,7 +146,9 @@ Read them in this order.
 
    The test `tests/test_explainer_changes.py` makes these three changes in a temporary copy and checks that the named tests fail, so this list stays true.
 
-## 9. Twenty questions and short answers
+5. Optional, for engine G: read section 6 and run `make explain S=controller:example`. The output lists the box and the path for each horizon, as derived in section 6.
+
+## 10. Twenty-four questions and short answers
 
 1. **What is a Mealy machine and why use it here?** A finite state machine whose output depends on state and input. Both papers model reactive systems this way, and a finite machine can be unrolled into a formula.
 2. **What is an explanation in this framework?** A set of the explainer's soft assumptions whose removal makes expected and perceived behaviour consistent. It is defined in [3].
@@ -140,5 +168,9 @@ Read them in this order.
 16. **What is the bound k and how is it chosen?** The number of steps that are unrolled. For each UART scenario it is the earliest step count at which the driver's expectation and the device differ, and a test checks that smaller bounds are consistent. For the wind park it is seven, the bound of the smallest configuration in Table III of [3]. There the mismatch can be explained from bound five on, and shorter bounds give a hard conflict.
 17. **What happens if the hard assumptions contradict each other?** No removal of soft assumptions can help. The engine reports this as a separate outcome. In the wind park model it happens for bounds that are too short to reach normal operation.
 18. **Why three core modes?** z3's default cores were far from minimal, which hid the behaviour of the greedy choice. So there is one mode with z3's own minimisation and one with a reduction over the soft assumptions that depends on the instance only. The code review also showed that z3's cores depended on earlier solver calls, which is why every run has its own solver context.
-19. **What are the main limitations?** The paper [3] was read through a tool. The wind park model is a reconstruction. Assumptions are single-step conditions. The UART model is coarse. [1] is not implemented.
-20. **What could come next?** Implement the model-based approach of [1] on the same use case and compare. Look at what a table-based explanation costs in real hardware. Extend assumptions to conditions over several steps.
+19. **What are the main limitations?** The paper [3] was read through a tool. The wind park model is a reconstruction. Assumptions are single-step conditions. The UART model is coarse. Engine G implements Algorithm 1 of [1] in two readings, adapts its belief with a simple rule of ours instead of k-Tails, and runs the UART scenarios with a driver of our own.
+20. **What could come next?** Learn the belief with passive k-Tails and repeat the simulation of [1] in spirit. Put engine G on the device side, so that the hardware avoids an overrun and explains it. Look at what a table-based explanation costs in real hardware. Extend assumptions to conditions over several steps.
+21. **What does engine G do that engine S does not?** It is run by the component that has a problem: an input its own model does not handle. It looks for an error-free way forward under its belief about the partner, or asks the partner. Engine S is run by the explainer and names the conditions that keep the expectation from being met.
+22. **Why two readings of Algorithm 1?** The listing tries every input of a and keeps only the pair of states, while Definition 2 and the text of the example feed the belief's answer back as the next shared input. On the example of [1] the two give paths up to length one and three. The paper does not settle it, so both are reported.
+23. **Why does the search stop at length three when longer error-free runs exist?** Each state enters the queue once, so a path of length k comes back only if a state lies at distance k. Longer runs revisit a state. Engine S finds them because its unrolling allows revisits.
+24. **How do you know engine G is right?** The results on the example and on the UART were derived by hand first and written into the tests. On random components a second method (distance layers) predicts every result, and every path is checked step by step. Planted faults in the engine, the oracle and the models are caught.
