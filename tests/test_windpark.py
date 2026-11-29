@@ -51,6 +51,7 @@ def test_scenario_of_the_paper():
 def test_model_shape():
     park, turbine = windpark.park_view(), windpark.turbine()
     assert len(park.states) == 3 and len(turbine.states) == 11
+    assert park.inputs.size() == 3 and turbine.inputs.size() == 36
     assert turbine.reachable() == set(turbine.states)
     assert set(windpark.OUTWARD_OF) == set(turbine.states)
     for table in windpark.TOWARD.values():

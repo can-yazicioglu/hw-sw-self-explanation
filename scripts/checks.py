@@ -110,9 +110,12 @@ def claim_problems(text: str) -> list[str]:
         if not refs:
             problems.append(f"{number}: the evidence names no file")
         for ref in refs:
-            target, _, test = ref.partition("::")
-            if not (ROOT / target).is_file():
+            target, sep, test = ref.partition("::")
+            inside = not target.startswith("/") and ".." not in target.split("/")
+            if not inside or not (ROOT / target).is_file():
                 problems.append(f"{number}: {target} is not a file of this repository")
+            elif sep and not test:
+                problems.append(f"{number}: empty test name after {target}")
             elif test and f"def {test}(" not in (ROOT / target).read_text(encoding="utf-8"):
                 problems.append(f"{number}: no test {test} in {target}")
     return problems
@@ -127,6 +130,20 @@ def claims() -> None:
     if problems:
         fail("CLAIMS.md:\n" + "\n".join(problems))
     print(f"claims ok ({sum(ln.startswith('| C') for ln in text.splitlines())} rows)")
+
+
+def spelling() -> None:
+    """Run codespell over the documents and the code."""
+    cmd = [
+        sys.executable, "-m", "codespell_lib",
+        "--skip", "*.json,*.jsonl,*.svg,*.lock,.venv,.git",
+        "-L", "ans,te,nd",
+        "README.md", "REPORT.md", "PROGRESS.md", "CITATION.cff", "docs", "src", "tests", "scripts",
+    ]  # fmt: skip
+    done = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=False)
+    if done.returncode != 0:
+        fail("spelling:\n" + (done.stdout + done.stderr).strip()[-600:])
+    print("spelling ok")
 
 
 def review_problems(text: str) -> list[str]:
@@ -162,6 +179,7 @@ if __name__ == "__main__":
         "papers": papers,
         "claims": claims,
         "review": review,
+        "spelling": spelling,
     }
     if len(sys.argv) != 2 or sys.argv[1] not in commands:
         fail(f"usage: checks.py {{{'|'.join(commands)}}}")

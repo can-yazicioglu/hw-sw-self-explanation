@@ -63,7 +63,8 @@ def block_headline() -> str:
             f"smallest in {s['solver']} of {n}.",
             f"- Precomputed table for {h['table_situations']} anticipated UART situations: "
             f"{h['table_explained']} need an explanation, {h['table_distinct_explanations']} "
-            f"distinct explanations, {h['table_index_bits']} bits as a table index against "
+            f"distinct table entries (the empty explanation included), "
+            f"{h['table_index_bits']} bits as a table index against "
             f"{h['table_subset_bits']} bits as a subset of the soft assumptions.",
         ]
     )

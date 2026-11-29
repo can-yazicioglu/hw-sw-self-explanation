@@ -21,6 +21,9 @@ def test_tampered_claims_are_rejected():
         ("`results/headline.json`", "`results/nothing.json`"),
         ("tests/test_cli.py::test_show_flow_blocked", "tests/test_cli.py::test_show_nothing"),
         ("`src/selfx/mealy.py`", "`mealy`"),
+        ("`src/selfx/mealy.py`", "`/etc/hostname`"),
+        ("`src/selfx/mealy.py`", "`../outside.py`"),
+        ("tests/test_cli.py::test_show_flow_blocked", "tests/test_cli.py::"),
     ):
         assert old in CLAIMS
         assert claim_problems(CLAIMS.replace(old, new)) != [], new

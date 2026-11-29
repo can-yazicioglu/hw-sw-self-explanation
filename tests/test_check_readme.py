@@ -41,8 +41,14 @@ def test_the_real_readme_passes():
         "See [the table](9) for it.",
         "The result is minimal in `nine` of the scenarios.",
         "Run `python -m selfx uart:disabled` to see it.",
-        "Run `make chek` to see it.",
-        "```\nmake setup && make chek\n```",
+        "Run `make verify` to see it.",
+        "```\nmake setup && make verify\n```",
+        "```sh\nmake setup bogus\n```",
+        "Run `make check bogus` or `make -B check`.",
+        "Then run make verify by hand.",
+        "```x``` The result is minimal in 9 of 8 scenarios.",
+        "``` 9 of 8\n``` 9 of 8",
+        "- [5] A. Nobody, minimal in 9 of 8 scenarios, 2026.",
         "```\nminimal in 9 of 8 scenarios\n```",
         "```\nminimal in nine scenarios\n```",
         "It holds in \u00bd of the cases, that is \u2079 scenarios.",
@@ -78,3 +84,17 @@ def test_wrong_number_words_are_rejected(old, new):
 def test_a_changed_block_is_rejected():
     assert "of 8 scenarios" in README
     assert check(README.replace("of 8 scenarios", "of 9 scenarios", 1)) != []
+
+
+def test_a_number_under_another_heading_is_rejected():
+    # Found in review: a heading with one "#" must not hide what follows it.
+    assert "\n## Licence\n" in README
+    tampered = README.replace(
+        "\n## Licence\n", "\n# Summary\n\nMinimal in 9 of 8 scenarios.\n\n## Licence\n"
+    )
+    assert check(tampered) != []
+
+
+def test_a_changed_reference_line_is_rejected():
+    assert "pp. 85-91" in README
+    assert check(README.replace("pp. 85-91", "pp. 85-99")) != []

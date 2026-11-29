@@ -104,3 +104,18 @@ One reviewer with a fresh clone of commit `2d48fda`, the PDF of [1], and [3] thr
 
 Confirmed by the reviewer: the fixes of round 5 hold. No bug in `src/selfx`. All six README blocks equal the result files (own parser, sweep recounted from the raw log, quartiles from the raw samples). The reviewer's own solver-free evaluator and greedy loop reproduce all scenario results, the 800 sweep records of the reduced core mode and the 32 table entries. 200 sweep records of the z3 core modes reproduce in shuffled order. A fuzzer with 240 instances found no disagreement. In all six UART scenarios the driver expects "done" and the device status is "sending". The statements about [3] (count ten in text and table, eleven named states equal to ours, Table I, printed core, text after Eq. 7, future work) and the notes on [1] hold.
 
+## Round 7: sixth look
+
+One reviewer with a fresh clone of commit `dfd575f`, the PDF of [1], and [3] through the reading tool. About 115 tampered copies of the README and 28 of the claims table.
+
+| No | Severity | Finding | What was done |
+|---|---|---|---|
+| 7.1 | material | A misspelt word in two test strings made the spelling check fail, so the static part of the release audit could not pass on that commit. | The test strings use a correctly spelt word. Gate 6 now runs the spelling check and the static part of the audit, so this is seen before a review and not after it. |
+| 7.2 | material, low reach | The README check still did less than its header in three places, all of them consequences of reading Markdown with patterns: a line that begins with three backticks, a second word after a `make` target, and a heading with one "#" after the references. The README itself was clean. | The check no longer interprets Markdown. It scans the raw text of every line outside the generated blocks. A numeric character is accepted only inside a fixed list of literal strings, the four reference lines are compared as whole lines, number words are scanned everywhere, and after the word "make" only existing targets and assignments may follow. The header says exactly this. The reviewer's reproducers are tests. |
+| 7.3 | minor | "Model sizes are asserted in tests" was not true for three input alphabet sizes. | Asserted. |
+| 7.4 | minor | The headline could be read as eight distinct explanations among the 26 situations that need one. | Now "8 distinct table entries (the empty explanation included)". |
+| 7.5 | minor | A docstring quoted Definition 2 of [1] inexactly. | Paraphrased without quotation marks. |
+| 7.6 | minor | The claims check accepted an empty test name and a path outside the repository. | Both are rejected, with tests. |
+
+Confirmed by the reviewer: the fixes of round 6 hold apart from 7.2. No bug in `src/selfx`. All six README blocks equal the result files. The reviewer's own solver-free evaluator for the UART and the turbine reproduces the scenario file (minimal sets, results with reduced cores, cores), the 800 sweep records of the reduced core mode and the 32 table entries. 140 sweep records of the z3 core modes reproduce in shuffled order. A fuzzer with 226 instances found no disagreement. The notes on [1] hold on the pages, and the statements about [3] were confirmed through the reading tool.
+

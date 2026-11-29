@@ -14,7 +14,7 @@ The method of [3] models two interacting systems as Mealy machines with assumpti
 - With a reduced core the greedy result is a minimal explanation in 8 of 8 scenarios and a smallest one in 7 of 8.
 - With a core that z3 minimises itself: minimal in 8 of 8, smallest in 7 of 8.
 - With the core z3 returns by default: minimal in 2 of 8, smallest in 2 of 8.
-- Precomputed table for 32 anticipated UART situations: 26 need an explanation, 8 distinct explanations, 3 bits as a table index against 4 bits as a subset of the soft assumptions.
+- Precomputed table for 32 anticipated UART situations: 26 need an explanation, 8 distinct table entries (the empty explanation included), 3 bits as a table index against 4 bits as a subset of the soft assumptions.
 <!-- END:headline -->
 
 <!-- BEGIN:scenarios -->
@@ -165,7 +165,7 @@ Machine: Intel(R) Xeon(R) Processor @ 2.10GHz, 2 logical CPUs, 7.8 GB, Linux 6.1
 Table lookup (one Python dictionary access): median 53 ns [52 to 54].
 <!-- END:timings -->
 
-These are software measurements in Python on a small virtual machine. They are not comparable with the timings in the papers and we make no such comparison. An explanation from scratch costs the build time plus the method time. At these sizes building the formulas in Python dominates, and enumerating all minimal explanations costs about as much as one greedy explanation.
+These are software measurements in Python on a small virtual machine. They are not comparable with the timings in the papers, and no such comparison is intended. An explanation from scratch costs the build time plus the method time. At these sizes building the formulas in Python dominates, and enumerating all minimal explanations costs about as much as one greedy explanation.
 
 ## Limitations
 

@@ -1,6 +1,7 @@
 """Release audit, the last gate.
 
     python scripts/release_audit.py static    checks on the working tree and the history
+    python scripts/release_audit.py static-no-tree    the same, an unclean tree is accepted
     python scripts/release_audit.py           static checks, then a fresh clone in a temporary
                                               folder, a clean environment from the lock file,
                                               gates 0 to 7 inside the clone, and a comparison
@@ -51,7 +52,7 @@ def tracked() -> list[Path]:
     return [ROOT / p for p in sh("git", "ls-files").stdout.splitlines()]
 
 
-def static() -> None:
+def static(require_clean_tree: bool = True) -> None:
     files = tracked()
     me = Path(__file__).resolve()
 
@@ -119,31 +120,13 @@ def static() -> None:
         ("prose style", [sys.executable, "scripts/checks.py", "style"]),
         ("claims table", [sys.executable, "scripts/checks.py", "claims"]),
         ("README matches the results", [sys.executable, "scripts/check_readme.py"]),
-        (
-            "spelling (codespell)",
-            [
-                sys.executable,
-                "-m",
-                "codespell_lib",
-                "--skip",
-                "*.json,*.jsonl,*.svg,*.lock,.venv,.git",
-                "-L",
-                "ans,te,nd",
-                "README.md",
-                "REPORT.md",
-                "PROGRESS.md",
-                "CITATION.cff",
-                "docs",
-                "src",
-                "tests",
-                "scripts",
-            ],
-        ),
+        ("spelling (codespell)", [sys.executable, "scripts/checks.py", "spelling"]),
     ):
         result = sh(*cmd)
         note(result.returncode == 0, label, (result.stdout + result.stderr).strip()[-400:])
-    status = sh("git", "status", "--porcelain").stdout.strip()
-    note(not status, "the working tree is clean (everything is committed)", status[:300])
+    if require_clean_tree:
+        status = sh("git", "status", "--porcelain").stdout.strip()
+        note(not status, "the working tree is clean (everything is committed)", status[:300])
 
 
 def fresh_clone() -> None:
@@ -181,8 +164,12 @@ def fresh_clone() -> None:
 
 
 if __name__ == "__main__":
-    static()
-    if sys.argv[1:] != ["static"]:
+    mode = sys.argv[1:]
+    if mode not in ([], ["static"], ["static-no-tree"]):
+        sys.exit(__doc__)
+    # "static-no-tree" is used by gate 6, which runs while the gate log is being written.
+    static(require_clean_tree=mode != ["static-no-tree"])
+    if not mode:
         fresh_clone()
     if failures:
         print(f"\nRELEASE AUDIT FAILED: {len(failures)} check(s)")

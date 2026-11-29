@@ -34,7 +34,7 @@ def sym(op="idle", txen=1, baud=1, ctsen=0, cts=1):
 def test_device_shape():
     assert len(DEV.states) == 7 and DEV.inputs.size() == 32
     assert DEV.reachable() == set(DEV.states)
-    assert len(DRV.states) == 3
+    assert len(DRV.states) == 3 and DRV.inputs.size() == 2
 
 
 def test_single_byte_by_hand():

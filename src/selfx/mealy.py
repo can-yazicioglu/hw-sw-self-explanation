@@ -362,8 +362,8 @@ def run_feedback(
     """Simulate a series composition and close the feedback loop.
 
     `feedback` maps an input field of the composition to the output field
-    whose value it receives in the next step ("the output o2 becomes the new
-    input", Definition 2 of [1]). `first_shared` gives those input fields for
+    whose value it receives in the next step (in Definition 2 of [1] the output
+    of the second machine becomes the new shared input). `first_shared` gives those input fields for
     step 0. `external_inputs` gives the remaining input fields for each step.
     """
     state = composed.initial

@@ -72,6 +72,8 @@ case "$N" in
     run "every claim row points to an existing file or test" "$PY" scripts/checks.py claims
     run "relative links and paths in the documents" "$PY" scripts/check_links.py
     run "prose style of the documents" "$PY" scripts/checks.py style
+    run "spelling" "$PY" scripts/checks.py spelling
+    run "static part of the release audit" "$PY" scripts/release_audit.py static-no-tree
     ;;
   7)
     run "review log has at least two rounds and a clean final round" "$PY" scripts/checks.py review
