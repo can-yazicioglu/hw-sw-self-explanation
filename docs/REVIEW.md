@@ -2,6 +2,8 @@
 
 Fresh-eyes reviews by a reviewer that sees only the repository. Each round lists its findings and what was done about them.
 
+Some findings mention a status report and a progress file. Both were working documents and were removed from the repository after round 9 (see finding 3.8).
+
 Rounds 1 and 2 ran side by side on commit `e768396`. Each reviewer had a fresh clone and nothing else. The reviewer of round 2 also had the PDF of [1] and read [3] through the same kind of reading tool as the build.
 
 ## Round 1: bugs, wrong results, untested paths
@@ -26,7 +28,7 @@ Confirmed by the reviewer: the device model matches its description. The hand de
 
 ## Round 2: every sentence of the README and the explainer against evidence and papers
 
-Reviewed: `README.md`, `docs/EXPLAINER.md`, `REPORT.md`, `docs/PAPER_NOTES.md`, `docs/CLAIMS.md`, with [1] read in full on the pages and [3] through 14 targeted questions.
+Reviewed: `README.md`, `docs/EXPLAINER.md`, the status report, `docs/PAPER_NOTES.md`, `docs/CLAIMS.md`, with [1] read in full on the pages and [3] through 14 targeted questions.
 
 | No | Severity | Finding | What was done |
 |---|---|---|---|
@@ -59,7 +61,7 @@ One reviewer with a fresh clone of commit `ec5fe89`, the PDF of [1], and [3] thr
 | 3.5 | minor | The README check accepted a number inside a code span with spaces, and does not scan ordinals. | A code span with a digit must be a name, a path, a command or a set of assumption names. The limits of the check are stated in the script. |
 | 3.6 | minor | The note under the main table named the scenario of [3] before saying that the model is a reconstruction. | Reworded. |
 | 3.7 | minor | Stale wording: "three scenarios" in the report, "by hand first" in four docstrings and in the explainer, "every number" in the explainer, and a Python version that is not tested. | Corrected. The README names the Python version that is tested. |
-| 3.8 | minor | `REPORT.md` and `PROGRESS.md` are written for the repository owner. | Open decision for the owner before the repository becomes public. Listed at the top of `REPORT.md`. |
+| 3.8 | minor | The status report and the progress file at the top level are written for the repository owner. | Both files were removed from the repository after round 9. |
 
 Confirmed by the reviewer: finding 1.1 is fixed. About 700 explanation calls in five processes (shuffled order, three core modes, with and without a prebuilt unrolling, other solving in between) all equal the stored results, and the full sweep reproduces the raw log byte for byte. Findings 1.3, 1.4 and 2.1 to 2.5 are fixed in code, tests and documents. The two new hand-derived tests were re-derived and are correct. A fuzzer with 250 instances found no disagreement with the oracles. A solver-free greedy loop written by the reviewer reproduces all stored results of the reduced core mode. All 14 planted faults are caught. Every statement about [3] that the README makes was confirmed against the open PDF through the reading tool, and the notes on [1] against the PDF.
 
@@ -74,7 +76,7 @@ One reviewer with a fresh clone of commit `6586fb9`, the PDF of [1], and [3] thr
 | 4.3 | minor | The gate log was older than the last code change, and "gates 0 to 6" has no gate 4. | Gates are run again on the final commit. Wording corrected. |
 | 4.4 | minor | "Every subset of every scenario" was not true for the low-battery wind park scenario. | The test covers both reported wind park scenarios. |
 | 4.5 | minor | Stale wording in a script header, a test docstring and two decisions. The minimum Python version was not tested. | Corrected. A CI job runs the tests on Python 3.11. |
-| 4.6 | minor | Owner-facing wording also in the plan and the decisions, and two early commit messages state what the report says must not be claimed as checkable. | Added to the open decision at the top of `REPORT.md`. |
+| 4.6 | minor | Owner-facing wording also in the plan and the decisions, and two early commit messages state what the report says must not be claimed as checkable. | The plan and the decisions were reworded after round 9. The two commit messages are unchanged. The order of events they state cannot be checked from the repository. |
 
 Confirmed by the reviewer: findings 3.1 to 3.7 are fixed apart from 4.5. The three suggested changes of the explainer fail the tests the explainer names. All six README blocks equal the result files by the reviewer's own recomputation. The scenario results, the table and the figures regenerate byte for byte. A sample of 288 sweep records in all modes and all 800 records of the reduced core mode reproduce, the latter with the reviewer's own solver-free greedy loop. A fuzzer with 220 instances found no disagreement. The statements about [1] and [3] are supported.
 

@@ -61,11 +61,9 @@ jobs:
           # DOI links, dblp) answer automated requests this way.
           # The DATE proceedings host answered "not found" to a browser while
           # the paper was readable through another client (see docs/SOURCES.md).
-          # The repository's own pages are not reachable while it is private.
           args: >-
             --no-progress
             --accept 200,202,206,403,429
             --exclude 'past\.date-conference\.com'
-            --exclude 'github\.com/can-yazicioglu/hw-sw-self-explanation'
             README.md docs/*.md
           fail: true

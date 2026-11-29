@@ -26,7 +26,7 @@ An instance is (M_A, M_E, Gamma_A, Gamma_C, Gamma_E, w, k).
 | 3 | UART transmitter and driver view | The driver view agrees with the device under nominal conditions for all short action sequences. At least four mismatch scenarios, each with its set of minimal explanations and the greedy result written by hand before the engine runs. |
 | 4 (optional) | Engine G after [1] | Only if phases 0 to 3 and 6 to 8 are green. |
 | 5 (optional) | All minimal explanations against the greedy choice, timings, explanation size in bits, precomputed table | Only if phases 0 to 3 and 6 to 8 are green. |
-| 6 | README, EXPLAINER, CLAIMS, REPORT, `make check` | `make check` regenerates all results and fails if a README number differs. Every README sentence with a fact has a row in `CLAIMS.md`. |
+| 6 | README, EXPLAINER, CLAIMS, `make check` | `make check` regenerates all results and fails if a README number differs. Every README sentence with a fact has a row in `CLAIMS.md`. |
 | 7 | Fresh-eyes reviews | At least two rounds by a reviewer that sees only the repository. A final round with no material finding. |
 | 8 | Release audit and GitHub | Fresh clone, clean environment from the lock file, all gates pass, results identical to the committed ones. Link, spelling, licence and secret checks. History clean. |
 
@@ -60,6 +60,4 @@ An instance is (M_A, M_E, Gamma_A, Gamma_C, Gamma_E, w, k).
 3. Because of 1 and 2 and because the paper prints no transition tables, the wind park "reproduction" is a reconstruction. The acceptance criterion is worded accordingly.
 4. The traffic controller case is not built. The paper gives the assumption table and state names but no transitions, and a second reconstruction would add little evidence beyond the first.
 5. The explicit-state oracle is implemented twice (trace enumerator and layered reachability). This is an addition.
-6. The GitHub repository could not be created from the build session. It was created by hand and the build pushes to it.
-7. The author's git identity was not configured in the build session. The identity of the author's existing public repository is used and recorded in `DECISIONS.md`.
-8. Phase 5 was built before phase 4, and phase 4 (an engine after [1]) is not built. See `DECISIONS.md` (D21) and `REPORT.md`.
+6. Phase 5 was built before phase 4, and phase 4 (an engine after [1]) is not built. See `DECISIONS.md` (D21).
