@@ -40,7 +40,7 @@ def docs0() -> None:
 
 def prose_files() -> list[Path]:
     files = sorted((ROOT / "docs").glob("*.md"))
-    for name in ("README.md", "PROGRESS.md", "REPORT.md"):
+    for name in ("README.md", "PROGRESS.md", "REPORT.md", "CHANGELOG.md"):
         if (ROOT / name).is_file():
             files.append(ROOT / name)
     return files
@@ -142,7 +142,8 @@ def spelling() -> None:
         sys.executable, "-m", "codespell_lib",
         "--skip", "*.json,*.jsonl,*.svg,*.lock,.venv,.git",
         "-L", "ans,te,nd",
-        "README.md", "REPORT.md", "PROGRESS.md", "CITATION.cff", "docs", "src", "tests", "scripts",
+        "README.md", "REPORT.md", "PROGRESS.md", "CHANGELOG.md", "CITATION.cff",
+        "docs", "src", "tests", "scripts",
     ]  # fmt: skip
     done = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=False)
     if done.returncode != 0:

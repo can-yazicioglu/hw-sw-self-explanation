@@ -26,6 +26,7 @@ def main() -> None:
         ROOT / "README.md",
         ROOT / "REPORT.md",
         ROOT / "PROGRESS.md",
+        ROOT / "CHANGELOG.md",
         *sorted((ROOT / "docs").glob("*.md")),
     ]
     count = 0
