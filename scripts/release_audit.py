@@ -141,9 +141,6 @@ def fresh_clone() -> None:
         )
         python = str(clone / ".venv" / "bin" / "python")
         for gate in range(8):
-            if gate == 4 and not (clone / "tests" / "test_engine_g.py").exists():
-                print("N/A:  fresh clone: gate 4 (phase 4 is not built in this version)")
-                continue
             result = subprocess.run(
                 ["bash", "scripts/gate.sh", str(gate)],
                 cwd=clone,

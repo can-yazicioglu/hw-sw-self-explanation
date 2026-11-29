@@ -512,3 +512,19 @@ Each gate run appends one dated entry. A gate passes only if every check in it p
 ## Gate 8: PASSED (2026-11-29 15:38 GMT)
 
 - PASS: release audit
+
+## Gate 4: FAILED (2026-11-29 16:54 GMT)
+
+- FAIL: lint
+- PASS: engine G against the oracle and the error-free run question
+- PASS: wind turbine controller of [1]: Fig. 3, trace, belief, search
+- PASS: UART from the driver's side
+- PASS: planted faults in engine G, its oracle and its models
+
+## Gate 4: PASSED (2026-11-29 16:54 GMT)
+
+- PASS: lint
+- PASS: engine G against the oracle and the error-free run question
+- PASS: wind turbine controller of [1]: Fig. 3, trace, belief, search
+- PASS: UART from the driver's side
+- PASS: planted faults in engine G, its oracle and its models

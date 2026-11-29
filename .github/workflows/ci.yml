@@ -31,6 +31,7 @@ jobs:
           .venv/bin/python scripts/planted_faults.py engine
           .venv/bin/python scripts/planted_faults.py internals
           .venv/bin/python scripts/planted_faults.py uart
+          .venv/bin/python scripts/planted_faults.py g
 
   oldest-python:
     name: Tests on Python 3.11
