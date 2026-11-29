@@ -19,8 +19,12 @@ and raw logs and recomputes the quoted numbers with its own code:
   that the bound and the explanation of engine S agree with the separate
   scenario report (results/scenarios.json), that the belief equals what the
   update rule gives on the logged trace, and the counts of the engine G block.
-  A wrong value written into both members of a stored pair is not seen here.
-  `run_all.py --check` regenerates the files and sees it.
+  Not seen here: a wrong value written into both members of a stored pair,
+  and the values that have no second method in the file (the paths beyond
+  the oracle's stored check of them, the start and the requested input of
+  the example, the state and the input at which the driver stops, and the
+  logged state sequences). `run_all.py --check` regenerates the files and
+  sees all of these, and the tests pin the paths and states derived by hand.
 
 It fails if any recomputed value differs from results/headline.json,
 results/sweep_summary.json, the summaries in results/timings.json or the

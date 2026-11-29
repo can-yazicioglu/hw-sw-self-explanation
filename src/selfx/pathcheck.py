@@ -2,8 +2,9 @@
 as an instance for engine S and the solver-free checkers.
 
 Algorithm 1 of [1] answers a related question with a breadth-first search
-that never revisits a search state. This module states the question without
-that restriction, so that engine S (and `explicit`) can answer it: a joint run
+that keeps one shortest path to each search state, so it misses runs that
+visit a search state twice or reach one by a longer way. This module states
+the question without that restriction, so that engine S (and `explicit`) can answer it: a joint run
 of a's own model and a's belief, starting in the given states, in which no
 output of a is err and no answer of the belief is err or none.
 

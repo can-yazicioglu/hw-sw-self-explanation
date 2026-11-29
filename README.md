@@ -34,7 +34,7 @@ How to read the table. "Minimal" means that no proper subset of the explanation 
 
 ![Timeline of the scenario burst_blocked: what the driver expects and what the device does](figures/uart_burst_blocked.svg)
 
-Engine G after [1] answers another question: a component whose own model does not handle the input it receives searches for an error-free alternative or asks its partner for an explanation. On the UART use case both engines flag the same scenarios: the driver stops at step t where t is the earliest bound at which engine S finds a mismatch. Engine S names a cause. Engine G asks the device for one in the reading `fed`, and in the reading `listing` it proposes a path of one step for the horizon one (see [Engine G and the comparison](#engine-g-and-the-comparison)).
+Engine G after [1] answers another question: a component whose own model does not handle the input it receives searches for an error-free alternative or asks its partner for an explanation. On the UART use case both engines flag the same scenarios: the driver stops at step t where t is the earliest bound at which engine S finds a mismatch. Engine S names a cause. Engine G sends the device an explanation request in the reading `fed` (no error-free path is known), and in the reading `listing` it proposes a path of one step for the horizon one (see [Engine G and the comparison](#engine-g-and-the-comparison)).
 
 ## Quick start
 
@@ -44,7 +44,7 @@ One command sets up a virtual environment from the lock file, runs the tests, re
 make setup && make check
 ```
 
-This was built and is tested with Python 3.13 and takes several minutes. Graphviz is not needed.
+It is tested with Python 3.13 and takes several minutes. Graphviz is not needed.
 
 To explain one scenario by hand:
 
@@ -247,7 +247,7 @@ These are software measurements in Python on a small virtual machine. They are n
 |---|---|
 | `make setup` | Creates `.venv` from `requirements.lock`. |
 | `make test` | Runs the test suite. |
-| `make check` | Tests, then regenerates all results and compares them with `results/`, recomputes every quoted result number from the raw logs with a second script, and compares this README with the results. |
+| `make check` | Tests, then regenerates all results and compares them with `results/`, checks the quoted result numbers with a second script (recomputed from the raw logs, or compared with a second method stored next to them), and compares this README with the results. |
 | `make results` | Rewrites `results/` and the figures. Use after an intended change and review the diff. |
 | `make gate N=2` | Runs the checks of one phase and appends an entry to `docs/VERIFICATION.md`. |
 | `make explain S=uart:burst_blocked` | Prints one scenario: assumptions, trace, all minimal explanations, greedy results, and for a UART scenario engine G on the driver's side. |

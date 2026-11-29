@@ -163,6 +163,15 @@ def test_the_report_stores_what_each_second_method_returns(monkeypatch):
     # first method twice would pass every comparison of values.
     from selfx import explicit, reach
 
+    class Fake:
+        def __init__(self, k):
+            self.status = "consistent" if k < 3 else "explained"
+            self.explanation = ("from engine S",)
+
+    # Engine S is replaced as well, so that the fields of the first method can
+    # be told apart from those of the second.
+    monkeypatch.setattr(engine_s, "explain", lambda inst, k, core_mode: Fake(k))
+    monkeypatch.setattr(engine_s, "is_consistent", lambda inst, k: "engine S")
     monkeypatch.setattr(experiments, "_driver_stop_by_replay", lambda scenario, steps: "replay")
     monkeypatch.setattr(explicit, "consistent", lambda inst, k, without=(): False)
     monkeypatch.setattr(reach, "expected", lambda *args: ("oracle", None))
@@ -175,6 +184,8 @@ def test_the_report_stores_what_each_second_method_returns(monkeypatch):
         rec = report[f"uart:{scenario.key}"]
         assert rec["engine_g_stop_step_by_replay"] == "replay"
         assert rec["engine_s_first_mismatch_bound_by_checker"] == 1  # the checker says: bound 1
+        assert rec["engine_s_first_mismatch_bound"] == 3  # the fake engine S says: bound 3
+        assert rec["engine_s_explanation"] == ["from engine S"]
         if "search" in rec:
             cells.append(rec["search"])
     for cell in cells:
@@ -183,4 +194,5 @@ def test_the_report_stores_what_each_second_method_returns(monkeypatch):
             for row in reading["horizons"]:
                 assert row["oracle"] == ["oracle", None]
                 assert row["run_exists_walks"] == "walks"
+                assert row["run_exists_engine_s"] == "engine S"
                 assert row["path_problems"] == (["checked"] if row["status"] == "ok" else [])

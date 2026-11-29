@@ -11,7 +11,9 @@ What must hold, and why:
 * A returned path is an error-free run of length k. So if engine G returns a
   path, an error-free run of length k exists (`pathcheck` with the
   solver-free checker), and if no such run exists, engine G fails. The
-  converse need not hold: Algorithm 1 never revisits a search state.
+  converse need not hold: Algorithm 1 keeps one shortest path to each search
+  state, so it misses runs that visit a search state twice or reach one by a
+  longer way.
 """
 
 from __future__ import annotations
@@ -313,6 +315,25 @@ def test_inputs_are_tried_in_the_order_of_the_alphabet_by_hand():
         assert engine_g.search(comp, ("p", "u"), 1, reading, (0, 0)).path == ((0, 0),)
 
 
+def test_external_fields_vary_with_the_first_field_slowest_by_hand():
+    # Two external fields. From p only (x0=0, x1=1) and (x0=1, x1=0) lead on.
+    # With the first field slowest, (0, 1) comes before (1, 0), so the path for
+    # k = 1 is ((0, 1, 0),) in both readings.
+    own = Mealy.from_partial(
+        "a", ("p", "q0", "q1"), "p",
+        Alphabet.of(x0=(0, 1), x1=(0, 1), y=(0,)), Alphabet.of(z=(0, ERR)),
+        {("p", (0, 1, 0)): ("q0", (0,)), ("p", (1, 0, 0)): ("q1", (0,))}, (ERR,),
+    )  # fmt: skip
+    belief = Mealy.from_partial(
+        "b", ("u",), "u", Alphabet.of(z=(0, ERR)), Alphabet.of(y=(0, ERR, NONE)),
+        {("u", (0,)): ("u", (0,))}, (NONE,),
+    )  # fmt: skip
+    comp = engine_g.Component(own, belief, ("z",))
+    assert comp.externals() == [(0, 0), (0, 1), (1, 0), (1, 1)]
+    for reading in engine_g.READINGS:
+        assert engine_g.search(comp, ("p", "u"), 1, reading, (0, 0, 0)).path == ((0, 1, 0),)
+
+
 def test_err_comes_before_none_by_hand():
     # The belief answers (err, none): Fig. 1 consults b (box E), and the search
     # skips the transition at line 13 before line 15 could note an unknown answer.
@@ -339,6 +360,38 @@ def test_a_belief_may_not_answer_what_a_cannot_receive():
     )  # fmt: skip
     with pytest.raises(ModelError):
         engine_g.Component(own, loud, ("z",))
+
+
+def test_the_partner_receives_the_shared_output_in_its_own_order_by_hand():
+    # wired(): a writes (z0, z1), b receives (z1, z0). Step 0: (1, 1, 0) in p
+    # gives (z0=0, z1=1), so b receives (1, 0) and answers (0, 0). Step 1:
+    # (0, 0, 0) in q gives (0, 0), so b receives (0, 0).
+    own, belief, so = wired()
+    comp = engine_g.Component(own, belief, so)
+    received = []
+
+    def partner(z):
+        received.append(tuple(z))
+        return (0, 0)
+
+    result = engine_g.run(comp, [(1,), (0,)], partner, (0, 1), 1, engine_g.FED)
+    assert result.stopped_at is None
+    assert received == [(1, 0), (0, 0)]
+
+
+def test_a_run_stops_at_boxes_d_and_e_by_hand():
+    # small(): (1, 0) in p is valid for a. With a belief that knows nothing the
+    # decision is D, with a belief that expects b to fail it is E. Either way
+    # the run stops at step 0 (decision D37).
+    own, _ = small()
+    for answer, box in ((NONE, "D"), (ERR, "E")):
+        belief = Mealy.from_partial(
+            "b", ("u",), "u", Alphabet.of(z=(0, ERR)), Alphabet.of(y=(0, ERR, NONE)),
+            {("u", (0,)): ("u", (answer,))}, (NONE,),
+        )  # fmt: skip
+        comp = engine_g.Component(own, belief, ("z",))
+        result = engine_g.run(comp, [(1,), (0,)], lambda z: (0,), (0,), 1)
+        assert result.stopped_at == 0 and result.steps[0].outcome.box == box
 
 
 def test_a_partner_that_sends_err_stops_the_run_with_an_error():

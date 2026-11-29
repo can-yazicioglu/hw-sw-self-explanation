@@ -1,6 +1,6 @@
 # Claims
 
-One row per factual statement or number in `README.md`, with the test, script, result file or source that backs it. In the evidence column, everything in code type is a file of this repository, or a test in the form `file::test`. `scripts/checks.py claims` verifies, for every table row whose number begins with C, that each such file exists and that each such test is a test function defined in its file. It does not check that the evidence proves the statement. That was the task of the review rounds in `docs/REVIEW.md`. `make check` regenerates the results and fails if a number in the README differs.
+One row per factual statement or number in `README.md`, with the test, script, result file or source that backs it. In the evidence column, everything in code type is a file of this repository, or a test in the form `file::test`. `scripts/checks.py claims` verifies, for every table row whose number begins with C, that each such file exists and that each such test is a test function defined in its file. It does not check that the evidence proves the statement. That was the job of the review rounds in `docs/REVIEW.md`. `make check` regenerates the results and fails if a number in the README differs.
 
 ## Main result and results section
 

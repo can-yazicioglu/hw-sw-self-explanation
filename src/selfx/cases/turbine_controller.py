@@ -12,18 +12,22 @@ What comes from the paper:
   status.
 * Sec. IV-A: the observed trace of a and the wind classes observed by b.
 * Sec. IV-B: the state after the trace and the erroneous input.
+* The output err in the software's command alphabet (Sec. III-B: err is part
+  of the output alphabet of every machine), and therefore in the belief's
+  input alphabet (Sec. III-A: the belief's inputs are a's outputs).
 
 What is ours:
 
 * The timing used to replay the trace: in each step the hardware reacts to
   the wind class of that step and to the software's command of the previous
   step (S_eB before the first step), and the software reacts to the demand
-  and to the hardware's status of the same step. The paper does not state a
-  timing. With this one the machines of Fig. 3 produce the printed trace.
+  and to the hardware's status of the same step. The paper gives the step
+  semantics (Definition 2, and one transition of each machine per step in
+  Sec. IV-C) but does not say how the wind classes line up with the steps or
+  which command the hardware sees at the start. With this timing the
+  machines of Fig. 3 produce the printed trace.
 * The order of the fields and values in the alphabets, which fixes the order
   in which a search tries the inputs.
-* The output err in the software's command alphabet and in the belief's
-  input alphabet, so that Definition 2 can compose the two machines.
 """
 
 from __future__ import annotations
