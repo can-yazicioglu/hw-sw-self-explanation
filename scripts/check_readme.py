@@ -1,25 +1,31 @@
 """Fail if the README and the results disagree.
 
-A lint for the README. What it checks:
+A lint for the README. It works line by line and does exactly this:
 
-1. Every generated block equals what `render.py` produces from the results.
-2. Digits outside the generated blocks. Outside the section "References" a
-   digit may appear only
-   * in one of the literal strings of ALLOWED_LITERALS,
-   * in a link target,
-   * in a code span that is an existing path, a `make` command with an
-     existing target, the name of an assumption of a reported scenario, or
-     one of the sets in ALLOWED_SETS.
-3. Number words outside the blocks ("two" to "twelve", the tens, "hundred",
-   "thousand", "dozen"): each must be a fact listed in `facts`, which is then
-   checked against the code or the results, or a phrase of NEUTRAL.
-4. The README names only `make` targets that exist, does not run the module
-   directly, and avoids the words in AVOIDED.
+1. Generated blocks. Each block must equal what `render.py` produces from the
+   results. The blocks are then set aside. Everything below is about the rest.
+2. Fenced code blocks. A line that holds a digit or a number word must be a
+   chain of `make` commands. Every `make` target in a fenced line must exist.
+3. Code spans (text between backticks). A span that holds a digit or a number
+   word must be an existing path, a `make` command, the name of an assumption
+   of a reported scenario, or one of ALLOWED_SETS. Every `make` target in a
+   span must exist.
+4. Links. The target of a link is ignored if it is a web address, an anchor
+   or an existing path. Any other parenthesis after a "]" is treated as text.
+5. Digits in the remaining text (any numeric character). Outside the section
+   "References" a digit may appear only inside one of the strings of
+   ALLOWED_LITERALS.
+6. Number words in the remaining text ("two" to "twelve", "thirteen" to
+   "nineteen", the tens, "hundred", "thousand", "dozen"). Each must be part
+   of a fact listed in `facts`, which is then checked against the code or
+   the results, or of a phrase of NEUTRAL.
+7. The words in AVOIDED and the string "-m selfx" must not occur.
 
 What it does not check: the word "one", ordinals, words such as "half" or
-"twice", Roman numerals, whether a right number stands in a right sentence,
-and the bibliographic data in the section "References" (see docs/SOURCES.md
-for those). It lowers the risk of a wrong number. It is not a proof.
+"twice", Roman numerals, `make` commands written in plain prose, whether a
+right number stands in a right sentence, and the bibliographic data in the
+section "References" (docs/SOURCES.md covers those). It lowers the risk of a
+wrong number in the README. It is not a proof.
 """
 
 from __future__ import annotations
@@ -27,6 +33,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -130,6 +137,10 @@ def facts(results: Path) -> list[tuple[str, object]]:
     ]
 
 
+MAKE_COMMAND = r"make \w+( [A-Z]=[\w:.@\-]+)*"
+MAKE_CHAIN = re.compile(rf"{MAKE_COMMAND}( && {MAKE_COMMAND})*")
+
+
 def assumption_names() -> set[str]:
     names = set()
     for _, inst, _ in experiments.scenario_instances():
@@ -138,12 +149,11 @@ def assumption_names() -> set[str]:
 
 
 def code_span_ok(span: str, names: set[str], makefile: str) -> bool:
-    """May this code span contain a digit?"""
+    """May this code span contain a digit or a number word?"""
     if span in names or span in ALLOWED_SETS:
         return True
-    command = re.fullmatch(r"make (\w+)( [A-Z]=[\w:.@\-]+)*", span)
-    if command:
-        return re.search(rf"^{command[1]}:", makefile, re.M) is not None
+    if re.fullmatch(MAKE_COMMAND, span):
+        return True  # the target itself is checked separately
     return "/" in span and " " not in span and (ROOT / span).exists()
 
 
@@ -168,24 +178,53 @@ def check(text: str) -> list[str]:
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
     names = assumption_names()
     fact_list = facts(ROOT / "results")
+
+    def has_digit(piece: str) -> bool:
+        # Any numeric character: decimal digits of any script, superscripts,
+        # fractions and Roman numeral characters.
+        return any(unicodedata.category(ch).startswith("N") for ch in piece)
+
+    def has_number(piece: str) -> bool:
+        return has_digit(piece) or bool(NUMBER_WORD.search(piece))
+
+    def check_targets(piece: str, where: str) -> None:
+        for target in re.findall(r"\bmake (\w+)", piece):
+            if not re.search(rf"^{target}:", makefile, re.M):
+                errors.append(f"{where} names the make target '{target}', which does not exist")
+
+    def link_target_ok(target: str) -> bool:
+        if re.fullmatch(r"https?://\S+", target) or re.fullmatch(r"#[\w\-]+", target):
+            return True
+        path = target.split("#")[0]
+        return bool(path) and " " not in target and (ROOT / path).exists()
+
     in_references = False
+    in_fence = False
     for line in outside.splitlines():
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            check_targets(line, "a code block")
+            if has_number(line) and not MAKE_CHAIN.fullmatch(line.strip()):
+                errors.append(f"number in a code block: {line.strip()[:80]}")
+            continue
         if line.startswith("## "):
             in_references = line.strip() == "## References"
-        # Code spans: a digit needs a reason.
         for span in re.findall(r"`([^`]*)`", line):
-            if re.search(r"\d", span) and not code_span_ok(span, names, makefile):
+            check_targets(span, f"the code span `{span}`")
+            if has_number(span) and not code_span_ok(span, names, makefile):
                 errors.append(f"number in a code span outside a block: `{span}`")
-        plain = re.sub(r"`[^`]*`", " ", line)  # code spans are judged above
-        plain = re.sub(r"\]\([^)]*\)", "]", plain)  # link targets
-        # Digits in the text.
+        plain = re.sub(r"`[^`]*`", " ", line)  # code spans were judged above
+        plain = re.sub(  # drop the targets of real links, keep everything else
+            r"\]\(([^)]*)\)", lambda m: "]" if link_target_ok(m[1]) else m[0], plain
+        )
         if not in_references:
             digits = plain
             for literal in ALLOWED_LITERALS:
                 digits = digits.replace(literal, " ")
-            if re.search(r"\d", digits):
+            if has_digit(digits):
                 errors.append(f"number outside a generated block: {line.strip()[:90]}")
-        # Number words: each must be a checked fact or a listed neutral phrase.
         rest = plain
         for regex, verify in fact_list:
             for m in re.finditer(regex, plain):
@@ -200,10 +239,7 @@ def check(text: str) -> list[str]:
         for m in NUMBER_WORD.finditer(rest):
             errors.append(f"unchecked number word '{m[0]}' in: {line.strip()[:80]}")
 
-    for target in set(re.findall(r"`make (\w+)", text) + re.findall(r"^make (\w+)", text, re.M)):
-        if not re.search(rf"^{target}:", makefile, re.M):
-            errors.append(f"README names the make target '{target}', which does not exist")
-    if ".venv/bin/python -m selfx" in text:
+    if "-m selfx" in text:
         errors.append("README runs the module directly. Use `make explain` (sets the path)")
     return errors
 

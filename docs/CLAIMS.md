@@ -1,6 +1,6 @@
 # Claims
 
-One row per factual statement or number in `README.md`, with the test, script, result file or source that backs it. `scripts/checks.py claims` verifies that every file and test named here exists. `make check` regenerates the results and fails if a number in the README differs.
+One row per factual statement or number in `README.md`, with the test, script, result file or source that backs it. In the evidence column, everything in code type is a file of this repository, or a test in the form `file::test`. `scripts/checks.py claims` verifies that each such file exists and that each such test is defined in its file. It does not check that the evidence proves the statement. That was the task of the review rounds in `docs/REVIEW.md`. `make check` regenerates the results and fails if a number in the README differs.
 
 ## Main result and results section
 
@@ -12,7 +12,7 @@ One row per factual statement or number in `README.md`, with the test, script, r
 | C04 | Counts of minimal and smallest greedy results per core mode over the eight scenarios | `results/headline.json`, recomputed from the listed sets by `scripts/recompute_from_logs.py` |
 | C05 | Sweep: number of runs, weight range, seed, counts per core mode | `results/raw/sweep.jsonl`, `results/sweep_summary.json`, `results/meta.json`, recomputed from the raw log by `scripts/recompute_from_logs.py` |
 | C06 | The greedy result always restores consistency and always contains a minimal explanation, in all three core modes | `tests/test_engine_s.py::test_greedy_explanation_properties` |
-| C07 | With z3's default settings the cores were large. In how many scenarios the default core held every assumption | `results/headline.json` (field `default_core_holds_every_assumption`), recomputed by `scripts/recompute_from_logs.py` |
+| C07 | With z3's default settings the cores were large. In how many scenarios the default core held every assumption | `results/headline.json` (field default_core_holds_every_assumption), recomputed by `scripts/recompute_from_logs.py` |
 | C08 | A core that is minimal over hard and soft assumptions together can hold more soft assumptions than a conflict with all hard assumptions needs | `tests/test_uart.py::test_a_core_over_hard_and_soft_assumptions_can_hold_more_soft_ones_by_hand` |
 | C09 | With a reduced core the result can still be not minimal for some weights | `tests/test_uart.py::test_greedy_result_can_be_not_minimal_by_hand` |
 | C10 | A minimal result need not be a smallest one (`uart:burst_blocked`) | `tests/test_uart.py::test_scenario`, `results/scenarios.json` |
@@ -23,7 +23,7 @@ One row per factual statement or number in `README.md`, with the test, script, r
 | C15 | [3] names precomputed explanations for anticipated situations as a plan for real-time use | Source [3], Sec. VIII, as read through a tool (`docs/SOURCES.md`, `docs/PAPER_NOTES.md`) |
 | C16 | Timings: machine, versions, repetitions, warm-up, medians and interquartile ranges | `results/timings.json` (raw samples and environment), statistics recomputed by `scripts/recompute_from_logs.py` |
 | C17 | Building the formulas dominates, and all minimal explanations cost about as much as one greedy explanation at these sizes | `results/timings.json` |
-| C18 | Everything except timings reproduces exactly, timings within a stated factor | `scripts/run_all.py` (option `--check`, constant `TIMING_TOLERANCE`) |
+| C18 | Everything except timings reproduces exactly, timings within a stated factor | `scripts/run_all.py` (option --check, constant TIMING_TOLERANCE) |
 
 ## Reproduction and models
 
@@ -37,11 +37,11 @@ One row per factual statement or number in `README.md`, with the test, script, r
 | C24 | The paper does not print weights or transitions (as far as our reading shows) | `docs/PAPER_NOTES.md`, `docs/SOURCES.md` |
 | C25 | The traffic case is not built, [1] is not implemented, [2] was read as an abstract only | `docs/PLAN.md` (deviations), `docs/SOURCES.md` |
 | C26 | The Mealy core follows the definitions of [1] (err completion, series composition with feedback) | `src/selfx/mealy.py`, `tests/test_mealy.py::test_series_composition_by_hand`, `tests/test_mealy.py::test_err_completion_by_hand` |
-| C27 | Model sizes (states and input symbols of the four machines) | `scripts/render.py` (block `models`, computed from the code), `tests/test_uart.py::test_device_shape`, `tests/test_windpark.py::test_model_shape` |
+| C27 | Model sizes (states and input symbols of the four machines) | `scripts/render.py` (block models, computed from the code), `tests/test_uart.py::test_device_shape`, `tests/test_windpark.py::test_model_shape` |
 | C28 | UART device behaviour as described (enable bit, clock, FIFO, flow control holds back only the start of a character) | `src/selfx/cases/uart.py`, `tests/test_uart.py::test_cts_and_disable_do_not_cut_a_running_character_by_hand`, UART sources in `docs/SOURCES.md` |
 | C29 | Driver view and device status agree under nominal conditions for all action sequences up to seven steps | `tests/test_uart.py::test_driver_view_matches_the_device_under_nominal_conditions` |
 | C30 | The six scenarios, what happens in each (traces), and that the driver sees "sending" where it expects "done" in all of them | `tests/test_uart.py::test_scenario`, `figures/uart_burst_blocked.svg`, `figures/uart_late_enable.svg` |
-| C31 | Traces, minimal explanations and greedy results with a reduced core were derived by hand and are written down in the tests | `tests/test_uart.py` (table `EXPECTED` and the module text), `tests/test_windpark.py` (module text). A reader cannot verify the order of events from the repository. `docs/DECISIONS.md` (D13, D14) records two cases in which a hand-derived expectation and the engine disagreed |
+| C31 | Traces, minimal explanations and greedy results with a reduced core were derived by hand and are written down in the tests | `tests/test_uart.py` (table EXPECTED and the module text), `tests/test_windpark.py` (module text). A reader cannot verify the order of events from the repository. `docs/DECISIONS.md` (D13, D14) records two cases in which a hand-derived expectation and the engine disagreed |
 | C32 | Engine S agrees with the solver-free checkers (the layered checker everywhere, the trace enumerator on random instances and the single-write UART scenarios) | `tests/test_engine_s.py::test_consistency_agrees_with_both_solver_free_checkers`, `tests/test_uart.py::test_solver_and_oracles_agree_on_every_subset_of_every_scenario`, `tests/test_windpark.py::test_solver_and_oracle_agree_on_every_subset` |
 | C33 | Planted faults are caught | `scripts/planted_faults.py`, `scripts/planted_engine.py`, `docs/VERIFICATION.md` |
 
@@ -49,16 +49,16 @@ One row per factual statement or number in `README.md`, with the test, script, r
 
 | No | Statement in the README | Evidence |
 |---|---|---|
-| C34 | Assumptions are single-step conditions with a step range | `src/selfx/spec.py` (class `Steps`), `docs/DECISIONS.md` (D4) |
+| C34 | Assumptions are single-step conditions with a step range | `src/selfx/spec.py` (class Steps), `docs/DECISIONS.md` (D4) |
 | C35 | The target compares an outward state at the last step | `docs/DECISIONS.md` (D5), `src/selfx/cases/uart.py`, `src/selfx/cases/windpark.py` |
-| C36 | Ties are broken by name | `src/selfx/engine_s.py` (function `explain`), `docs/DECISIONS.md` (D6) |
+| C36 | Ties are broken by name | `src/selfx/engine_s.py` (function explain), `docs/DECISIONS.md` (D6) |
 | C37 | At most six soft assumptions per scenario | `results/scenarios.json` |
 | C38 | The z3 version is pinned | `requirements.lock`, `results/meta.json` |
 | C39 | `make explain S=...` prints one scenario | `Makefile`, `tests/test_cli.py::test_documented_make_target_runs_the_module`, `tests/test_cli.py::test_show_flow_blocked` |
 | C40 | [2] is cited by [1] and [3] as earlier work, and only its abstract was read | `docs/SOURCES.md`, reference lists of [1] and [3] |
-| C41 | The soft assumptions are conditions the hardware knows and the driver view does not have | `src/selfx/cases/uart.py` (the device has the inputs `txen`, `baud`, `ctsen`, `cts`, the driver view has only `op`) |
-| C42 | Only `windpark:high_wind` is the scenario of [3], the other wind park row is our variant | `tests/test_windpark.py::test_low_battery_variant`, `src/selfx/experiments.py` (function `scenario_instances`) |
+| C41 | The soft assumptions are conditions the hardware knows and the driver view does not have | `src/selfx/cases/uart.py` (the device has the inputs txen, baud, ctsen, cts, the driver view has only op) |
+| C42 | Only `windpark:high_wind` is the scenario of [3], the other wind park row is our variant | `tests/test_windpark.py::test_low_battery_variant`, `src/selfx/experiments.py` (function scenario_instances) |
 | C43 | The bound seven is that of the smallest configuration in Table III of [3]. For it the paper gives the count ten in the text and in Table III and lists eleven turbine states by name, the same as our model | Source [3], Table III, as read through a tool (`docs/PAPER_NOTES.md`), `tests/test_windpark.py::test_model_shape` |
 | C44 | The paper prints the core {A.1, C.2, E.3}, and every core in our model contains `E.1` and `E.3` | Source [3], Sec. VII-A, as read through a tool (`docs/PAPER_NOTES.md`, item on the check-by-eye list), `tests/test_windpark.py::test_scenario_of_the_paper` |
 | C45 | With one shared solver context identical calls returned different cores, and every run now has a context of its own | `tests/test_engine_s.py::test_results_do_not_depend_on_what_was_solved_before`, `tests/test_engine_s.py::test_repeated_and_prebuilt_runs_give_the_same_result`, `docs/REVIEW.md` (finding 1.1), `docs/DECISIONS.md` (D24) |
-| C46 | Number words in the README text (scenario counts, model sizes, bounds) | `scripts/check_readme.py` (function `facts`) |
+| C46 | Number words in the README text (scenario counts, model sizes, bounds) | `scripts/check_readme.py` (function facts) |

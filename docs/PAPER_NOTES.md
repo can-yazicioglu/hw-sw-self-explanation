@@ -21,7 +21,7 @@ Read through a text reading tool, not on the typeset pages (see `SOURCES.md`). S
 - Roles (Sec. IV): explainer E and addressee A. M_E is the explainer's own model. M_A is the explainer's state space as the addressee sees it.
 - Assumption classes (Sec. IV-A): Gamma_A (the addressee's expectations, for example issued commands), Gamma_E (the explainer's environmental and internal conditions, not known to the addressee), Gamma_C (connectivity, the exchange of commands and feedback).
 - Hard and soft (Sec. IV-A): Gamma_A and Gamma_C are hard. Gamma_E is soft. Explanations are drawn from Gamma_E only.
-- Explanation target (Sec. IV): T is a subset of Gamma_C. Sec. IV-B gives the form "both models end in the same state at step k".
+- Explanation target (Sec. IV): T is a subset of Gamma_C. Sec. IV-B gives it the form that both models end in the same final state, written as an equality of the two states at step k.
 - Explanation (Sec. IV-A): if T cannot be achieved, a minimal subset E of Gamma_E whose removal lets T be achieved.
 - Weights (Sec. IV-A): a function from Gamma_E to the natural numbers. The paper calls the values penalties for removed assumptions.
 - Formalisation (Sec. IV-B, Eq. 4 to 7): the joint unrolling is the conjunction of both unrollings. All three assumption classes are conjoined. If the result is satisfiable, no explanation is needed. If it is unsatisfiable, the highest-weighted soft assumption inside an unsatisfiable core is selected (Eq. 7 uses argmax). After Eq. 7 the paper says that several minimal cores can exist, that these cores "may not overlap", and that the solver may return a core that is not minimal. It handles this with a greedy approach over one core.

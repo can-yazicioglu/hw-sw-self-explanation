@@ -46,21 +46,29 @@ def prose_files() -> list[Path]:
     return files
 
 
+def style_problems(text: str) -> list[str]:
+    """Prose rules of this repository: no em dash and no semicolon. Fenced code
+    blocks, inline code and link targets are not scanned."""
+    bad = []
+    in_code = False
+    for no, line in enumerate(text.splitlines(), 1):
+        if line.strip().startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        plain = re.sub(r"`[^`]*`", "", line)  # inline code is exempt
+        plain = re.sub(r"\]\([^)\s]*\)", "]", plain)  # link targets are exempt
+        if "\u2014" in plain or ";" in plain:
+            bad.append(f"line {no}: {line.strip()[:80]}")
+    return bad
+
+
 def style() -> None:
-    """Prose rules of this repository: no em dash, no semicolon outside code."""
     bad = []
     for path in prose_files():
-        in_code = False
-        for no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            if line.strip().startswith("```"):
-                in_code = not in_code
-                continue
-            if in_code:
-                continue
-            plain = re.sub(r"`[^`]*`", "", line)  # inline code is exempt
-            plain = re.sub(r"\]\([^)]*\)", "]", plain)  # link targets are exempt
-            if "—" in plain or ";" in plain:
-                bad.append(f"{path.relative_to(ROOT)}:{no}: {line.strip()[:80]}")
+        found = style_problems(path.read_text(encoding="utf-8"))
+        bad += [f"{path.relative_to(ROOT)}, {item}" for item in found]
     if bad:
         fail("prose style violations:\n" + "\n".join(bad))
     print("prose style ok")
@@ -90,26 +98,50 @@ def papers() -> None:
     print("papers folder ok")
 
 
+def claim_problems(text: str) -> list[str]:
+    """Problems of the claims table. In the evidence column every code span
+    must be a file of this repository, or a test in the form file::test."""
+    rows = [ln for ln in text.splitlines() if ln.startswith("| C")]
+    problems = [] if len(rows) >= 10 else ["fewer than ten claim rows"]
+    for row in rows:
+        number = row.split("|")[1].strip()
+        evidence = row.rstrip().rstrip("|").rpartition("|")[2]
+        refs = re.findall(r"`([^`]+)`", evidence)
+        if not refs:
+            problems.append(f"{number}: the evidence names no file")
+        for ref in refs:
+            target, _, test = ref.partition("::")
+            if not (ROOT / target).is_file():
+                problems.append(f"{number}: {target} is not a file of this repository")
+            elif test and f"def {test}(" not in (ROOT / target).read_text(encoding="utf-8"):
+                problems.append(f"{number}: no test {test} in {target}")
+    return problems
+
+
 def claims() -> None:
     path = ROOT / "docs" / "CLAIMS.md"
     if not path.is_file():
         fail("missing docs/CLAIMS.md")
-    rows = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.startswith("| C")]
-    if len(rows) < 10:
-        fail("CLAIMS.md: fewer than ten claim rows")
-    missing = []
-    for row in rows:
-        for ref in re.findall(r"`([^`]+)`", row):
-            target, _, test = ref.partition("::")
-            if "/" not in target or target.startswith("make"):
-                continue
-            if not (ROOT / target).exists():
-                missing.append(f"{row.split('|')[1].strip()}: {target}")
-            elif test and f"def {test}(" not in (ROOT / target).read_text(encoding="utf-8"):
-                missing.append(f"{row.split('|')[1].strip()}: no test {test} in {target}")
-    if missing:
-        fail("CLAIMS.md points to missing files:\n" + "\n".join(missing))
-    print(f"claims ok ({len(rows)} rows)")
+    text = path.read_text(encoding="utf-8")
+    problems = claim_problems(text)
+    if problems:
+        fail("CLAIMS.md:\n" + "\n".join(problems))
+    print(f"claims ok ({sum(ln.startswith('| C') for ln in text.splitlines())} rows)")
+
+
+def review_problems(text: str) -> list[str]:
+    """The review log needs at least two rounds in ascending order, and the
+    round with the highest number must state 'Material findings: none'."""
+    rounds = [int(n) for n in re.findall(r"^## Round (\d+)", text, flags=re.M)]
+    if len(rounds) < 2:
+        return ["fewer than two rounds"]
+    if rounds != sorted(rounds):
+        return ["the rounds are not in ascending order"]
+    last = re.split(rf"^## Round {max(rounds)}\b.*$", text, flags=re.M)[1]
+    last = re.split(r"^## ", last, flags=re.M)[0]
+    if "Material findings: none" not in last:
+        return [f"round {max(rounds)} does not state 'Material findings: none'"]
+    return []
 
 
 def review() -> None:
@@ -117,17 +149,10 @@ def review() -> None:
     if not path.is_file():
         fail("missing docs/REVIEW.md")
     text = path.read_text(encoding="utf-8")
-    rounds = [int(n) for n in re.findall(r"^## Round (\d+)", text, flags=re.M)]
-    if len(rounds) < 2:
-        fail("REVIEW.md: fewer than two rounds")
-    if rounds != sorted(rounds):
-        fail("REVIEW.md: the rounds are not in ascending order")
-    # The section of the round with the highest number, up to the next heading.
-    last = re.split(rf"^## Round {max(rounds)}\b.*$", text, flags=re.M)[1]
-    last = re.split(r"^## ", last, flags=re.M)[0]
-    if "Material findings: none" not in last:
-        fail(f"REVIEW.md: round {max(rounds)} does not state 'Material findings: none'")
-    print(f"review log ok ({len(rounds)} rounds)")
+    problems = review_problems(text)
+    if problems:
+        fail("REVIEW.md: " + problems[0])
+    print(f"review log ok ({len(re.findall(r'^## Round', text, flags=re.M))} rounds)")
 
 
 if __name__ == "__main__":

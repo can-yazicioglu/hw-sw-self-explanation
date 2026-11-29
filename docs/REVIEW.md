@@ -91,3 +91,16 @@ One reviewer with a fresh clone of commit `a3497a4`, the PDF of [1], and [3] thr
 
 Confirmed by the reviewer: the fixes of round 4 hold. All six README blocks equal the result files, with sums and quartiles recomputed. The scenario report and the table regenerate as stored. A sample of 160 sweep records of the z3 core modes and 120 of the reduced mode reproduce. A fuzzer with 260 instances agrees with the reviewer's own evaluator. All 14 planted faults are caught. The notes on [1], the point V2 and the trace hold on the pages. Table I, the printed core, the removed assumption, the text after Eq. 7, the listing, both plans for future work and Table III of [3] were confirmed through the reading tool. The counts agree across the documents.
 
+## Round 6: fifth look
+
+One reviewer with a fresh clone of commit `2d48fda`, the PDF of [1], and [3] through the reading tool. The reviewer tried about 100 tampered copies of the README against the README check and compared the check with its own description.
+
+| No | Severity | Finding | What was done |
+|---|---|---|---|
+| 6.1 | material, low reach | The README check did less than its header said in three places: a parenthesis after a "]" was always dropped as a link target, number words inside code spans were not scanned, and `make` targets were seen only after a backtick or at the start of a line. The README itself was clean. | A link target is ignored only if it is a web address, an anchor or an existing path. Code spans and fenced code blocks are scanned for digits and number words, and every `make` target in them must exist. The header describes the mechanism step by step and lists what is not checked, among it `make` commands in plain prose. The reproducers are tests. |
+| 6.2 | material, low reach | The claims table said that the claims check verifies every file named there. Names without a folder were skipped. | They are checked. The sentence in the claims table says what the check does and what it does not. |
+| 6.3 | minor | Three paraphrases of [3] stood in quotation marks. | The marks are gone and the wording follows the paper more closely. |
+| 6.4 | minor | The README did not say that in the low-battery variant `E.1` and `E.2` state other conditions than in Table I of [3]. | Stated under the main table. |
+
+Confirmed by the reviewer: the fixes of round 5 hold. No bug in `src/selfx`. All six README blocks equal the result files (own parser, sweep recounted from the raw log, quartiles from the raw samples). The reviewer's own solver-free evaluator and greedy loop reproduce all scenario results, the 800 sweep records of the reduced core mode and the 32 table entries. 200 sweep records of the z3 core modes reproduce in shuffled order. A fuzzer with 240 instances found no disagreement. In all six UART scenarios the driver expects "done" and the device status is "sending". The statements about [3] (count ten in text and table, eleven named states equal to ours, Table I, printed core, text after Eq. 7, future work) and the notes on [1] hold.
+
