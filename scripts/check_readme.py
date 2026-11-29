@@ -48,7 +48,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 from scripts.render import BLOCKS, pattern  # noqa: E402
-from selfx import engine_s, experiments  # noqa: E402
+from selfx import engine_g, engine_s, experiments  # noqa: E402
 from selfx.cases import uart, windpark  # noqa: E402
 
 AVOIDED = ("novel", "state of the art", "state-of-the-art", "first", "breakthrough")
@@ -67,6 +67,13 @@ ALLOWED_LITERALS = (
     "`E.3`",
     "`{A.1, C.2, E.3}`",  # the core printed in [3] (claim C44)
     "N=2",  # the example of `make gate`
+    "Algorithm 1",  # [1], the error-avoidance search
+    "Definition 2",  # [1], series composition with feedback loop
+    "Fig. 1",  # [1], the decision structure
+    "Fig. 3",  # [1], the machines of the wind turbine controller
+    "Fig. 4",  # [1], the early belief
+    "notes V1 and V2",  # docs/PAPER_NOTES.md, points about Algorithm 1 of [1]
+    "note V2a",
 )
 # The reference list, line for line. See docs/SOURCES.md for how each entry was checked.
 REFERENCES = (
@@ -101,7 +108,7 @@ NUMBER_WORD = re.compile(
 # Phrases with a number word that state no checkable quantity.
 NEUTRAL = re.compile(
     r"two interacting systems|compares the two|Two things are worth|Three more points"
-    r"|two cores|two ways",
+    r"|two cores|two ways|the two meet|the two encodings|the two numbers",
 )
 
 
@@ -118,6 +125,9 @@ def facts(results: Path) -> list[tuple[str, object]]:
     table_one = [a for a in windpark.instance().assumptions if a.name != "C.0"]
     by_key = uart.BY_KEY
     burst = scenarios["uart:burst_blocked"]["greedy"]["reduced"]["explanation"]
+    g = json.loads((results / "engine_g.json").read_text(encoding="utf-8"))
+    fed_rows = g["controller:example"]["search"]["fed"]["horizons"]
+    fed_longest = max((row["k"] for row in fed_rows if row["status"] == "ok"), default=0)
     return [
         (r"(\w+) scenarios\b(?! they)", lambda m: n(m[1]) == headline["scenarios"]),
         (r"In (\w+) scenarios they do not", lambda m: n(m[1]) == len(uart.SCENARIOS)),
@@ -163,6 +173,17 @@ def facts(results: Path) -> list[tuple[str, object]]:
             r"at most (\w+)\.",
             lambda m: max(len(s["soft_assumptions"]) for s in scenarios.values()) == n(m[1]),
         ),
+        (r"(\w+) readings", lambda m: n(m[1]) == len(engine_g.READINGS)),
+        # [1], Sec. IV-B, as read on the page (claim C51).
+        (r"reports an error-free path of length three\b", lambda m: True),
+        (
+            r"returns a path of length (\w+) for the horizon (\w+)",
+            lambda m: n(m[1]) == n(m[2]) == fed_longest,
+        ),
+        (
+            r"The (\w+) wind park scenarios",
+            lambda m: n(m[1]) == sum(key.startswith("windpark:") for key in scenarios),
+        ),
     ]
 
 
@@ -195,6 +216,8 @@ def check(text: str) -> list[str]:
     scenario_keys = json.loads((ROOT / "results" / "scenarios.json").read_text(encoding="utf-8"))
     assignments = {f"N={n}" for n in re.findall(r"^  (\d+)\)", gate_script, flags=re.M)}
     assignments |= {f"S={key}" for key in scenario_keys} | {"S=--list"}
+    engine_g_keys = json.loads((ROOT / "results" / "engine_g.json").read_text(encoding="utf-8"))
+    assignments |= {f"S={key}" for key in engine_g_keys if key.startswith("controller:")}
     fact_list = facts(ROOT / "results")
     for line in outside.splitlines():
         if line in REFERENCES:

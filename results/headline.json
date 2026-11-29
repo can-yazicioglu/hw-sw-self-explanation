@@ -1,5 +1,17 @@
 {
  "default_core_holds_every_assumption": 6,
+ "engine_g": {
+  "fed_request_every_horizon": 6,
+  "horizons": [
+   1,
+   6
+  ],
+  "mismatch": 6,
+  "quiet": 1,
+  "same_step": 6,
+  "steps": 8,
+  "uart_scenarios": 7
+ },
  "greedy_minimal": {
   "reduced": 8,
   "solver": 2,

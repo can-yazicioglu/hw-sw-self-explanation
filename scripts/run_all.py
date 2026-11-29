@@ -37,11 +37,39 @@ def dump(obj) -> str:
     return json.dumps(obj, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
 
 
-def headline(scenarios: dict, table: dict, sweep: dict) -> dict:
+def engine_g_headline(g: dict) -> dict:
+    """The counts quoted in the engine G block of the README (first method)."""
+    uart = {key: rec for key, rec in g.items() if key.startswith("uart:")}
+    mismatch = [k for k, r in uart.items() if r["engine_s_first_mismatch_bound"] is not None]
+    return {
+        "uart_scenarios": len(uart),
+        "mismatch": len(mismatch),
+        "same_step": sum(
+            1
+            for k in mismatch
+            if uart[k]["engine_g_stop_step"] == uart[k]["engine_s_first_mismatch_bound"]
+        ),
+        "quiet": sum(
+            1
+            for r in uart.values()
+            if r["engine_s_first_mismatch_bound"] is None and r["engine_g_stop_step"] is None
+        ),
+        "fed_request_every_horizon": sum(
+            1
+            for k in mismatch
+            if all(row["box"] == "J" for row in uart[k]["search"]["fed"]["horizons"])
+        ),
+        "steps": g["steps"],
+        "horizons": [g["horizons"][0], g["horizons"][-1]],
+    }
+
+
+def headline(scenarios: dict, table: dict, sweep: dict, g: dict) -> dict:
     """The numbers quoted in the README text (first method)."""
     n = len(scenarios)
     modes = engine_s.CORE_MODES
     return {
+        "engine_g": engine_g_headline(g),
         "scenarios": n,
         "scenarios_with_several_minimal": sum(
             1 for s in scenarios.values() if len(s["minimal_explanations"]) > 1
@@ -80,6 +108,7 @@ def deterministic() -> dict[str, str]:
     records = experiments.weight_sweep()
     sweep = experiments.summarise_sweep(records)
     table = experiments.precomputed_table()
+    engine_g = experiments.engine_g_report()
     meta = {
         "solver": f"z3 {engine_s.z3.get_version_string()}",
         "sweep_seed": experiments.SWEEP_SEED,
@@ -93,8 +122,9 @@ def deterministic() -> dict[str, str]:
         "sweep_summary.json": dump(sweep),
         "raw/sweep.jsonl": "".join(json.dumps(r, sort_keys=True) + "\n" for r in records),
         "table.json": dump(table),
-        "headline.json": dump(headline(scenarios, table, sweep)),
+        "headline.json": dump(headline(scenarios, table, sweep, engine_g)),
         "meta.json": dump(meta),
+        "engine_g.json": dump(engine_g),
     }
     files.update({f"../figures/{name}": text for name, text in figure_files().items()})
     return files

@@ -103,3 +103,39 @@ def test_base_encoding_must_match():
         engine_s.explain(inst_b, 2, "reduced", base=base)
     with pytest.raises(ValueError):
         engine_s.explain(inst_a, 3, "reduced", base=base)
+
+
+def test_engine_g_report_matches_the_hand_derivations():
+    # The stored comparison must say what tests/test_turbine_controller.py and
+    # tests/test_uart_driver.py derive by hand.
+    from tests import test_turbine_controller as t1
+    from tests import test_uart_driver as t2
+
+    report = experiments.engine_g_report()
+    assert report["horizons"] == list(t1.HORIZONS) == list(t2.HORIZONS)
+    example = report["controller:example"]
+    assert [[list(i), o] for i, o in t1.TRACE] == example["trace"]
+    assert example["belief"] == {c[0]: a[0] for c, a in t1.FIG_4.items()}
+    for reading, paths in t1.EXPECTED_PATHS.items():
+        rows = example["search"][reading]["horizons"]
+        assert [tuple(map(tuple, r["path"])) for r in rows if r["status"] == "ok"] == [
+            paths[k] for k in sorted(paths)
+        ]
+        assert all(r["run_exists_engine_s"] for r in rows)
+    for scenario in uart.SCENARIOS:
+        rec = report[f"uart:{scenario.key}"]
+        stop = t2.EXPECTED[scenario.key][0]
+        assert rec["engine_g_stop_step"] == rec["engine_s_first_mismatch_bound"] == stop
+        assert (rec["engine_g_state"], rec["engine_g_input"]) == (
+            list(t2.ERR_STATE),
+            list(t2.ERR_INPUT),
+        )
+        for reading, paths in t2.EXPECTED_PATHS.items():
+            rows = rec["search"][reading]["horizons"]
+            assert [r["k"] for r in rows if r["box"] == "H"] == sorted(paths)
+            assert all(r["box"] == "J" for r in rows if r["k"] not in paths)
+            assert all(r["run_exists_engine_s"] == (reading == "listing") for r in rows)
+    nominal = report["uart:nominal"]
+    assert nominal["engine_g_stop_step"] is None
+    assert nominal["engine_s_first_mismatch_bound"] is None
+    assert "search" not in nominal

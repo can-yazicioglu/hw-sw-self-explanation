@@ -17,8 +17,9 @@ from __future__ import annotations
 import random
 from math import ceil, log2
 
-from selfx import bruteforce, engine_s
-from selfx.cases import uart, windpark
+from selfx import bruteforce, engine_g, engine_s, explicit, pathcheck, reach
+from selfx.cases import turbine_controller, uart, uart_driver, windpark
+from selfx.mealy import ERR
 from selfx.spec import Instance, reweighted
 
 SWEEP_SEED = 20261128
@@ -175,6 +176,129 @@ def situation_instance(situation: dict) -> tuple[Instance, int]:
 
 def situation_key(situation: dict) -> str:
     return "w{writes}:txen{txen}:baud{baud}:ctsen{ctsen}:cts{cts}".format(**situation)
+
+
+# -- phase 5, engine G: comparison with engine S ------------------------------------
+
+G_HORIZONS = tuple(range(1, 7))  # horizons k for which the search is run
+G_STEPS = 8  # steps of a UART run, and bounds 1 .. G_STEPS for engine S
+
+
+def _g_cell(own, belief, shared_out, start, requested) -> dict:
+    """The search for every horizon and reading, with the oracle and the
+    error-free run question (two methods: engine S, and walks in `reach`)."""
+    comp = engine_g.Component(own, belief, shared_out)
+    cell = {}
+    for reading in engine_g.READINGS:
+        inst = pathcheck.instance(own, belief, shared_out, start, reading, requested)
+        rows = []
+        for k in G_HORIZONS:
+            outcome = engine_g.decide(comp, start, requested, k, reading)
+            found = outcome.search
+            rows.append(
+                {
+                    "k": k,
+                    "box": outcome.box,
+                    "status": found.status,
+                    "reason": found.reason,
+                    "path": [list(i) for i in found.path],
+                    "oracle": list(
+                        reach.expected(own, belief, shared_out, start, k, reading, requested)
+                    ),
+                    "run_exists_engine_s": engine_s.is_consistent(inst, k),
+                    "run_exists_walks": reach.walk_exists(
+                        own, belief, shared_out, start, k, reading, requested
+                    ),
+                }
+            )
+        cell[reading] = {
+            "horizons": rows,
+            "longest_by_oracle": reach.longest(own, belief, shared_out, start, reading, requested),
+        }
+    return cell
+
+
+def _driver_stop_by_replay(scenario: uart.Scenario, steps: int) -> int | None:
+    """Second method for the step at which the driver stops: simulate the
+    device on the scenario's writes, then the driver on what it reads, and
+    find its first output err. No code of engine G is used."""
+    ops = ["write" if t < scenario.writes else "idle" for t in range(steps)]
+    device_inputs = [
+        uart.DEVICE_INPUTS.sym(op=op, **uart_driver.conditions_at(scenario, t))
+        for t, op in enumerate(ops)
+    ]
+    statuses = [out[0] for out in uart.device().simulate(device_inputs).outputs]
+    reads = [uart_driver.FIRST_STATUS[0], *statuses[:-1]]
+    requests = ["send" if op == "write" else "none" for op in ops]
+    driver = uart_driver.driver()
+    outputs = driver.simulate(list(zip(requests, reads, strict=True))).outputs
+    return next((t for t, (op,) in enumerate(outputs) if op == ERR), None)
+
+
+def controller_record() -> dict:
+    """The wind turbine controller of [1]: the trace of Sec. IV-A, the belief
+    of Fig. 4 rebuilt from it, and the search of Sec. IV-B."""
+    sw = turbine_controller.software()
+    pairs, sw_states, hw_states = turbine_controller.replay_trace()
+    observations = [((pairs[t][1],), (pairs[t + 1][0][1],)) for t in range(len(pairs) - 1)]
+    belief = engine_g.belief_from_trace(
+        engine_g.unknown_belief(
+            "belief",
+            turbine_controller.BELIEF_INPUTS,
+            turbine_controller.BELIEF_OUTPUTS,
+            turbine_controller.BELIEF_STATE,
+        ),
+        observations,
+    )
+    state = turbine_controller.BELIEF_STATE
+    return {
+        "trace": [[list(i), o] for i, o in pairs],
+        "software_states": list(sw_states),
+        "hardware_states": list(hw_states),
+        "belief": {sym[0]: belief.lam[(state, sym)][0] for sym in belief.inputs.symbols()},
+        "start": list(turbine_controller.START),
+        "requested": list(turbine_controller.REQUESTED),
+        "search": _g_cell(sw, belief, ("cmd",), turbine_controller.START,
+                          turbine_controller.REQUESTED),
+    }  # fmt: skip
+
+
+def engine_g_report() -> dict:
+    """Engine G on the example of [1], Sec. IV-B, and on the UART scenarios,
+    next to engine S on the same scenarios."""
+    report: dict = {"horizons": list(G_HORIZONS), "steps": G_STEPS}
+    report["controller:example"] = controller_record()
+    # The UART scenarios: engine S on the device side, engine G on the driver side.
+    for scenario in (*uart.SCENARIOS, uart.NOMINAL):
+        inst = uart.instance(scenario)
+        by_engine = [engine_s.explain(inst, k, core_mode="reduced") for k in range(1, G_STEPS + 1)]
+        first = next((k for k, r in enumerate(by_engine, 1) if r.status != "consistent"), None)
+        by_checker = next(
+            (k for k in range(1, G_STEPS + 1) if not explicit.consistent(inst, k)), None
+        )
+        stops = set()
+        for reading in engine_g.READINGS:
+            for k in G_HORIZONS:
+                result, _ = uart_driver.run_scenario(scenario, G_STEPS, k, reading)
+                stops.add((result.stopped_at, result.steps[-1].state, result.steps[-1].input))
+        if len(stops) != 1:
+            raise RuntimeError(f"{scenario.key}: the stop depends on the reading or the horizon")
+        stop, g_state, g_input = stops.pop()
+        record = {
+            "engine_s_first_mismatch_bound": first,
+            "engine_s_first_mismatch_bound_by_checker": by_checker,
+            "engine_s_explanation": list(by_engine[first - 1].explanation) if first else [],
+            "engine_g_stop_step": stop,
+            "engine_g_stop_step_by_replay": _driver_stop_by_replay(scenario, G_STEPS),
+        }
+        if stop is not None:
+            record["engine_g_state"] = list(g_state)
+            record["engine_g_input"] = list(g_input)
+            record["search"] = _g_cell(
+                uart_driver.driver(), uart_driver.belief(), ("op",), g_state, g_input
+            )
+        report[f"uart:{scenario.key}"] = record
+    return report
 
 
 def precomputed_table() -> dict:

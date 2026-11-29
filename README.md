@@ -1,6 +1,6 @@
 # hw-sw-self-explanation
 
-A small reimplementation and exercise: the SMT-based self-explanation method of Alkhiyami, Martino and Fey [3], written from the paper, checked against solver-free oracles, and applied to a new use case in which a UART transmitter (hardware) explains itself to its driver (low-level software).
+A small reimplementation and exercise: the SMT-based self-explanation method of Alkhiyami, Martino and Fey [3] and the model-based method of Göttsch and Fey [1], each written from its paper and checked against solver-free oracles, and a new use case with a UART transmitter (hardware) and its driver (low-level software).
 
 [![CI](https://github.com/can-yazicioglu/hw-sw-self-explanation/actions/workflows/ci.yml/badge.svg)](https://github.com/can-yazicioglu/hw-sw-self-explanation/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -34,6 +34,8 @@ How to read the table. "Minimal" means that no proper subset of the explanation 
 
 ![Timeline of the scenario burst_blocked: what the driver expects and what the device does](figures/uart_burst_blocked.svg)
 
+Engine G after [1] answers another question: a component whose own model does not handle the input it receives searches for an error-free alternative or asks its partner for an explanation. On the UART use case both engines flag the same scenarios at the same step. Engine S names a cause and engine G asks for one (see [Engine G and the comparison](#engine-g-and-the-comparison)).
+
 ## Quick start
 
 One command sets up a virtual environment from the lock file, runs the tests, regenerates every result and compares it with the stored ones:
@@ -66,7 +68,16 @@ Three more points where our reconstruction and the printed paper differ or where
 
 The traffic controller case study of [3] is not built. The paper gives its assumption table and state names but no transitions, and a second reconstruction would add little.
 
-**[1] Göttsch and Fey (IEEE Embedded Systems Letters, 2026).** Read in full. It is not implemented here. The Mealy machine core follows its definitions (input completion with `err` self-loops, series composition with feedback loop), and `docs/PAPER_NOTES.md` holds our notes on its algorithm. An engine after [1] is left for later work.
+**[1] Göttsch and Fey (IEEE Embedded Systems Letters, 2026).** Read in full. Engine G (`src/selfx/engine_g.py`) follows the paper. Component a has a complete model of itself and a belief about its partner b. Both are Mealy machines with the output `err` for an input that is not handled and the output `none` for an unknown answer of the belief, and they are composed in series with a feedback loop (Definition 2). For each input the decision structure of Fig. 1 takes the transition, adapts the belief, consults b, or runs the error-avoidance search of Algorithm 1 and then proposes an alternative path or sends b an explanation request.
+
+The listing of Algorithm 1 leaves open how the part of an input that b sends is chosen during the search (notes V1 and V2 in `docs/PAPER_NOTES.md`). Engine G therefore has two readings, reported side by side. The reading `listing` takes the listing as printed and tries every input of a. The reading `fed` feeds b's answer back as in Definition 2 and varies only the external part of the input (note V2a). We do not know which reading the authors' implementation uses.
+
+The wind turbine controller example of the paper (`src/selfx/cases/turbine_controller.py`):
+
+- From the paper: both machines of Fig. 3, transcribed edge by edge, the trace and the wind classes of Sec. IV-A, the belief of Fig. 4, and the state and the input of Sec. IV-B.
+- Ours: the timing with which the trace is replayed (the paper states none, and with ours the machines of Fig. 3 produce the printed trace), the order in which the search tries inputs, and the rule that builds the belief from the trace. The paper adapts its belief with passive k-Tails, which is not implemented here. Our rule fills unknown answers with observed ones, and on the printed trace it gives the belief of Fig. 4.
+
+In Sec. IV-B the paper relaxes the high power demand to the low one and reports an error-free path of length three. In the reading `fed` engine G returns a path of length three for the horizon three, and it starts with that relaxation. In the reading `listing` it returns a path only for the horizon one. Both are in the second table of [Engine G and the comparison](#engine-g-and-the-comparison). The simulation of Sec. IV-C is not repeated: it needs k-Tails, and its seeds and parameters are not given.
 
 **[2] Fey, Fränzle, Drechsler (REW 2022).** A conceptual framework for self-explanation that [1] and [3] cite as earlier work. We read its abstract only, and nothing here rests on it.
 
@@ -81,6 +92,9 @@ The explainer is a memory-mapped UART transmitter with a shift register and a tw
 | Wind turbine (explainer) | 11 | 36 |
 | UART driver view (addressee) | 3 | 2 |
 | UART transmitter (explainer) | 7 | 32 |
+| Wind turbine software of [1] (component a) | 3 | 8 |
+| Wind turbine hardware of [1] (partner b) | 4 | 16 |
+| UART driver (component a) | 3 | 6 |
 <!-- END:models -->
 
 Under nominal conditions the driver view and the device status agree for every action sequence up to seven steps (`tests/test_uart.py`). In six scenarios they do not:
@@ -97,6 +111,51 @@ Under nominal conditions the driver view and the device status agree for every a
 In all six the driver sees the status "sending" at a step where it expects "done".
 
 The soft assumptions are the conditions the hardware knows and the driver does not: the enable bit, the baud clock, the flow control setting and the CTS line. For each scenario the trace, the set of all minimal explanations and the greedy result with a reduced core were derived by hand and are written down in `tests/test_uart.py`.
+
+## Engine G and the comparison
+
+Engine S explains why the explainer cannot behave as the addressee expects: its answer is a set of the explainer's conditions. Engine G is run by a component whose own model does not handle the input it receives: it searches for an error-free alternative or asks its partner for an explanation. On the UART use case the two meet as follows (`src/selfx/cases/uart_driver.py`):
+
+- The driver is component a and the device is its partner b, as the software and the hardware are in the example of [1]. The driver's belief about the device is the driver view, the addressee model of the engine S scenarios.
+- The driver is our own design. It requires that the device took each byte in the step in which it was written and that the last byte finished one character time later. Any other status is an input it does not handle.
+- The driver reads a status one step after the device reports it (the feedback loop of Definition 2).
+
+<!-- BEGIN:engine_g -->
+- UART: engine S finds a mismatch in 6 of 7 scenarios. In 6 of these 6 the driver of engine G meets its erroneous transition at step t, where t is the earliest bound at which engine S finds the mismatch.
+- In 1 of 7 scenarios neither engine reacts, up to bound 8 and in 8 steps.
+- Reading fed: in 6 of 6 mismatch scenarios engine G answers with an explanation request to the device for every horizon from 1 to 6 (box J). Engine S names conditions of the device.
+
+| Scenario | Engine S: earliest bound with a mismatch | Engine G: the driver stops at step | Engine S: explanation, reduced core | Engine G, reading listing | Engine G, reading fed |
+|---|---|---|---|---|---|
+| `uart:burst_blocked` | 3 | 3 | {cts@0, cts@1} | H for k = 1, J for k = 2 to 6 | J for k = 1 to 6 |
+| `uart:disabled` | 2 | 2 | {txen} | H for k = 1, J for k = 2 to 6 | J for k = 1 to 6 |
+| `uart:disabled_no_clock` | 2 | 2 | {baud, txen} | H for k = 1, J for k = 2 to 6 | J for k = 1 to 6 |
+| `uart:flow_blocked` | 2 | 2 | {cts} | H for k = 1, J for k = 2 to 6 | J for k = 1 to 6 |
+| `uart:late_enable` | 4 | 4 | {txen@0-2} | H for k = 1, J for k = 2 to 6 | J for k = 1 to 6 |
+| `uart:no_clock` | 2 | 2 | {baud} | H for k = 1, J for k = 2 to 6 | J for k = 1 to 6 |
+| `uart:nominal` | none up to 8 | none in 8 steps | none needed | no search | no search |
+<!-- END:engine_g -->
+
+How to read the table. Box H of Fig. 1 of [1] proposes an alternative path. Box J sends the partner an explanation request, because no error-free path is known. Each cell gives the box for the horizons k of the search. The expectations behind the table were derived by hand and are written down in `tests/test_uart_driver.py` and `tests/test_turbine_controller.py`.
+
+Where the engines agree, and why. They flag the same scenarios, and the driver stops at step t exactly when t is the earliest bound at which engine S finds a mismatch. This follows almost from the construction. While a byte is in flight the driver accepts only the status that the driver view predicts, and in every mismatch scenario the difference arises while a byte is in flight. The driver reads each status one step after the device reports it, and the bound t covers the steps before step t, so the two numbers agree. That both engines say so, each on its own encoding, checks the two encodings against each other.
+
+Where they differ, and why. Engine S names a cause, because it reasons over the device's conditions. Engine G cannot: neither the driver's model nor its belief contains those conditions. In the reading `fed` it sends the device an explanation request in every mismatch scenario, which is the point at which an explanation by the device, such as the one of engine S, is needed. In the reading `listing` it proposes for the horizon one a path whose status is not the one the device sent, because that reading lets the search choose the part of the input that the partner sends.
+
+The search itself, from the state at which each component stops:
+
+<!-- BEGIN:engine_g_search -->
+| Case | Start | Requested input | Reading | Largest horizon with a path (k up to 6) | The path for that horizon | Error-free runs that may revisit states, k from 1 to 6 |
+|---|---|---|---|---|---|---|
+| [1], Sec. IV-B | (S2, Hhat0) | (P1, H_brake) | listing | 1 | (P0, H_nR) | for every k |
+| [1], Sec. IV-B | (S2, Hhat0) | (P1, H_brake) | fed | 3 | (P0, H_brake), (P1, H_nR), (P1, H_spin) | for every k |
+| UART, all 6 mismatch scenarios | (WAIT, done) | (none, sending) | listing | 1 | (none, done) | for every k |
+| UART, all 6 mismatch scenarios | (WAIT, done) | (none, sending) | fed | 0 | none | for no k |
+<!-- END:engine_g_search -->
+
+Algorithm 1 never puts a search state into its queue twice, so it returns a path of length k only if some search state lies at distance k from the start. Wherever error-free runs exist in this table, they also exist for horizons beyond the largest one with a path: such runs visit a search state twice. The right column comes from engine S, on an instance that poses the question without that restriction (`src/selfx/pathcheck.py`), and agrees with a solver-free count of walks (`src/selfx/reach.py`). Both readings keep the visited set of the listing, so this holds for both. It says nothing about how the authors count the length of a path.
+
+The two wind park scenarios of [3] are not run on engine G. Engine G needs a component whose own model marks the inputs it does not handle, and a belief about its partner. Our reconstruction of the wind park has neither, and building them would add a further model of our own.
 
 ## Results
 
@@ -177,7 +236,10 @@ These are software measurements in Python on a small virtual machine. They are n
 - The UART model is coarse: one step is one character time, and there is no receiver, no parity and no framing. A lost byte is visible in the trace and not in the driver view, so "FIFO full" is a state of the device and not an assumption that can be part of an explanation.
 - The results for the two z3 core modes belong to the pinned z3 version and to the way this code sets up the solver. Another version or another setup may return other cores.
 - The precomputed table is a Python dictionary. Its lookup time says nothing about a hardware implementation.
-- [1] is not implemented.
+- Engine G implements Algorithm 1 in two readings, because the listing leaves open how the part of an input that the partner sends is chosen during the search. We do not know which reading the authors' implementation uses.
+- Engine G adapts its belief with our own simple rule, not with passive k-Tails as [1] does, and the simulation of Sec. IV-C of [1] is not repeated.
+- The timing used to replay the trace of [1] is ours. The UART driver, its deadline and its timing are ours, and they decide when engine G finds an explanation need in the UART scenarios.
+- The wind park scenarios of [3] are not run on engine G. Engine G has no timing measurements.
 
 ## How to reproduce everything
 
@@ -188,7 +250,8 @@ These are software measurements in Python on a small virtual machine. They are n
 | `make check` | Tests, then regenerates all results and compares them with `results/`, recomputes every quoted result number from the raw logs with a second script, and compares this README with the results. |
 | `make results` | Rewrites `results/` and the figures. Use after an intended change and review the diff. |
 | `make gate N=2` | Runs the checks of one phase and appends an entry to `docs/VERIFICATION.md`. |
-| `make explain S=uart:burst_blocked` | Prints one scenario: assumptions, trace, all minimal explanations, greedy results. |
+| `make explain S=uart:burst_blocked` | Prints one scenario: assumptions, trace, all minimal explanations, greedy results, and for a UART scenario engine G on the driver's side. |
+| `make explain S=controller:example` | Prints the example of [1]: the replayed trace, the belief built from it, and the search of Sec. IV-B in both readings. |
 
 Everything except the timings must reproduce exactly. A fresh timing median must lie within a fixed factor of the stored one (`TIMING_TOLERANCE` in `scripts/run_all.py`).
 
@@ -199,10 +262,13 @@ Everything except the timings must reproduce exactly. A fresh timing median must
 | `src/selfx/mealy.py` | Mealy machines, validation, simulation, compositions, Graphviz export |
 | `src/selfx/spec.py` | Assumptions and instances as plain data |
 | `src/selfx/engine_s.py` | Engine S after [3]. The only module that imports z3 |
+| `src/selfx/engine_g.py` | Engine G after [1]: Algorithm 1 in two readings, the decision of Fig. 1, the belief rule |
 | `src/selfx/explicit.py` | Solver-free consistency checks and replay |
 | `src/selfx/bruteforce.py` | Solver-free search for all minimal explanations |
+| `src/selfx/reach.py` | Solver-free oracle for engine G: distance layers, path check, walks |
+| `src/selfx/pathcheck.py` | The error-free run question as an instance for engine S |
 | `src/selfx/experiments.py` | The comparison experiments |
-| `src/selfx/cases/` | Wind park reconstruction and the UART use case |
+| `src/selfx/cases/` | Wind park reconstruction, the UART use case, the example of [1], the UART driver for engine G |
 | `tests/` | Hand-worked examples, property tests, scenario tests |
 | `scripts/` | Gates, result pipeline, second-method recomputation, checks |
 | `results/` | Stored results and raw logs |

@@ -33,13 +33,16 @@ def fmt_set(names: list[str]) -> str:
 def block_models() -> str:
     """Model sizes, computed from the code (the only block that imports the package)."""
     sys.path.insert(0, str(ROOT / "src"))
-    from selfx.cases import uart, windpark
+    from selfx.cases import turbine_controller, uart, uart_driver, windpark
 
     rows = [
         ("Wind park view (addressee)", windpark.park_view()),
         ("Wind turbine (explainer)", windpark.turbine()),
         ("UART driver view (addressee)", uart.driver_view()),
         ("UART transmitter (explainer)", uart.device()),
+        ("Wind turbine software of [1] (component a)", turbine_controller.software()),
+        ("Wind turbine hardware of [1] (partner b)", turbine_controller.hardware()),
+        ("UART driver (component a)", uart_driver.driver()),
     ]
     lines = ["| Machine | States | Input symbols |", "|---|---|---|"]
     for label, machine in rows:
@@ -163,6 +166,107 @@ def block_timings() -> str:
     return "\n".join(lines)
 
 
+def _boxes(rows: list[dict]) -> str:
+    """The box of Fig. 1 per horizon, runs of equal boxes merged."""
+    runs: list[list] = []
+    for row in rows:
+        if runs and runs[-1][0] == row["box"] and runs[-1][2] == row["k"] - 1:
+            runs[-1][2] = row["k"]
+        else:
+            runs.append([row["box"], row["k"], row["k"]])
+    return ", ".join(
+        f"{box} for k = {lo}" if lo == hi else f"{box} for k = {lo} to {hi}" for box, lo, hi in runs
+    )
+
+
+def _sym(values: list) -> str:
+    return "(" + ", ".join(values) + ")"
+
+
+def block_engine_g() -> str:
+    g = load("engine_g.json")
+    h = load("headline.json")["engine_g"]
+    lo, hi = h["horizons"]
+    lines = [
+        f"- UART: engine S finds a mismatch in {h['mismatch']} of {h['uart_scenarios']} "
+        f"scenarios. In {h['same_step']} of these {h['mismatch']} the driver of engine G meets "
+        "its erroneous transition at step t, where t is the earliest bound at which engine S "
+        "finds the mismatch.",
+        f"- In {h['quiet']} of {h['uart_scenarios']} scenarios neither engine reacts, up to "
+        f"bound {h['steps']} and in {h['steps']} steps.",
+        f"- Reading fed: in {h['fed_request_every_horizon']} of {h['mismatch']} mismatch "
+        f"scenarios engine G answers with an explanation request to the device for every "
+        f"horizon from {lo} to {hi} (box J). Engine S names conditions of the device.",
+        "",
+        "| Scenario | Engine S: earliest bound with a mismatch "
+        "| Engine G: the driver stops at step "
+        "| Engine S: explanation, reduced core | Engine G, reading listing "
+        "| Engine G, reading fed |",
+        "|---|---|---|---|---|---|",
+    ]
+    for key, rec in g.items():
+        if not key.startswith("uart:"):
+            continue
+        first, stop = rec["engine_s_first_mismatch_bound"], rec["engine_g_stop_step"]
+        s_cell = str(first) if first is not None else f"none up to {g['steps']}"
+        g_cell = str(stop) if stop is not None else f"none in {g['steps']} steps"
+        if "search" in rec:
+            listing = _boxes(rec["search"]["listing"]["horizons"])
+            fed = _boxes(rec["search"]["fed"]["horizons"])
+            explanation = fmt_set(sorted(rec["engine_s_explanation"]))
+        else:
+            explanation, listing, fed = "none needed", "no search", "no search"
+        lines.append(
+            f"| `{key}` | {s_cell} | {g_cell} | {explanation} | {listing} | {fed} |"
+        )
+    return "\n".join(lines)
+
+
+def block_engine_g_search() -> str:
+    g = load("engine_g.json")
+    first_k, last_k = g["horizons"][0], g["horizons"][-1]
+    example = g["controller:example"]
+    cases = [("[1], Sec. IV-B", example["start"], example["requested"], example["search"])]
+    uart = [key for key, rec in g.items() if key.startswith("uart:") and "search" in rec]
+    groups: dict[str, list[str]] = {}
+    for key in uart:
+        rec = g[key]
+        same = json.dumps([rec["engine_g_state"], rec["engine_g_input"], rec["search"]])
+        groups.setdefault(same, []).append(key)
+    for keys in groups.values():
+        rec = g[keys[0]]
+        label = (
+            f"UART, all {len(keys)} mismatch scenarios"
+            if len(keys) == len(uart)
+            else "UART, " + ", ".join(f"`{key}`" for key in keys)
+        )
+        cases.append((label, rec["engine_g_state"], rec["engine_g_input"], rec["search"]))
+    lines = [
+        "| Case | Start | Requested input | Reading | Largest horizon with a path "
+        f"(k up to {last_k}) | The path for that horizon | Error-free runs that may revisit "
+        f"states, k from {first_k} to {last_k} |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for label, start, requested, search in cases:
+        for reading in ("listing", "fed"):
+            rows = search[reading]["horizons"]
+            ok = [row for row in rows if row["status"] == "ok"]
+            longest = max((row["k"] for row in ok), default=0)
+            path = ", ".join(_sym(i) for i in ok[-1]["path"]) if ok else "none"
+            runs = [row["k"] for row in rows if row["run_exists_engine_s"]]
+            if len(runs) == len(rows):
+                runs_cell = "for every k"
+            elif not runs:
+                runs_cell = "for no k"
+            else:
+                runs_cell = "for k = " + ", ".join(map(str, runs))
+            lines.append(
+                f"| {label} | {_sym(start)} | {_sym(requested)} | {reading} | {longest} "
+                f"| {path} | {runs_cell} |"
+            )
+    return "\n".join(lines)
+
+
 BLOCKS = {
     "headline": block_headline,
     "models": block_models,
@@ -170,6 +274,8 @@ BLOCKS = {
     "sweep": block_sweep,
     "bits": block_bits,
     "timings": block_timings,
+    "engine_g": block_engine_g,
+    "engine_g_search": block_engine_g_search,
 }
 
 

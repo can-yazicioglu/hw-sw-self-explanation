@@ -1,0 +1,1430 @@
+{
+ "controller:example": {
+  "belief": {
+   "S_dB": "H_spin",
+   "S_eB": "H_nR",
+   "S_r": "H_brake",
+   "S_w": "H_power",
+   "err": "none"
+  },
+  "hardware_states": [
+   "H0",
+   "H0",
+   "H0",
+   "H2",
+   "H3",
+   "H0"
+  ],
+  "requested": [
+   "P1",
+   "H_brake"
+  ],
+  "search": {
+   "fed": {
+    "horizons": [
+     {
+      "box": "H",
+      "k": 1,
+      "oracle": [
+       "ok",
+       null
+      ],
+      "path": [
+       [
+        "P0",
+        "H_brake"
+       ]
+      ],
+      "reason": null,
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "ok"
+     },
+     {
+      "box": "H",
+      "k": 2,
+      "oracle": [
+       "ok",
+       null
+      ],
+      "path": [
+       [
+        "P0",
+        "H_brake"
+       ],
+       [
+        "P1",
+        "H_nR"
+       ]
+      ],
+      "reason": null,
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "ok"
+     },
+     {
+      "box": "H",
+      "k": 3,
+      "oracle": [
+       "ok",
+       null
+      ],
+      "path": [
+       [
+        "P0",
+        "H_brake"
+       ],
+       [
+        "P1",
+        "H_nR"
+       ],
+       [
+        "P1",
+        "H_spin"
+       ]
+      ],
+      "reason": null,
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "ok"
+     },
+     {
+      "box": "J",
+      "k": 4,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 5,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 6,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     }
+    ],
+    "longest_by_oracle": 3
+   },
+   "listing": {
+    "horizons": [
+     {
+      "box": "H",
+      "k": 1,
+      "oracle": [
+       "ok",
+       null
+      ],
+      "path": [
+       [
+        "P0",
+        "H_nR"
+       ]
+      ],
+      "reason": null,
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "ok"
+     },
+     {
+      "box": "J",
+      "k": 2,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 3,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 4,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 5,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 6,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     }
+    ],
+    "longest_by_oracle": 1
+   }
+  },
+  "software_states": [
+   "S0",
+   "S0",
+   "S1",
+   "S1",
+   "S2",
+   "S2"
+  ],
+  "start": [
+   "S2",
+   "Hhat0"
+  ],
+  "trace": [
+   [
+    [
+     "P0",
+     "H_nR"
+    ],
+    "S_eB"
+   ],
+   [
+    [
+     "P1",
+     "H_nR"
+    ],
+    "S_dB"
+   ],
+   [
+    [
+     "P1",
+     "H_spin"
+    ],
+    "S_w"
+   ],
+   [
+    [
+     "P1",
+     "H_power"
+    ],
+    "S_r"
+   ],
+   [
+    [
+     "P1",
+     "H_brake"
+    ],
+    "err"
+   ]
+  ]
+ },
+ "horizons": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "steps": 8,
+ "uart:burst_blocked": {
+  "engine_g_input": [
+   "none",
+   "sending"
+  ],
+  "engine_g_state": [
+   "WAIT",
+   "done"
+  ],
+  "engine_g_stop_step": 3,
+  "engine_g_stop_step_by_replay": 3,
+  "engine_s_explanation": [
+   "cts@1",
+   "cts@0"
+  ],
+  "engine_s_first_mismatch_bound": 3,
+  "engine_s_first_mismatch_bound_by_checker": 3,
+  "search": {
+   "fed": {
+    "horizons": [
+     {
+      "box": "J",
+      "k": 1,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 2,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 3,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 4,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 5,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 6,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     }
+    ],
+    "longest_by_oracle": 0
+   },
+   "listing": {
+    "horizons": [
+     {
+      "box": "H",
+      "k": 1,
+      "oracle": [
+       "ok",
+       null
+      ],
+      "path": [
+       [
+        "none",
+        "done"
+       ]
+      ],
+      "reason": null,
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "ok"
+     },
+     {
+      "box": "J",
+      "k": 2,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 3,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 4,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 5,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 6,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     }
+    ],
+    "longest_by_oracle": 1
+   }
+  }
+ },
+ "uart:disabled": {
+  "engine_g_input": [
+   "none",
+   "sending"
+  ],
+  "engine_g_state": [
+   "WAIT",
+   "done"
+  ],
+  "engine_g_stop_step": 2,
+  "engine_g_stop_step_by_replay": 2,
+  "engine_s_explanation": [
+   "txen"
+  ],
+  "engine_s_first_mismatch_bound": 2,
+  "engine_s_first_mismatch_bound_by_checker": 2,
+  "search": {
+   "fed": {
+    "horizons": [
+     {
+      "box": "J",
+      "k": 1,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 2,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 3,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 4,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 5,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 6,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     }
+    ],
+    "longest_by_oracle": 0
+   },
+   "listing": {
+    "horizons": [
+     {
+      "box": "H",
+      "k": 1,
+      "oracle": [
+       "ok",
+       null
+      ],
+      "path": [
+       [
+        "none",
+        "done"
+       ]
+      ],
+      "reason": null,
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "ok"
+     },
+     {
+      "box": "J",
+      "k": 2,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 3,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 4,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 5,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 6,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     }
+    ],
+    "longest_by_oracle": 1
+   }
+  }
+ },
+ "uart:disabled_no_clock": {
+  "engine_g_input": [
+   "none",
+   "sending"
+  ],
+  "engine_g_state": [
+   "WAIT",
+   "done"
+  ],
+  "engine_g_stop_step": 2,
+  "engine_g_stop_step_by_replay": 2,
+  "engine_s_explanation": [
+   "txen",
+   "baud"
+  ],
+  "engine_s_first_mismatch_bound": 2,
+  "engine_s_first_mismatch_bound_by_checker": 2,
+  "search": {
+   "fed": {
+    "horizons": [
+     {
+      "box": "J",
+      "k": 1,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 2,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 3,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 4,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 5,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 6,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     }
+    ],
+    "longest_by_oracle": 0
+   },
+   "listing": {
+    "horizons": [
+     {
+      "box": "H",
+      "k": 1,
+      "oracle": [
+       "ok",
+       null
+      ],
+      "path": [
+       [
+        "none",
+        "done"
+       ]
+      ],
+      "reason": null,
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "ok"
+     },
+     {
+      "box": "J",
+      "k": 2,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 3,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 4,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 5,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 6,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     }
+    ],
+    "longest_by_oracle": 1
+   }
+  }
+ },
+ "uart:flow_blocked": {
+  "engine_g_input": [
+   "none",
+   "sending"
+  ],
+  "engine_g_state": [
+   "WAIT",
+   "done"
+  ],
+  "engine_g_stop_step": 2,
+  "engine_g_stop_step_by_replay": 2,
+  "engine_s_explanation": [
+   "cts"
+  ],
+  "engine_s_first_mismatch_bound": 2,
+  "engine_s_first_mismatch_bound_by_checker": 2,
+  "search": {
+   "fed": {
+    "horizons": [
+     {
+      "box": "J",
+      "k": 1,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 2,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 3,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 4,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 5,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 6,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     }
+    ],
+    "longest_by_oracle": 0
+   },
+   "listing": {
+    "horizons": [
+     {
+      "box": "H",
+      "k": 1,
+      "oracle": [
+       "ok",
+       null
+      ],
+      "path": [
+       [
+        "none",
+        "done"
+       ]
+      ],
+      "reason": null,
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "ok"
+     },
+     {
+      "box": "J",
+      "k": 2,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 3,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 4,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 5,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 6,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     }
+    ],
+    "longest_by_oracle": 1
+   }
+  }
+ },
+ "uart:late_enable": {
+  "engine_g_input": [
+   "none",
+   "sending"
+  ],
+  "engine_g_state": [
+   "WAIT",
+   "done"
+  ],
+  "engine_g_stop_step": 4,
+  "engine_g_stop_step_by_replay": 4,
+  "engine_s_explanation": [
+   "txen@0-2"
+  ],
+  "engine_s_first_mismatch_bound": 4,
+  "engine_s_first_mismatch_bound_by_checker": 4,
+  "search": {
+   "fed": {
+    "horizons": [
+     {
+      "box": "J",
+      "k": 1,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 2,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 3,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 4,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 5,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 6,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     }
+    ],
+    "longest_by_oracle": 0
+   },
+   "listing": {
+    "horizons": [
+     {
+      "box": "H",
+      "k": 1,
+      "oracle": [
+       "ok",
+       null
+      ],
+      "path": [
+       [
+        "none",
+        "done"
+       ]
+      ],
+      "reason": null,
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "ok"
+     },
+     {
+      "box": "J",
+      "k": 2,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 3,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 4,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 5,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 6,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     }
+    ],
+    "longest_by_oracle": 1
+   }
+  }
+ },
+ "uart:no_clock": {
+  "engine_g_input": [
+   "none",
+   "sending"
+  ],
+  "engine_g_state": [
+   "WAIT",
+   "done"
+  ],
+  "engine_g_stop_step": 2,
+  "engine_g_stop_step_by_replay": 2,
+  "engine_s_explanation": [
+   "baud"
+  ],
+  "engine_s_first_mismatch_bound": 2,
+  "engine_s_first_mismatch_bound_by_checker": 2,
+  "search": {
+   "fed": {
+    "horizons": [
+     {
+      "box": "J",
+      "k": 1,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 2,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 3,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 4,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 5,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 6,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": false,
+      "run_exists_walks": false,
+      "status": "fail"
+     }
+    ],
+    "longest_by_oracle": 0
+   },
+   "listing": {
+    "horizons": [
+     {
+      "box": "H",
+      "k": 1,
+      "oracle": [
+       "ok",
+       null
+      ],
+      "path": [
+       [
+        "none",
+        "done"
+       ]
+      ],
+      "reason": null,
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "ok"
+     },
+     {
+      "box": "J",
+      "k": 2,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 3,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 4,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 5,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     },
+     {
+      "box": "J",
+      "k": 6,
+      "oracle": [
+       "fail",
+       "noPath"
+      ],
+      "path": [],
+      "reason": "noPath",
+      "run_exists_engine_s": true,
+      "run_exists_walks": true,
+      "status": "fail"
+     }
+    ],
+    "longest_by_oracle": 1
+   }
+  }
+ },
+ "uart:nominal": {
+  "engine_g_stop_step": null,
+  "engine_g_stop_step_by_replay": null,
+  "engine_s_explanation": [],
+  "engine_s_first_mismatch_bound": null,
+  "engine_s_first_mismatch_bound_by_checker": null
+ }
+}
