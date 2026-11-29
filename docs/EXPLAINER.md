@@ -98,7 +98,7 @@ Read them in this order.
 
 - **Expected results derived by hand.** Each scenario test states the trace, all minimal explanations and the greedy result with a reduced core as derived on paper. During the build one such expectation disagreed with the engine and was right: the wind park model had an error (decision D13).
 - **Independent oracles.** Engine S must agree with the layered checker on every test instance, and with the trace enumerator wherever the instance is small enough for it (the random instances and the UART scenarios with a single write). Its explanations are compared with the brute-force set of minimal explanations. Every satisfying run the solver returns is replayed without the solver.
-- **Planted faults.** `scripts/planted_faults.py` passes deliberately wrong models, missing assumptions and wrong bounds to the same check functions and requires them to fail.
+- **Planted faults.** `scripts/planted_faults.py` passes deliberately wrong models, missing assumptions and wrong bounds to the check functions of the test suite and requires them to fail. One fault is caught by an assertion in the script that repeats a test.
 - **Two methods for every result number.** `scripts/recompute_from_logs.py` recomputes each quoted result number from the stored logs without importing the package. The model sizes are computed from the code and asserted in tests.
 - **Gates.** `scripts/gate.sh N` runs all checks of a phase and logs the result in `docs/VERIFICATION.md`.
 

@@ -5,8 +5,9 @@ line by line, and does exactly this:
 
 1. Generated blocks. Each block must equal what `render.py` produces from the
    results. The blocks are then set aside. Everything below is about the rest.
-2. Reference lines. A line that is equal to one of the lines in REFERENCES is
-   set aside (its bibliographic data is covered by docs/SOURCES.md).
+2. Reference lines. Each line of REFERENCES must occur exactly once. These
+   lines are then set aside (their bibliographic data is covered by
+   docs/SOURCES.md).
 3. Numeric characters. In every other line a numeric character (a digit of
    any script, a superscript, a fraction) may appear only inside one of the
    strings of ALLOWED_LITERALS.
@@ -16,8 +17,9 @@ line by line, and does exactly this:
    results, or of a phrase of NEUTRAL.
 5. The word "make". Wherever it occurs, the words that follow it on the line,
    up to a backtick, a vertical bar, an ampersand or the end of the line,
-   must be existing targets of the Makefile or assignments such as N=2. The
-   README therefore does not use "make" as an ordinary verb.
+   must be existing targets of the Makefile or one of two assignments: N= with
+   a gate number of scripts/gate.sh, or S= with a scenario of the results or
+   --list. The README therefore does not use "make" as an ordinary verb.
 6. The words in AVOIDED and the string "-m selfx" must not occur.
 
 A word here is a run of letters: in steps 4 to 6 a word ends where the next
@@ -182,8 +184,17 @@ def check(text: str) -> list[str]:
         if re.search(START + re.escape(word) + END, lowered):
             errors.append(f"README uses the avoided word '{word}'")
 
+    lines = text.splitlines()
+    for reference in REFERENCES:
+        if lines.count(reference) != 1:
+            errors.append(f"reference line missing, changed or repeated: {reference[:60]}")
+
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
     targets = set(re.findall(r"^([\w\-]+):", makefile, flags=re.M))
+    gate_script = (ROOT / "scripts" / "gate.sh").read_text(encoding="utf-8")
+    scenario_keys = json.loads((ROOT / "results" / "scenarios.json").read_text(encoding="utf-8"))
+    assignments = {f"N={n}" for n in re.findall(r"^  (\d+)\)", gate_script, flags=re.M)}
+    assignments |= {f"S={key}" for key in scenario_keys} | {"S=--list"}
     fact_list = facts(ROOT / "results")
     for line in outside.splitlines():
         if line in REFERENCES:
@@ -221,8 +232,8 @@ def check(text: str) -> list[str]:
             if not words:
                 errors.append(f"'make' without a target in: {line.strip()[:80]}")
             for word in words:
-                if word not in targets and not re.fullmatch(r"[A-Z]=[\w:.@\-]+", word):
-                    errors.append(f"'make {word}': not a target of the Makefile")
+                if word not in targets and word not in assignments:
+                    errors.append(f"'make {word}': not a target or a known assignment")
 
     if "-m selfx" in text:
         errors.append("README runs the module directly. Use `make explain` (sets the path)")

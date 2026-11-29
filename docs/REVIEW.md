@@ -134,3 +134,19 @@ After this round the header of the README check also says plainly what the check
 
 Confirmed by the reviewer: the static part of the release audit passes on a clean tree. The fixes of round 7 hold. All six README blocks equal the result files (sweep recounted from the 2400 raw records, quartiles from the raw samples). The scenario file, the table and the figures regenerate byte for byte, and 288 sweep records reproduce. The reviewer's own solver-free evaluator reproduces the minimal sets, the greedy results with reduced cores and the 32 table entries. A fuzzer with 170 instances found no disagreement. All 14 planted faults are caught. The notes on [1] hold on the pages, and the statements about [3] were confirmed through the reading tool.
 
+
+## Round 9: eighth look
+
+One reviewer with a fresh clone of commit `84a15cc`, the PDF of [1], and [3] through the reading tool. The reviewer tested the README check inside the scope its header states: 811 edits of generated blocks, 106 ordinary edits outside them and 1600 wrong number words.
+
+Material findings: none.
+
+| No | Severity | Finding | What was done |
+|---|---|---|---|
+| 9.1 | minor | Decision D20 said that the weights of [3] are not costs. The paper calls them penalty values, and note U2 lists their meaning as unsure. | D20 now says what the listing does, what the text calls the weights, and that this repository does not use them as costs. |
+| 9.2 | minor | The README check accepted any assignment after a make target, so a misspelt scenario name passed. A removed reference line also passed. | Only `N=` with a gate number and `S=` with a scenario of the results or `--list` are accepted. Each reference line must occur exactly once. Both have tests. |
+| 9.3 | minor | The header of `scripts/planted_faults.py` and the explainer said that every fault is caught by the check functions of the test suite. One fault is caught by an assertion in the script that repeats a test. | Both sentences corrected. |
+
+The three fixes were made after the round. They are covered by the tests and the gates, not by a further review round.
+
+Confirmed by the reviewer: the findings of round 8 are fixed. The static part of the release audit passes on a clean tree. Every edit of a generated block was rejected except an exact copy of a block, whose numbers equal the results. Every ordinary edit and every wrong number word was rejected. All six README blocks equal the result files (sweep recounted from the 2400 raw records, quartiles from the raw samples). The scenario file, the table and the figures regenerate byte for byte, and 200 sweep records of the z3 core modes reproduce in shuffled order. The reviewer's own solver-free evaluator, written from the prose, reproduces the minimal sets, the greedy results with reduced cores and their cores for all eight scenarios, the 800 sweep records of the reduced core mode and the 32 table entries. A fuzzer with 150 instances found no disagreement. All 14 planted faults are caught. The notes on [1] hold on the pages, and the statements about [3] were confirmed through the reading tool.

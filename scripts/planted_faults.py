@@ -1,9 +1,11 @@
 """Sanity checks that must fail.
 
 Each planted fault is a deliberately wrong model, a removed assumption or a
-wrong bound. The script passes only if every fault is caught by the same check
-functions that the test suite uses. A pipeline whose checks cannot fail proves
-nothing.
+wrong bound. The script passes only if every fault is caught. The faults are
+caught by the check functions that the test suite uses, with one exception:
+the fault at bound 4 of the wind park case is caught by an assertion in
+`planted_engine.py` that repeats `tests/test_windpark.py::test_bounds`. A
+pipeline whose checks cannot fail proves nothing.
 """
 
 from __future__ import annotations

@@ -107,3 +107,16 @@ def test_a_number_under_another_heading_is_rejected():
 def test_a_changed_reference_line_is_rejected():
     assert "pp. 85-91" in README
     assert check(README.replace("pp. 85-91", "pp. 85-99")) != []
+
+
+def test_a_removed_or_repeated_reference_line_is_rejected():
+    line = next(ln for ln in README.splitlines() if ln.startswith("- [4]"))
+    assert check(README.replace(line + "\n", "", 1)) != []
+    assert check(README.replace(line + "\n", line + "\n" + line + "\n", 1)) != []
+
+
+def test_a_misspelt_scenario_after_make_is_rejected():
+    assert "S=uart:flow_blocked" in README
+    assert check(README.replace("S=uart:flow_blocked", "S=uart:flow_bloked", 1)) != []
+    assert check(README.replace("S=uart:flow_blocked", "X=uart:flow_blocked", 1)) != []
+    assert check(README.replace("S=uart:flow_blocked", "S=--list", 1)) == []
