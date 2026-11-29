@@ -454,3 +454,7 @@ Each gate run appends one dated entry. A gate passes only if every check in it p
 ## Gate 7: PASSED (2026-11-29 03:16 GMT)
 
 - PASS: review log has at least two rounds and a clean final round
+
+## Gate 8: PASSED (2026-11-29 03:31 GMT)
+
+- PASS: release audit
