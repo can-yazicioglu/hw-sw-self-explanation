@@ -202,6 +202,12 @@ def _g_cell(own, belief, shared_out, start, requested) -> dict:
                     "status": found.status,
                     "reason": found.reason,
                     "path": [list(i) for i in found.path],
+                    # The oracle's step-by-step check of the path (empty: no problem).
+                    "path_problems": reach.check_path(
+                        own, belief, shared_out, start, k, reading, requested, found.path
+                    )
+                    if found.status == "ok"
+                    else [],
                     "oracle": list(
                         reach.expected(own, belief, shared_out, start, k, reading, requested)
                     ),
@@ -229,7 +235,7 @@ def _driver_stop_by_replay(scenario: uart.Scenario, steps: int) -> int | None:
     ]
     statuses = [out[0] for out in uart.device().simulate(device_inputs).outputs]
     reads = [uart_driver.FIRST_STATUS[0], *statuses[:-1]]
-    requests = ["send" if op == "write" else "none" for op in ops]
+    requests = ["send" if op == "write" else "nothing" for op in ops]
     driver = uart_driver.driver()
     outputs = driver.simulate(list(zip(requests, reads, strict=True))).outputs
     return next((t for t, (op,) in enumerate(outputs) if op == ERR), None)

@@ -72,8 +72,8 @@ ALLOWED_LITERALS = (
     "Fig. 1",  # [1], the decision structure
     "Fig. 3",  # [1], the machines of the wind turbine controller
     "Fig. 4",  # [1], the early belief
-    "notes V1 and V2",  # docs/PAPER_NOTES.md, points about Algorithm 1 of [1]
-    "note V2a",
+    "notes V1 and V2a",  # docs/PAPER_NOTES.md, points about Algorithm 1 of [1]
+    "note V2",
 )
 # The reference list, line for line. See docs/SOURCES.md for how each entry was checked.
 REFERENCES = (
@@ -180,6 +180,7 @@ def facts(results: Path) -> list[tuple[str, object]]:
             r"returns a path of length (\w+) for the horizon (\w+)",
             lambda m: n(m[1]) == n(m[2]) == fed_longest,
         ),
+        (r"The path of length (\w+) in the reading", lambda m: n(m[1]) == fed_longest),
         (
             r"The (\w+) wind park scenarios",
             lambda m: n(m[1]) == sum(key.startswith("windpark:") for key in scenarios),

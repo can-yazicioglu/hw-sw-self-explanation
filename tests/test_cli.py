@@ -30,8 +30,8 @@ def test_show_flow_blocked(capsys):
     assert "  CTS is deasserted.\n" in out
     # Engine G on the driver's side, as derived in tests/test_uart_driver.py.
     assert "driver states: IDLE -> BUSY -> WAIT\n" in out
-    assert "Step 2: in ('WAIT', 'done') the driver does not handle ('none', 'sending')." in out
-    assert "reading listing k=1: H ('none', 'done'), k=2: J," in out
+    assert "Step 2: in ('WAIT', 'done') the driver does not handle ('nothing', 'sending')." in out
+    assert "reading listing k=1: H ('nothing', 'done'), k=2: J," in out
     assert "reading fed     k=1: J, k=2: J, k=3: J, k=4: J, k=5: J, k=6: J\n" in out
 
 

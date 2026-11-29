@@ -17,7 +17,7 @@ Written from the paper. In the paper's terms:
   explanation of b's behaviour (I), or tell b that no error-free path is
   known (J).
 
-Two points of Algorithm 1 are open in the paper (notes V1 and V2 in
+We are unsure about two points of Algorithm 1 (notes V1, V2 and V2a in
 docs/PAPER_NOTES.md), so the search has two readings:
 
 * "listing": the listing as printed. The search state is (s_a, ŝ_b) and the
@@ -91,9 +91,19 @@ class Component:
         for name in shared_in:
             if name not in self.own.inputs.names:
                 raise ModelError(f"belief output {name!r} is not an input field of a")
-            missing = set(self.own.inputs.domain(name)) - set(self.belief.outputs.domain(name))
+            answers = set(self.belief.outputs.domain(name))
+            receives = set(self.own.inputs.domain(name))
+            missing = receives - answers
             if missing:
                 raise ModelError(f"the belief can never answer {sorted(map(str, missing))}")
+            # Definition 2: the belief's outputs are a's shared inputs. Apart
+            # from err and none it may answer nothing that a cannot receive.
+            extra = answers - receives - {ERR, NONE}
+            if extra:
+                raise ModelError(
+                    f"the belief can answer {sorted(map(str, extra))} as {name!r}, "
+                    "which a cannot receive"
+                )
         external_in = tuple(n for n in self.own.inputs.names if n not in shared_in)
         object.__setattr__(self, "shared_out", shared_out)
         object.__setattr__(self, "composed", composed)

@@ -108,7 +108,7 @@ def show_example() -> None:
         for row in cell["horizons"]:
             path = " ".join(f"({p}, {s})" for p, s in row["path"])
             print(f"    k={row['k']}: box {row['box']} {path}".rstrip())
-    print("\nWhich reading the authors' implementation uses is not known here (notes V1, V2).")
+    print("\nWhich reading the authors' implementation uses is not known here (notes V1, V2, V2a).")
 
 
 def main(argv: list[str]) -> None:

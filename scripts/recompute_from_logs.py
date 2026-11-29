@@ -10,13 +10,17 @@ and raw logs and recomputes the quoted numbers with its own code:
 * the agreement of the two ways to compute all minimal explanations,
 * the table counts and the index width from the table entries,
 * medians and quartiles from the raw timing samples,
-* for engine G (results/engine_g.json): that each pair of methods agrees
-  (engine G and its oracle, engine S and the walks of the oracle for
-  error-free runs, engine S and the solver-free checker for the first
-  mismatch, the driver's run and a plain replay for the step where it
-  stops), that each per-horizon record fits the oracle's largest distance,
-  that the belief equals what the update rule gives on the logged trace, and
-  the counts of the engine G block.
+* for engine G (results/engine_g.json): that each pair of methods that the
+  pipeline stored side by side agrees (engine G and its oracle, engine S and
+  the walks of the oracle for error-free runs, engine S and the solver-free
+  checker for the earliest mismatch, the driver's run and a plain replay for
+  the step where it stops), that the oracle found no problem in any returned
+  path, that each per-horizon record fits the oracle's largest distance,
+  that the bound and the explanation of engine S agree with the separate
+  scenario report (results/scenarios.json), that the belief equals what the
+  update rule gives on the logged trace, and the counts of the engine G block.
+  A wrong value written into both members of a stored pair is not seen here.
+  `run_all.py --check` regenerates the files and sees it.
 
 It fails if any recomputed value differs from results/headline.json,
 results/sweep_summary.json, the summaries in results/timings.json or the
@@ -203,6 +207,7 @@ def main() -> None:
 def check_engine_g(stored: dict) -> int:
     """Engine G: method pairs, per-horizon consistency, belief, block counts."""
     g = load("engine_g.json")
+    scenarios = load("scenarios.json")
     horizons = g["horizons"]
     expect("engine G horizons are 1, 2, 3, ...", horizons, list(range(1, len(horizons) + 1)))
     example = g["controller:example"]
@@ -227,6 +232,18 @@ def check_engine_g(stored: dict) -> int:
             rec["engine_g_stop_step"],
             rec["engine_g_stop_step_by_replay"],
         )
+        if rec["engine_s_first_mismatch_bound"] is not None:
+            # The same engine, run separately for the scenario report.
+            expect(
+                f"{key}: earliest mismatch and the bound of the scenario report",
+                rec["engine_s_first_mismatch_bound"],
+                scenarios[key]["bound"],
+            )
+            expect(
+                f"{key}: explanation of engine S and the scenario report",
+                sorted(rec["engine_s_explanation"]),
+                sorted(scenarios[key]["greedy"]["reduced"]["explanation"]),
+            )
         if "search" in rec:
             cases.append((key, rec["search"]))
     count = 0
@@ -241,6 +258,7 @@ def check_engine_g(stored: dict) -> int:
                 expect(f"{label}: status", row["status"], "ok" if row["k"] <= longest else "fail")
                 length = row["k"] if row["k"] <= longest else 0
                 expect(f"{label}: path length", len(row["path"]), length)
+                expect(f"{label}: the oracle's check of the path", row["path_problems"], [])
                 box = "H" if row["status"] == "ok" else ("I" if row["reason"] == "unknown" else "J")
                 expect(f"{label}: box of Fig. 1", row["box"], box)
                 expect(

@@ -2,7 +2,7 @@
 
 Every source this repository relies on, with what was taken from it and how far it was read.
 Marks: **read in full**, **read in part**, **not read**. A source marked "not read" carries no claim here.
-All sources were opened on 28 November 2026. [1] was read again on the rendered pages on 29 November 2026, while engine G was built.
+All sources were opened on 28 November 2026. [1] was read again on the rendered pages on 29 November 2026.
 
 ## Primary papers
 
@@ -12,7 +12,7 @@ All sources were opened on 28 November 2026. [1] was read again on the rendered 
 - DOI: https://doi.org/10.1109/LES.2026.3733188 (resolves to IEEE Xplore document 11690597).
 - Copy used: the author's accepted version, 4 pages, held locally in the ignored `papers/` folder. It is not open access and is not part of this repository.
 - Mark: **read in full**. The extracted text was read once. Then all formal parts (Definitions 1 and 2, Figure 1, Algorithm 1, Figures 2 to 5, the case study) were read again on the rendered pages while the notes were checked.
-- Taken from it: Mealy machine definition, input completeness with `err` self-loops, `none` self-loops for unknown belief, series composition with feedback loop, the decision structure of Figure 1, Algorithm 1, the wind turbine models of Figure 3, the trace and the early belief of Section IV-A, the scenario of Section IV-B. Engine G (`src/selfx/engine_g.py`) implements Algorithm 1 in two readings, because the paper leaves two points open (notes V1 and V2 in `PAPER_NOTES.md`). The belief update with passive k-Tails and the simulation of Section IV-C are not implemented.
+- Taken from it: Mealy machine definition, input completeness with `err` self-loops, `none` self-loops for unknown belief, series composition with feedback loop, the decision structure of Figure 1, Algorithm 1, the wind turbine models of Figure 3, the trace and the early belief of Section IV-A, the scenario of Section IV-B. Engine G (`src/selfx/engine_g.py`) implements Algorithm 1 in two readings, because we are unsure about two points (notes V1, V2 and V2a in `PAPER_NOTES.md`). The belief update with passive k-Tails and the simulation of Section IV-C are not implemented.
 - Not verified by us: the exact publication date. The IEEE Xplore page returned no content to our tool.
 
 ### [3] Alkhiyami, Martino and Fey, automated self-explanation
@@ -21,7 +21,7 @@ All sources were opened on 28 November 2026. [1] was read again on the rendered 
 - DOI: https://doi.org/10.23919/DATE69613.2026.11539701
 - Metadata checked against the TUHH Open Research record https://hdl.handle.net/11420/63605 (title, authors, venue, DOI agree).
 - Open PDF: https://past.date-conference.com/proceedings-archive/2026/DATA/388.pdf
-- Mark: **read in part**. Important limitation: the PDF could not be downloaded into the build environment (the host is blocked there), and the same URL returned "page not found" in a desktop browser on the evening of 28 November 2026. The paper was read through a web reading tool that answers questions about the document text. Four passes of questions covered every section. We did not see the typeset pages, the figure, or the printed layout of the tables and equations. Everything we state about [3] is therefore listed in `PAPER_NOTES.md` together with a "check by eye" list for a reader who has the PDF.
+- Mark: **read in part**. Important limitation: the PDF could not be downloaded (the host could not be reached), and the same URL returned "page not found" in a desktop browser on the evening of 28 November 2026. The paper was read through a web reading tool, in four passes that covered every section. We did not see the typeset pages, the figure, or the printed layout of the tables and equations. Everything we state about [3] is therefore listed in `PAPER_NOTES.md` together with a "check by eye" list for a reader who has the PDF.
 - Taken from it: the structure of the method (two Mealy machines, assumption classes, hard and soft, explanation target, bounded unrolling, unsatisfiable core, greedy weighted choice), the algorithm listing, Tables I and II (assumption descriptions), the reported cores and explanations, the two open points named by the authors.
 - Not given by the paper (as far as our reading shows): transition tables of the case study models, the weights, the solver.
 
@@ -40,7 +40,7 @@ All sources were opened on 28 November 2026. [1] was read again on the rendered 
 - "Reproducing the Experiments of Automated Self-Explanation of Expected versus Perceived Behavior for Interacting Digital Systems", M. Alkhiyami, G. Martino, G. Fey, Zenodo, 2026. Licence: Creative Commons Attribution 4.0 International.
 - Version v1.0: https://doi.org/10.5281/zenodo.18220339 (one file, `ducode-master.zip`, 25.4 MB).
 - Version v2: https://doi.org/10.5281/zenodo.19370221 (one file, `ducode-master.zip`, 25.1 MB). The record does not say what changed.
-- Mark: **read in part** (the two record pages). The archive itself is **not read**: the build environment cannot reach zenodo.org and the archive preview is closed to our reading tool.
+- Mark: **read in part** (the two record pages). The archive itself is **not read**: zenodo.org could not be reached for the download, and the archive preview is closed to our reading tool.
 - Taken from it: nothing. No code, model or number in this repository comes from the archive.
 
 ## Related work seen during the search (context only)

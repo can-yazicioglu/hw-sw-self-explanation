@@ -28,8 +28,9 @@ from selfx.mealy import ERR, NONE, Alphabet, Mealy, ModelError
 from selfx.spec import Eq
 
 DRIVER_STATES = ("IDLE", "BUSY", "WAIT")
-# External part: the application's request. Shared part: the device status.
-DRIVER_INPUTS = Alphabet.of(req=("none", "send"), status=uart.STATUS)
+# External part: the application's request ("send" a byte, or "nothing").
+# Shared part: the device status.
+DRIVER_INPUTS = Alphabet.of(req=("nothing", "send"), status=uart.STATUS)
 DRIVER_OUTPUTS = Alphabet.of(op=("idle", "write", ERR))
 BELIEF_INPUTS = Alphabet.of(op=("idle", "write", ERR))
 BELIEF_OUTPUTS = Alphabet.of(status=(*uart.STATUS, ERR, NONE))
@@ -37,13 +38,13 @@ FIRST_STATUS = ("ready",)  # what the driver reads before step 0
 
 # (state, request, status) -> (next state, op). Everything else is err.
 DRIVER_TABLE = {
-    ("IDLE", "none", "ready"): ("IDLE", "idle"),
-    ("IDLE", "none", "done"): ("IDLE", "idle"),
+    ("IDLE", "nothing", "ready"): ("IDLE", "idle"),
+    ("IDLE", "nothing", "done"): ("IDLE", "idle"),
     ("IDLE", "send", "ready"): ("BUSY", "write"),
     ("IDLE", "send", "done"): ("BUSY", "write"),
-    ("BUSY", "none", "sending"): ("WAIT", "idle"),  # the byte was taken
+    ("BUSY", "nothing", "sending"): ("WAIT", "idle"),  # the byte was taken
     ("BUSY", "send", "sending"): ("BUSY", "write"),  # the byte was taken, write the next one
-    ("WAIT", "none", "done"): ("IDLE", "idle"),  # the last byte finished in time
+    ("WAIT", "nothing", "done"): ("IDLE", "idle"),  # the last byte finished in time
     ("WAIT", "send", "done"): ("BUSY", "write"),
 }
 
@@ -123,7 +124,7 @@ class Device:
 def requests(scenario: uart.Scenario, steps: int) -> list[tuple[str]]:
     """The application asks for a byte in the steps where the driver of the
     engine S scenario writes, and for nothing afterwards."""
-    return [("send",) if t < scenario.writes else ("none",) for t in range(steps)]
+    return [("send",) if t < scenario.writes else ("nothing",) for t in range(steps)]
 
 
 def run_scenario(

@@ -87,7 +87,54 @@ SOFTWARE_ERRORS = {
 }
 
 
+def hardware_by_rule(state: str, wind: str, cmd: str) -> tuple[str, str]:
+    """Fig. 3 (top) read state by state. S_eB or W3 always wins: in H0 the
+    hardware stays stopped and reports not rotating, elsewhere it brakes to
+    H0. Otherwise H0 leaves only on S_dB (W0 to H1, W1 or W2 to H2) and errs on
+    S_w and S_r. H1 to H3 follow the wind: W0 to H1, W1 to H2, W2 to H2 from H1
+    and to H3 from H2 and H3."""
+    if cmd == "S_eB" or wind == "W3":
+        return ("H0", "H_nR") if state == "H0" else ("H0", "H_brake")
+    if state == "H0":
+        if cmd != "S_dB":
+            return "H0", ERR
+        return ("H1", "H_nR") if wind == "W0" else ("H2", "H_spin")
+    if wind == "W0":
+        return "H1", "H_nR"
+    if wind == "W1" or state == "H1":
+        return "H2", "H_spin"
+    return "H3", "H_power"
+
+
+def software_by_rule(state: str, demand: str, status: str) -> tuple[str, str]:
+    """Fig. 3 (bottom) read state by state. S0 stays off on P0 with H_nR or
+    H_brake and starts on P1 with H_nR. S1 and S2 switch off on P0, wait on P1
+    with H_nR or H_spin, take power on P1 with H_power. H_brake with P1 is
+    handled in no state."""
+    if state == "S0":
+        if demand == "P0" and status in ("H_nR", "H_brake"):
+            return "S0", "S_eB"
+        if demand == "P1" and status == "H_nR":
+            return "S1", "S_dB"
+        return "S0", ERR
+    if demand == "P0":
+        return "S0", "S_eB"
+    if status in ("H_nR", "H_spin"):
+        return "S1", "S_w"
+    if status == "H_power":
+        return "S2", "S_r"
+    return state, ERR
+
+
 def check_figure_3(hw: Mealy, sw: Mealy) -> None:
+    for state in hw.states:
+        for wind, cmd in hw.inputs.symbols():
+            target, (status,) = hw.step(state, (wind, cmd))
+            assert (target, status) == hardware_by_rule(state, wind, cmd), (state, wind, cmd)
+    for state in sw.states:
+        for demand, status in sw.inputs.symbols():
+            target, (cmd,) = sw.step(state, (demand, status))
+            assert (target, cmd) == software_by_rule(state, demand, status), (state, demand, status)
     for (state, wind, cmd), expected in HARDWARE_SPOT_CHECKS.items():
         target, (status,) = hw.step(state, (wind, cmd))
         assert (target, status) == expected, (state, wind, cmd)
@@ -102,6 +149,24 @@ def check_figure_3(hw: Mealy, sw: Mealy) -> None:
         errors = {sym for sym in sw.inputs.symbols() if sw.lam[(state, sym)] == (ERR,)}
         assert errors == SOFTWARE_ERRORS[state], state
         assert all(sw.delta[(state, sym)] == state for sym in errors)
+
+
+def test_a_drawing_with_overlapping_or_unused_edges_is_refused():
+    from selfx.mealy import ModelError
+
+    def build(edges):
+        return tc._from_edges(
+            "software", tc.SOFTWARE_STATES, tc.SOFTWARE_INPUTS, tc.SOFTWARE_OUTPUTS, edges
+        )
+
+    overlapping = dict(tc.SOFTWARE_EDGES)
+    overlapping["S1"] = [*overlapping["S1"], ("any / S_w", lambda p, h: True, "S_w", "S1")]
+    with pytest.raises(ModelError):
+        build(overlapping)
+    unused = dict(tc.SOFTWARE_EDGES)
+    unused["S0"] = [*unused["S0"], ("never / S_r", lambda p, h: False, "S_r", "S2")]
+    with pytest.raises(ModelError):
+        build(unused)
 
 
 def test_figure_3_by_hand():
@@ -331,6 +396,19 @@ def test_no_error_free_run_with_the_initial_belief_by_hand():
             assert not engine_s.is_consistent(inst, k)
             assert not reach.walk_exists(sw, belief, ("cmd",), tc.START, k, reading, tc.REQUESTED)
             assert engine_g.search(comp, tc.START, k, reading, tc.REQUESTED).reason == "unknown"
+
+
+def test_a_valid_run_can_reach_a_state_by_a_longer_way_by_hand():
+    # Reading listing: (P0, H_nR) leads to S0, then (P1, H_nR) to S1. Both steps
+    # are valid and the three states differ, but S1 lies at distance 1, so this
+    # run is not a shortest path and Algorithm 1 does not return it for k = 2.
+    sw, belief = tc.software(), figure_4_belief()
+    run = (("P0", "H_nR"), ("P1", "H_nR"))
+    assert reach.check_path(
+        sw, belief, ("cmd",), tc.START, 2, engine_g.LISTING, tc.REQUESTED, run
+    ) == ["step 1: the path is not a shortest one"]
+    outcome = engine_g.decide(component(), tc.START, tc.REQUESTED, 2, engine_g.LISTING)
+    assert outcome.box == "J"
 
 
 def test_runs_that_revisit_states_exist_for_every_horizon():

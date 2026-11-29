@@ -291,8 +291,8 @@ def engine_g_faults() -> list[bool]:
         # Wrong transition: the driver accepts a late byte and keeps waiting.
         d = ud.driver()
         delta, lam = dict(d.delta), dict(d.lam)
-        delta[("WAIT", ("none", "sending"))] = "WAIT"
-        lam[("WAIT", ("none", "sending"))] = ("idle",)
+        delta[("WAIT", ("nothing", "sending"))] = "WAIT"
+        lam[("WAIT", ("nothing", "sending"))] = ("idle",)
         wrong = replace(d, delta=delta, lam=lam)
         return engine_g.Component(wrong, ud.belief(), ("op",))
 

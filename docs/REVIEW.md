@@ -4,7 +4,7 @@ Fresh-eyes reviews by a reviewer that sees only the repository. Each round lists
 
 Some findings mention a status report and a progress file. Both were working documents and were removed from the repository after round 9 (see finding 3.8).
 
-Rounds 1 and 2 ran side by side on commit `e768396`. Each reviewer had a fresh clone and nothing else. The reviewer of round 2 also had the PDF of [1] and read [3] through the same kind of reading tool as the build.
+Rounds 1 and 2 ran side by side on commit `e768396`. Each reviewer had a fresh clone and nothing else. The reviewer of round 2 also had the PDF of [1] and read [3] through the same kind of reading tool.
 
 ## Round 1: bugs, wrong results, untested paths
 
@@ -152,3 +152,47 @@ Material findings: none.
 The three fixes were made after the round. They are covered by the tests and the gates, not by a further review round.
 
 Confirmed by the reviewer: the findings of round 8 are fixed. The static part of the release audit passes on a clean tree. Every edit of a generated block was rejected except an exact copy of a block, whose numbers equal the results. Every ordinary edit and every wrong number word was rejected. All six README blocks equal the result files (sweep recounted from the 2400 raw records, quartiles from the raw samples). The scenario file, the table and the figures regenerate byte for byte, and 200 sweep records of the z3 core modes reproduce in shuffled order. The reviewer's own solver-free evaluator, written from the prose, reproduces the minimal sets, the greedy results with reduced cores and their cores for all eight scenarios, the 800 sweep records of the reduced core mode and the 32 table entries. A fuzzer with 150 instances found no disagreement. All 14 planted faults are caught. The notes on [1] hold on the pages, and the statements about [3] were confirmed through the reading tool.
+
+## Round 10: engine G, bugs, wrong results and untested paths
+
+One reviewer with a fresh clone of commit `d018ef1` and the PDF of [1], read on the rendered pages. Rounds 10 and 11 ran side by side on that commit. The reviewer fuzzed engine G, its oracle and the error-free run question against a checker of its own on 20000 random components, and tried fourteen mutations.
+
+| No | Severity | Finding | What was done |
+|---|---|---|---|
+| 10.1 | material | The README said that the error-free runs that Algorithm 1 does not return "visit a search state twice". For k = 2 in the reading `listing` there are error-free runs through three different states. Algorithm 1 misses them because it keeps one shortest path to each search state, and every state lies at distance one. The explainer gave the same reason, and note V2 left out this step of its argument. | The README, the explainer, note V2, C60 and C61 now say that such a run visits a search state twice or reaches one by a longer way than the shortest. A hand-derived test shows one. |
+| 10.2 | material | The second-method script only checked pairs that the pipeline had stored side by side. It did not check the paths, the explanations of engine S in the engine G table, or the start and the requested input, and a wrong value written into both members of a pair passed it. The claims table said more. Replacing the plain replay by engine G passed every check. | The script also checks the bounds and explanations of engine S against the separate scenario report, and requires the oracle's stored check of every path to be empty. Its header says what it does not see. C54 and C59 say exactly what is checked where. One test switches engine G off and requires the replay to give the hand-derived stop steps. Another checks that the oracle and the error-free run question import nothing from engine G and that the second-method script imports nothing from the package. A third replaces every second method by a marker and requires the stored results to carry the marker, so that a report cannot store the value of the first method twice. |
+| 10.3 | minor | No test had more than one field in the wiring, and five mutations of field order survived. | The random components have up to two external inputs, two shared inputs and two shared outputs, every alphabet in a random order. A hand-derived test has three input fields, two output fields and a belief that reads and answers in orders of its own. |
+| 10.4 | minor | The order in which the reading `fed` tries inputs was not tested. | Hand-derived test. |
+| 10.5 | minor | No test had a belief answer with err in one field and none in another. | Hand-derived test: box E, and the search notes no unknown answer. |
+| 10.6 | minor | The test of Fig. 3 checked one input per edge, so changing two guards at once could pass. The error branches of the edge builder and of the condition reader were not tested. | Both machines of Fig. 3 are checked on every input against a rule written state by state. Tests for the error branches. |
+| 10.7 | minor | A belief could answer a value that a cannot receive, against Definition 2. | `Component` refuses such a belief, with a test. |
+| 10.8 | minor | A run whose real partner sends err stops with an error, and this was not tested. | Test. |
+| 10.9 | minor | "count of walks", and "engine G asks for one" without a reading. | See findings 11.4 and 11.9. |
+| 10.10 | minor | The driver's request value "none" was the same string as the unknown answer none. | Renamed to "nothing". |
+
+All fourteen mutations of the reviewer and five more of its own scripts were run again on the fixed code. All are caught except one that is equivalent (the status the driver reads before step 0 may be ready or done, its state IDLE accepts both).
+
+Confirmed by the reviewer: the test suite, `make check`, the ten planted faults of engine G and gate 4 pass, and the engine G tests also pass on Python 3.11. The reviewer's own transcription of Fig. 3 agrees on all 88 entries. The trace, the belief of Fig. 4 and the search of Sec. IV-B for k = 1 to 6 in both readings match the tests and the results, and so do the six UART scenarios and the nominal one. `search` matches lines 1 to 25 of Algorithm 1 and `decide` matches Fig. 1. The reviewer's checker found no disagreement in 200000 searches, 600000 path checks, 160000 walk checks, 80000 decisions and 20000 runs, and none in 12000 checks of engine S. The engine G blocks of the README equal the reviewer's recomputation, and the results are the same under two hash seeds.
+
+## Round 11: engine G, every new sentence against the evidence and the paper
+
+One reviewer with a fresh clone of commit `d018ef1` and the PDF of [1], read on the rendered pages. Rounds 10 and 11 ran side by side on that commit.
+
+| No | Severity | Finding | What was done |
+|---|---|---|---|
+| 11.1 | material | The documents did not say that the search state of the reading `fed` holds the pending shared input. They said that both readings keep the visited set of the listing and that the search never revisits a composed state. The path of length three in the reading `fed` passes the same pair of states twice. | README, the explainer (section 6, question 23), D29, C49 and C61 now give the search state of each reading and say that this path passes one pair of states twice. |
+| 11.2 | material | Several phrasings stated as facts about the paper what notes V1 and V2 treat as questions ("the listing leaves open", "the paper leaves two points open", "the paper does not settle it", "open in the paper"). | Reworded everywhere as our uncertainty: we are unsure how the shared part of an input is chosen, the listing tries every input of a, and Definition 2 and Sec. IV-B feed the belief's answer back. |
+| 11.3 | material | "Both engines flag the same scenarios at the same step": the evidence shows the same number (step t against bound t), not the same step. | README and C57 now say that the driver stops at step t where t is the earliest bound with a mismatch for engine S. |
+| 11.4 | material | "Engine G asks for one" named no reading, and in the reading `listing` engine G proposes a path for the horizon one. Question 23 of the explainer held only for the reading `fed`. | Both are now stated per reading. |
+| 11.5 | material | New text said how and when the repository was made (SOURCES, notes V2 and V2a, deviation 6 of the plan), and one sentence of the plan was not yet backed by the gate log. | Removed. The plan states the scope of phases 5 to 8. |
+| 11.6 | material, older text | Older documents also said how the repository was made (README, PLAN, SOURCES, D2, D21, D22, the explainer, this log), and one description of the reading tool could be read as a statement about the tool. | Reworded neutrally. |
+| 11.7 | minor | "feeds b's answer back": it is the belief's answer. | Corrected in the README and D29. |
+| 11.8 | minor | Note V2 was cited for the choice of the shared part of an input. | Now notes V1 and V2a, and V2 for the length of a path. |
+| 11.9 | minor | "count of walks": the oracle decides whether a walk exists. | Reworded. |
+| 11.10 | minor | The driver's requirements mixed the step at which it reads a status with the step at which the device reports it. | One time base: the device reports sending in the step of each write and done one character time after the last write, and the driver reads each status one step later. |
+| 11.11 | minor | `unknown_belief` was called part of our belief rule. It is the initial belief of Sec. IV-A of [1]. | Corrected. |
+| 11.12 | minor | "the paper states no timing" went too far. Definition 2 and Sec. IV-C give the step semantics. | Now: the paper does not say how the wind classes line up with the steps or which command the hardware sees at the start. |
+| 11.13 | minor | C47 named no test for engine S. | The test of C32 is named. |
+| 11.14 | minor | Informal wording ("Nobody here knows", "derived by hand first", "on another virtual machine"), and D33 said that all values follow the paper's order. | Reworded. |
+
+Confirmed by the reviewer: all fourteen hardware edges and eight software edges match Fig. 3, and the completion with err follows the caption. The replayed trace, its end states and the belief of Fig. 4 match the paper. The hand example of the explainer, re-derived from Fig. 3, Fig. 4 and Algorithm 1, gives the paths of the README tables, the tests, the results and `make explain S=controller:example`. On the UART the stop steps equal the bounds of engine S, every run stops in (WAIT, done) with the input (none, sending), and the boxes per reading match. The notes on [1] match the pages, and V1 to V6 make no claim about which reading the authors use. `engine_g.search` follows Algorithm 1 line by line and `decide` follows Fig. 1. All tests named in the claims rows pass, `make check` passes, and all ten planted faults of engine G are caught. No timing comparison, no avoided word, no owner-facing text and no statement about tools in the new text.

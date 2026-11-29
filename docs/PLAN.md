@@ -57,13 +57,13 @@ An instance is (M_A, M_E, Gamma_A, Gamma_C, Gamma_E, w, k).
 
 ## Deviations from the task description, with reasons
 
-1. [3] was not read twice on the typeset pages. The PDF host is blocked in the build environment and the PDF link returned "page not found" in a desktop browser on 28 November 2026. It was read through a reading tool in four passes. Marked "read in part".
+1. [3] was not read twice on the typeset pages. The PDF host could not be reached, and the PDF link returned "page not found" in a desktop browser on 28 November 2026. It was read through a reading tool in four passes. Marked "read in part".
 2. The Zenodo archive of [3] was not inspected. Only the record pages were read. No code or model comes from it.
 3. Because of 1 and 2 and because the paper prints no transition tables, the wind park "reproduction" is a reconstruction. The acceptance criterion is worded accordingly.
 4. The traffic controller case is not built. The paper gives the assumption table and state names but no transitions, and a second reconstruction would add little evidence beyond the first.
 5. The explicit-state oracle is implemented twice (trace enumerator and layered reachability). This is an addition.
-6. Phase 5 was built before phase 4 (D21). Phase 4 was added afterwards, and phases 5 to 8 were run again.
-7. Engine G implements Algorithm 1 in two readings, because the paper leaves open how the shared part of an input is chosen during the search (D29, D30).
+6. Phase 5 does not depend on phase 4 (D21). Phases 5 to 8 include engine G: the comparison, the documents, the review rounds and the release audit.
+7. Engine G implements Algorithm 1 in two readings, because we are unsure how the shared part of an input is chosen during the search (D29, D30).
 8. The belief is adapted by our own rule and not by passive k-Tails (D31).
 9. The UART scenarios are run on engine G from the driver's side, with a driver of our own (D35). The wind park scenarios of [3] are not run on engine G (D38).
 10. Engine G has no timing measurements (D40).

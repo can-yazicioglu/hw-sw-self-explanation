@@ -34,7 +34,7 @@ How to read the table. "Minimal" means that no proper subset of the explanation 
 
 ![Timeline of the scenario burst_blocked: what the driver expects and what the device does](figures/uart_burst_blocked.svg)
 
-Engine G after [1] answers another question: a component whose own model does not handle the input it receives searches for an error-free alternative or asks its partner for an explanation. On the UART use case both engines flag the same scenarios at the same step. Engine S names a cause and engine G asks for one (see [Engine G and the comparison](#engine-g-and-the-comparison)).
+Engine G after [1] answers another question: a component whose own model does not handle the input it receives searches for an error-free alternative or asks its partner for an explanation. On the UART use case both engines flag the same scenarios: the driver stops at step t where t is the earliest bound at which engine S finds a mismatch. Engine S names a cause. Engine G asks the device for one in the reading `fed`, and in the reading `listing` it proposes a path of one step for the horizon one (see [Engine G and the comparison](#engine-g-and-the-comparison)).
 
 ## Quick start
 
@@ -59,7 +59,7 @@ make explain S=uart:flow_blocked
 The wind park case study is a reconstruction and not a reproduction of the authors' model:
 
 - From the paper: the roles, the three outward states, the names of the eight internal turbine states, and the seven assumptions of Table I with their numbering.
-- Ours, because the paper does not print it: all transitions, the mapping from internal to outward states, the encoding of each assumption, one wiring assumption, and the weights. The authors' archive [4] could not be opened from the build environment and no code or model comes from it.
+- Ours, because the paper does not print it: all transitions, the mapping from internal to outward states, the encoding of each assumption, one wiring assumption, and the weights. The authors' archive [4] was not opened (see `docs/SOURCES.md`), and no code or model comes from it.
 - We could read the paper only through a text reading tool and not on the typeset pages (details in `docs/SOURCES.md`). `docs/PAPER_NOTES.md` lists what a reader with the PDF should check by eye.
 
 On this reconstruction engine S returns the explanation that the paper reports for the scenario in which the park commands normal operation while the wind speed is above the threshold: the wind speed assumption `E.1`. Two things are worth knowing about this result. In our model `E.1` (the wind speed fact) and `E.3` (the rule that sends the turbine to blade adjustment) are both minimal explanations, so the weights decide. We chose weights that rank a condition above a rule, which selects the reported explanation, and with the opposite ranking the same algorithm returns `E.3` (`tests/test_windpark.py`). The paper does not print its weights.
@@ -70,12 +70,12 @@ The traffic controller case study of [3] is not built. The paper gives its assum
 
 **[1] Göttsch and Fey (IEEE Embedded Systems Letters, 2026).** Read in full. Engine G (`src/selfx/engine_g.py`) follows the paper. Component a has a complete model of itself and a belief about its partner b. Both are Mealy machines with the output `err` for an input that is not handled and the output `none` for an unknown answer of the belief, and they are composed in series with a feedback loop (Definition 2). For each input the decision structure of Fig. 1 takes the transition, adapts the belief, consults b, or runs the error-avoidance search of Algorithm 1 and then proposes an alternative path or sends b an explanation request.
 
-The listing of Algorithm 1 leaves open how the part of an input that b sends is chosen during the search (notes V1 and V2 in `docs/PAPER_NOTES.md`). Engine G therefore has two readings, reported side by side. The reading `listing` takes the listing as printed and tries every input of a. The reading `fed` feeds b's answer back as in Definition 2 and varies only the external part of the input (note V2a). We do not know which reading the authors' implementation uses.
+We are unsure how the part of an input that b sends is chosen during the search. The listing of Algorithm 1 tries every input of a, while Definition 2 and the text of Sec. IV-B feed the belief's answer back as the next shared input (notes V1 and V2a in `docs/PAPER_NOTES.md`). Engine G therefore has two readings, reported side by side. The reading `listing` takes the listing as printed: its search state is the pair of states, and it tries every input of a. The reading `fed` feeds the belief's answer back as the next shared input and varies only the external part of the input. Its search state is the pair of states together with that pending input. We do not know which reading the authors' implementation uses.
 
 The wind turbine controller example of the paper (`src/selfx/cases/turbine_controller.py`):
 
 - From the paper: both machines of Fig. 3, transcribed edge by edge, the trace and the wind classes of Sec. IV-A, the belief of Fig. 4, and the state and the input of Sec. IV-B.
-- Ours: the timing with which the trace is replayed (the paper states none, and with ours the machines of Fig. 3 produce the printed trace), the order in which the search tries inputs, and the rule that builds the belief from the trace. The paper adapts its belief with passive k-Tails, which is not implemented here. Our rule fills unknown answers with observed ones, and on the printed trace it gives the belief of Fig. 4.
+- Ours: the timing with which the trace is replayed (the paper does not say how the wind classes line up with the steps, or which command the hardware sees at the start, and with ours the machines of Fig. 3 produce the printed trace), the order in which the search tries inputs, and the rule that builds the belief from the trace. The paper adapts its belief with passive k-Tails, which is not implemented here. Our rule fills unknown answers with observed ones, and on the printed trace it gives the belief of Fig. 4.
 
 In Sec. IV-B the paper relaxes the high power demand to the low one and reports an error-free path of length three. In the reading `fed` engine G returns a path of length three for the horizon three, and it starts with that relaxation. In the reading `listing` it returns a path only for the horizon one. Both are in the second table of [Engine G and the comparison](#engine-g-and-the-comparison). The simulation of Sec. IV-C is not repeated: it needs k-Tails, and its seeds and parameters are not given.
 
@@ -149,11 +149,11 @@ The search itself, from the state at which each component stops:
 |---|---|---|---|---|---|---|
 | [1], Sec. IV-B | (S2, Hhat0) | (P1, H_brake) | listing | 1 | (P0, H_nR) | for every k |
 | [1], Sec. IV-B | (S2, Hhat0) | (P1, H_brake) | fed | 3 | (P0, H_brake), (P1, H_nR), (P1, H_spin) | for every k |
-| UART, all 6 mismatch scenarios | (WAIT, done) | (none, sending) | listing | 1 | (none, done) | for every k |
-| UART, all 6 mismatch scenarios | (WAIT, done) | (none, sending) | fed | 0 | none | for no k |
+| UART, all 6 mismatch scenarios | (WAIT, done) | (nothing, sending) | listing | 1 | (nothing, done) | for every k |
+| UART, all 6 mismatch scenarios | (WAIT, done) | (nothing, sending) | fed | 0 | none | for no k |
 <!-- END:engine_g_search -->
 
-Algorithm 1 never puts a search state into its queue twice, so it returns a path of length k only if some search state lies at distance k from the start. Wherever error-free runs exist in this table, they also exist for horizons beyond the largest one with a path: such runs visit a search state twice. The right column comes from engine S, on an instance that poses the question without that restriction (`src/selfx/pathcheck.py`), and agrees with a solver-free count of walks (`src/selfx/reach.py`). Both readings keep the visited set of the listing, so this holds for both. It says nothing about how the authors count the length of a path.
+Algorithm 1 puts each search state into its queue once, with a shortest path to it, so it returns a path of length k only if some search state lies at distance k from the start. In the reading `listing` a search state is the pair of states, in the reading `fed` the pair of states together with the pending shared input. The path of length three in the reading `fed` passes the same pair of states twice, with different pending inputs. Wherever error-free runs exist in this table, they also exist for horizons beyond the largest one with a path. Such a run visits a search state twice, or reaches one by a longer way than the shortest. The right column comes from engine S, on an instance that poses the question without that restriction (`src/selfx/pathcheck.py`), and agrees with a solver-free search over walks (`src/selfx/reach.py`). None of this says how the authors count the length of a path (note V2).
 
 The two wind park scenarios of [3] are not run on engine G. Engine G needs a component whose own model marks the inputs it does not handle, and a belief about its partner. Our reconstruction of the wind park has neither, and building them would add a further model of our own.
 
@@ -236,7 +236,7 @@ These are software measurements in Python on a small virtual machine. They are n
 - The UART model is coarse: one step is one character time, and there is no receiver, no parity and no framing. A lost byte is visible in the trace and not in the driver view, so "FIFO full" is a state of the device and not an assumption that can be part of an explanation.
 - The results for the two z3 core modes belong to the pinned z3 version and to the way this code sets up the solver. Another version or another setup may return other cores.
 - The precomputed table is a Python dictionary. Its lookup time says nothing about a hardware implementation.
-- Engine G implements Algorithm 1 in two readings, because the listing leaves open how the part of an input that the partner sends is chosen during the search. We do not know which reading the authors' implementation uses.
+- Engine G implements Algorithm 1 in two readings, because we are unsure how the part of an input that the partner sends is chosen during the search. We do not know which reading the authors' implementation uses.
 - Engine G adapts its belief with our own simple rule, not with passive k-Tails as [1] does, and the simulation of Sec. IV-C of [1] is not repeated.
 - The timing used to replay the trace of [1] is ours. The UART driver, its deadline and its timing are ours, and they decide when engine G finds an explanation need in the UART scenarios.
 - The wind park scenarios of [3] are not run on engine G. Engine G has no timing measurements.

@@ -139,3 +139,48 @@ def test_engine_g_report_matches_the_hand_derivations():
     assert nominal["engine_g_stop_step"] is None
     assert nominal["engine_s_first_mismatch_bound"] is None
     assert "search" not in nominal
+
+
+def test_second_method_for_the_stop_step_does_not_use_engine_g(monkeypatch):
+    # The replay must give the hand-derived stop steps with engine G switched off.
+    from selfx import engine_g
+    from tests import test_uart_driver as t2
+
+    def switched_off(*args, **kwargs):
+        raise AssertionError("the second method called engine G")
+
+    for name in ("run", "decide", "search", "Component"):
+        monkeypatch.setattr(engine_g, name, switched_off)
+    for scenario in uart.SCENARIOS:
+        stop = experiments._driver_stop_by_replay(scenario, experiments.G_STEPS)
+        assert stop == t2.EXPECTED[scenario.key][0]
+    assert experiments._driver_stop_by_replay(uart.NOMINAL, experiments.G_STEPS) is None
+
+
+def test_the_report_stores_what_each_second_method_returns(monkeypatch):
+    # Each second method is replaced by a marker, and the report must carry the
+    # marker in the field of that method. A report that wrote the value of the
+    # first method twice would pass every comparison of values.
+    from selfx import explicit, reach
+
+    monkeypatch.setattr(experiments, "_driver_stop_by_replay", lambda scenario, steps: "replay")
+    monkeypatch.setattr(explicit, "consistent", lambda inst, k, without=(): False)
+    monkeypatch.setattr(reach, "expected", lambda *args: ("oracle", None))
+    monkeypatch.setattr(reach, "walk_exists", lambda *args: "walks")
+    monkeypatch.setattr(reach, "longest", lambda *args: "longest")
+    monkeypatch.setattr(reach, "check_path", lambda *args: ["checked"])
+    report = experiments.engine_g_report()
+    cells = [report["controller:example"]["search"]]
+    for scenario in (*uart.SCENARIOS, uart.NOMINAL):
+        rec = report[f"uart:{scenario.key}"]
+        assert rec["engine_g_stop_step_by_replay"] == "replay"
+        assert rec["engine_s_first_mismatch_bound_by_checker"] == 1  # the checker says: bound 1
+        if "search" in rec:
+            cells.append(rec["search"])
+    for cell in cells:
+        for reading in cell.values():
+            assert reading["longest_by_oracle"] == "longest"
+            for row in reading["horizons"]:
+                assert row["oracle"] == ["oracle", None]
+                assert row["run_exists_walks"] == "walks"
+                assert row["path_problems"] == (["checked"] if row["status"] == "ok" else [])

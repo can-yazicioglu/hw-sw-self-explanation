@@ -35,6 +35,7 @@
         "H_brake"
        ]
       ],
+      "path_problems": [],
       "reason": null,
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -57,6 +58,7 @@
         "H_nR"
        ]
       ],
+      "path_problems": [],
       "reason": null,
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -83,6 +85,7 @@
         "H_spin"
        ]
       ],
+      "path_problems": [],
       "reason": null,
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -96,6 +99,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -109,6 +113,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -122,6 +127,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -145,6 +151,7 @@
         "H_nR"
        ]
       ],
+      "path_problems": [],
       "reason": null,
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -158,6 +165,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -171,6 +179,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -184,6 +193,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -197,6 +207,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -210,6 +221,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -280,7 +292,7 @@
  "steps": 8,
  "uart:burst_blocked": {
   "engine_g_input": [
-   "none",
+   "nothing",
    "sending"
   ],
   "engine_g_state": [
@@ -306,6 +318,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -319,6 +332,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -332,6 +346,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -345,6 +360,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -358,6 +374,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -371,6 +388,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -390,10 +408,11 @@
       ],
       "path": [
        [
-        "none",
+        "nothing",
         "done"
        ]
       ],
+      "path_problems": [],
       "reason": null,
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -407,6 +426,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -420,6 +440,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -433,6 +454,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -446,6 +468,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -459,6 +482,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -471,7 +495,7 @@
  },
  "uart:disabled": {
   "engine_g_input": [
-   "none",
+   "nothing",
    "sending"
   ],
   "engine_g_state": [
@@ -496,6 +520,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -509,6 +534,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -522,6 +548,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -535,6 +562,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -548,6 +576,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -561,6 +590,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -580,10 +610,11 @@
       ],
       "path": [
        [
-        "none",
+        "nothing",
         "done"
        ]
       ],
+      "path_problems": [],
       "reason": null,
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -597,6 +628,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -610,6 +642,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -623,6 +656,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -636,6 +670,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -649,6 +684,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -661,7 +697,7 @@
  },
  "uart:disabled_no_clock": {
   "engine_g_input": [
-   "none",
+   "nothing",
    "sending"
   ],
   "engine_g_state": [
@@ -687,6 +723,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -700,6 +737,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -713,6 +751,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -726,6 +765,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -739,6 +779,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -752,6 +793,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -771,10 +813,11 @@
       ],
       "path": [
        [
-        "none",
+        "nothing",
         "done"
        ]
       ],
+      "path_problems": [],
       "reason": null,
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -788,6 +831,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -801,6 +845,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -814,6 +859,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -827,6 +873,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -840,6 +887,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -852,7 +900,7 @@
  },
  "uart:flow_blocked": {
   "engine_g_input": [
-   "none",
+   "nothing",
    "sending"
   ],
   "engine_g_state": [
@@ -877,6 +925,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -890,6 +939,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -903,6 +953,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -916,6 +967,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -929,6 +981,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -942,6 +995,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -961,10 +1015,11 @@
       ],
       "path": [
        [
-        "none",
+        "nothing",
         "done"
        ]
       ],
+      "path_problems": [],
       "reason": null,
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -978,6 +1033,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -991,6 +1047,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -1004,6 +1061,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -1017,6 +1075,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -1030,6 +1089,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -1042,7 +1102,7 @@
  },
  "uart:late_enable": {
   "engine_g_input": [
-   "none",
+   "nothing",
    "sending"
   ],
   "engine_g_state": [
@@ -1067,6 +1127,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -1080,6 +1141,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -1093,6 +1155,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -1106,6 +1169,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -1119,6 +1183,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -1132,6 +1197,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -1151,10 +1217,11 @@
       ],
       "path": [
        [
-        "none",
+        "nothing",
         "done"
        ]
       ],
+      "path_problems": [],
       "reason": null,
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -1168,6 +1235,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -1181,6 +1249,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -1194,6 +1263,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -1207,6 +1277,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -1220,6 +1291,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -1232,7 +1304,7 @@
  },
  "uart:no_clock": {
   "engine_g_input": [
-   "none",
+   "nothing",
    "sending"
   ],
   "engine_g_state": [
@@ -1257,6 +1329,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -1270,6 +1343,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -1283,6 +1357,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -1296,6 +1371,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -1309,6 +1385,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -1322,6 +1399,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": false,
       "run_exists_walks": false,
@@ -1341,10 +1419,11 @@
       ],
       "path": [
        [
-        "none",
+        "nothing",
         "done"
        ]
       ],
+      "path_problems": [],
       "reason": null,
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -1358,6 +1437,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -1371,6 +1451,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -1384,6 +1465,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -1397,6 +1479,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,
@@ -1410,6 +1493,7 @@
        "noPath"
       ],
       "path": [],
+      "path_problems": [],
       "reason": "noPath",
       "run_exists_engine_s": true,
       "run_exists_walks": true,

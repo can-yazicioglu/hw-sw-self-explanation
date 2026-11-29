@@ -37,45 +37,52 @@ def _table(draw, name, states, inputs, outputs, values):
 
 @st.composite
 def components(draw):
-    """a with an optional external input x and a shared input y, an optional
-    external output e and a shared output z (both may be err). The belief reads
-    z and answers y, err or none. Valid outputs are drawn three times as often
-    as err and none, so that long error-free paths occur."""
-    y = tuple(range(draw(st.integers(1, 3))))
-    inputs = {"x": tuple(range(draw(st.integers(1, 2))))} if draw(st.booleans()) else {}
-    inputs["y"] = y
-    z_ok = tuple(range(draw(st.integers(1, 2))))
-    outputs = {"e": (0, ERR)} if draw(st.booleans()) else {}
-    outputs["z"] = (*z_ok, ERR)
+    """a with zero to two external inputs x0, x1, one or two shared inputs y0,
+    y1, one or two shared outputs z0, z1 (they may be err) and an optional
+    external output e. The fields of every alphabet come in a random order,
+    and the belief reads and answers them in an order of its own. Valid
+    outputs are drawn three times as often as err and none, so that long
+    error-free paths occur."""
+    n_external = draw(st.integers(0, 2))
+    external = {f"x{n}": tuple(range(draw(st.integers(1, 3 - n)))) for n in range(n_external)}
+    n_shared = draw(st.integers(1, 2))
+    shared = {f"y{n}": tuple(range(draw(st.integers(1, 4 - n_shared)))) for n in range(n_shared)}
+    fields = [*external.items(), *shared.items()]
+    a_inputs = Alphabet(tuple(draw(st.permutations(fields))))
+    sent = {f"z{n}": (*range(draw(st.integers(1, 2))), ERR) for n in range(draw(st.integers(1, 2)))}
+    out_fields = [*sent.items(), *([("e", (0, ERR))] if draw(st.booleans()) else [])]
+    a_outputs = Alphabet(tuple(draw(st.permutations(out_fields))))
+    shared_out = tuple(draw(st.permutations(list(sent))))
+    b_inputs = Alphabet(tuple((f, sent[f]) for f in shared_out))
+    b_outputs = Alphabet(
+        tuple((f, (*shared[f], ERR, NONE)) for f in draw(st.permutations(list(shared))))
+    )
+    values = {"e": (0, 0, 0, ERR)}
+    values |= {f: (*(v for v in dom if v != ERR),) * 3 + (ERR,) for f, dom in sent.items()}
+    values |= {f: (*dom * 3, ERR, NONE) for f, dom in shared.items()}
     a_states = tuple(f"s{n}" for n in range(draw(st.integers(1, 4))))
     b_states = tuple(f"u{n}" for n in range(draw(st.integers(1, 3))))
-    own = _table(
-        draw, "a", a_states, Alphabet.of(**inputs), Alphabet.of(**outputs),
-        {"e": (0, 0, 0, ERR), "z": (*z_ok * 3, ERR)},
-    )  # fmt: skip
-    belief = _table(
-        draw, "b", b_states, Alphabet.of(z=(*z_ok, ERR)), Alphabet.of(y=(*y, ERR, NONE)),
-        {"y": (*y * 3, ERR, NONE)},
-    )  # fmt: skip
+    own = _table(draw, "a", a_states, a_inputs, a_outputs, values)
+    belief = _table(draw, "b", b_states, b_inputs, b_outputs, values)
     start = (draw(st.sampled_from(own.states)), draw(st.sampled_from(belief.states)))
     requested = draw(st.sampled_from(own.inputs.symbols()))
-    return own, belief, start, requested
+    return own, belief, shared_out, start, requested
 
 
 @settings(max_examples=400, deadline=None)
 @given(components(), st.integers(1, 4), st.sampled_from(engine_g.READINGS))
 def test_search_agrees_with_the_distance_layers(case, k, reading):
-    own, belief, start, requested = case
-    comp = engine_g.Component(own, belief, ("z",))
+    own, belief, so, start, requested = case
+    comp = engine_g.Component(own, belief, so)
     found = engine_g.search(comp, start, k, reading, requested)
-    want = reach.expected(own, belief, ("z",), start, k, reading, requested)
+    want = reach.expected(own, belief, so, start, k, reading, requested)
     assert (found.status, found.reason) == want
     if found.status == "ok":
-        assert reach.check_path(own, belief, ("z",), start, k, reading, requested, found.path) == []
-        assert reach.longest(own, belief, ("z",), start, reading, requested) >= k
+        assert reach.check_path(own, belief, so, start, k, reading, requested, found.path) == []
+        assert reach.longest(own, belief, so, start, reading, requested) >= k
     else:
         assert found.path == ()
-        assert reach.longest(own, belief, ("z",), start, reading, requested) < k
+        assert reach.longest(own, belief, so, start, reading, requested) < k
 
 
 @settings(max_examples=400, deadline=None)
@@ -83,16 +90,16 @@ def test_search_agrees_with_the_distance_layers(case, k, reading):
 def test_search_at_the_largest_distance_and_one_beyond(case, reading):
     # Random graphs are shallow, so most random horizons fail. Here the
     # horizon is the largest distance m that the oracle finds, and m + 1.
-    own, belief, start, requested = case
-    comp = engine_g.Component(own, belief, ("z",))
-    m = reach.longest(own, belief, ("z",), start, reading, requested)
+    own, belief, so, start, requested = case
+    comp = engine_g.Component(own, belief, so)
+    m = reach.longest(own, belief, so, start, reading, requested)
     if m >= 1:
         found = engine_g.search(comp, start, m, reading, requested)
         assert found.status == "ok"
-        assert reach.check_path(own, belief, ("z",), start, m, reading, requested, found.path) == []
+        assert reach.check_path(own, belief, so, start, m, reading, requested, found.path) == []
     beyond = engine_g.search(comp, start, m + 1, reading, requested)
     assert (beyond.status, beyond.reason) == reach.expected(
-        own, belief, ("z",), start, m + 1, reading, requested
+        own, belief, so, start, m + 1, reading, requested
     )
     assert beyond.status == "fail"
 
@@ -100,14 +107,14 @@ def test_search_at_the_largest_distance_and_one_beyond(case, reading):
 @settings(max_examples=200, deadline=None)
 @given(components(), st.integers(1, 3), st.sampled_from(engine_g.READINGS))
 def test_a_returned_path_is_an_error_free_run(case, k, reading):
-    own, belief, start, requested = case
-    comp = engine_g.Component(own, belief, ("z",))
+    own, belief, so, start, requested = case
+    comp = engine_g.Component(own, belief, so)
     found = engine_g.search(comp, start, k, reading, requested)
-    inst = pathcheck.instance(own, belief, ("z",), start, reading, requested)
+    inst = pathcheck.instance(own, belief, so, start, reading, requested)
     exists = explicit.consistent(inst, k)
     # Two methods for the same question: the instance for engine S with the
     # solver-free checker, and the oracle's walks over search states.
-    assert exists == reach.walk_exists(own, belief, ("z",), start, k, reading, requested)
+    assert exists == reach.walk_exists(own, belief, so, start, k, reading, requested)
     if found.status == "ok":
         assert exists
     if not exists:
@@ -117,22 +124,23 @@ def test_a_returned_path_is_an_error_free_run(case, k, reading):
 @settings(max_examples=60, deadline=None)
 @given(components(), st.integers(1, 3), st.sampled_from(engine_g.READINGS))
 def test_engine_s_and_the_checker_agree_on_error_free_runs(case, k, reading):
-    own, belief, start, requested = case
-    inst = pathcheck.instance(own, belief, ("z",), start, reading, requested)
+    own, belief, so, start, requested = case
+    inst = pathcheck.instance(own, belief, so, start, reading, requested)
     assert engine_s.is_consistent(inst, k) == explicit.consistent(inst, k)
 
 
 @settings(max_examples=300, deadline=None)
 @given(components(), st.integers(1, 3), st.sampled_from(engine_g.READINGS), st.data())
 def test_decision_follows_figure_1(case, k, reading, data):
-    own, belief, start, _ = case
-    comp = engine_g.Component(own, belief, ("z",))
+    own, belief, so, start, _ = case
+    comp = engine_g.Component(own, belief, so)
     i = data.draw(st.sampled_from(own.inputs.symbols()))
     outcome = engine_g.decide(comp, start, i, k, reading)
     out_a = own.lam[(start[0], i)]
-    out_b = belief.lam[(start[1], (out_a[-1],))]  # z is the last output field
+    to_b = tuple(out_a[own.outputs.position(f)] for f in so)
+    out_b = belief.lam[(start[1], to_b)]
     if ERR in out_a:
-        status, reason = reach.expected(own, belief, ("z",), start, k, reading, i)
+        status, reason = reach.expected(own, belief, so, start, k, reading, i)
         box = "H" if status == "ok" else ("I" if reason == "unknown" else "J")
         assert outcome.box == box
     elif ERR in out_b:
@@ -141,7 +149,7 @@ def test_decision_follows_figure_1(case, k, reading, data):
         assert outcome.box == "D"
     else:
         assert outcome.box == "C"
-        expected_next = (own.delta[(start[0], i)], belief.delta[(start[1], (out_a[-1],))])
+        expected_next = (own.delta[(start[0], i)], belief.delta[(start[1], to_b)])
         assert outcome.next_state == expected_next
 
 
@@ -237,3 +245,129 @@ def test_run_stops_at_the_first_step_that_is_not_taken():
     assert sent == [(0,), (0,)]
     assert result.steps[-1].outcome.box == "H"  # (1, 0) leads on, for k = 1
     assert engine_g.run(comp, [(1,), (0,)], partner, (0,), 1).stopped_at is None
+
+
+# -- hand-derived cases that the random components cover only by chance ----------
+
+
+def wired():
+    """Several fields, each alphabet in its own order. a reads (y1, x, y0) and
+    writes (z0, z1). b receives (z1, z0) and answers (y0, y1).
+    a: p --(y1=1, x=1, y0=0) / (z0=0, z1=1)--> q --(y1=0, x=0, y0=0) / (0, 0)--> p,
+    everything else is err (z0 = err). The belief has one state u: it answers
+    (z1=1, z0=0) with (y0=0, y1=0), (z1=0, z0=0) with (y0=0, y1=1), and
+    everything else with none."""
+    own = Mealy.from_partial(
+        "a", ("p", "q"), "p",
+        Alphabet.of(y1=(0, 1), x=(0, 1), y0=(0,)),
+        Alphabet.of(z0=(0, ERR), z1=(0, 1)),
+        {("p", (1, 1, 0)): ("q", (0, 1)), ("q", (0, 0, 0)): ("p", (0, 0))},
+        (ERR, 0),
+    )  # fmt: skip
+    belief = Mealy.from_partial(
+        "b", ("u",), "u",
+        Alphabet.of(z1=(0, 1), z0=(0, ERR)),
+        Alphabet.of(y0=(0, ERR, NONE), y1=(0, 1, ERR, NONE)),
+        {("u", (1, 0)): ("u", (0, 0)), ("u", (0, 0)): ("u", (0, 1))},
+        (NONE, NONE),
+    )  # fmt: skip
+    return own, belief, ("z1", "z0")
+
+
+def test_several_fields_in_different_orders_by_hand():
+    # Requested input (y1=1, x=0, y0=0) in p: err, so the search runs.
+    # Fed reading: the pending answer is (y0=0, y1=1), so only x varies.
+    # x=0 is err, x=1 gives (1, 1, 0): a goes to q and sends (z1=1, z0=0), the
+    # belief answers (0, 0). From q with that pending answer, x=0 gives (0, 0, 0)
+    # back to p with the answer (0, 1): the start, visited. A path for k = 1,
+    # noPath for k = 2. Listing reading: the same path, and from q only (0, 0, 0)
+    # is valid and leads back to p. Runs of every length exist: p, q, p, ...
+    own, belief, so = wired()
+    comp = engine_g.Component(own, belief, so)
+    assert comp.shared_in == ("y0", "y1") and comp.external_in == ("x",)
+    assert comp.received((1, 0, 0)) == (0, 1)
+    assert comp.assemble((1,), (0, 0)) == (0, 1, 0)
+    assert comp.sent((0, 1)) == (1, 0)
+    for reading in engine_g.READINGS:
+        assert engine_g.search(comp, ("p", "u"), 1, reading, (1, 0, 0)).path == ((1, 1, 0),)
+        assert engine_g.search(comp, ("p", "u"), 2, reading, (1, 0, 0)).reason == "noPath"
+        inst = pathcheck.instance(own, belief, so, ("p", "u"), reading, (1, 0, 0))
+        for k in (1, 2, 3):
+            assert explicit.consistent(inst, k)
+            assert reach.walk_exists(own, belief, so, ("p", "u"), k, reading, (1, 0, 0))
+        assert reach.expected(own, belief, so, ("p", "u"), 1, reading, (1, 0, 0)) == ("ok", None)
+
+
+def test_inputs_are_tried_in_the_order_of_the_alphabet_by_hand():
+    # Both inputs of p lead on, x = 0 first: the path for k = 1 is ((0, 0),).
+    own = Mealy.from_partial(
+        "a", ("p", "q0", "q1"), "p", Alphabet.of(x=(0, 1), y=(0,)), Alphabet.of(z=(0, ERR)),
+        {("p", (0, 0)): ("q0", (0,)), ("p", (1, 0)): ("q1", (0,))}, (ERR,),
+    )  # fmt: skip
+    belief = Mealy.from_partial(
+        "b", ("u",), "u", Alphabet.of(z=(0, ERR)), Alphabet.of(y=(0, ERR, NONE)),
+        {("u", (0,)): ("u", (0,))}, (NONE,),
+    )  # fmt: skip
+    comp = engine_g.Component(own, belief, ("z",))
+    for reading in engine_g.READINGS:
+        assert engine_g.search(comp, ("p", "u"), 1, reading, (0, 0)).path == ((0, 0),)
+
+
+def test_err_comes_before_none_by_hand():
+    # The belief answers (err, none): Fig. 1 consults b (box E), and the search
+    # skips the transition at line 13 before line 15 could note an unknown answer.
+    own = Mealy.from_partial(
+        "a", ("p",), "p", Alphabet.of(y0=(0,), y1=(0,)), Alphabet.of(z=(0, ERR)),
+        {("p", (0, 0)): ("p", (0,))}, (ERR,),
+    )  # fmt: skip
+    belief = Mealy.from_partial(
+        "b", ("u",), "u", Alphabet.of(z=(0, ERR)),
+        Alphabet.of(y0=(0, ERR, NONE), y1=(0, ERR, NONE)),
+        {("u", (0,)): ("u", (ERR, NONE))}, (NONE, NONE),
+    )  # fmt: skip
+    comp = engine_g.Component(own, belief, ("z",))
+    assert engine_g.decide(comp, ("p", "u"), (0, 0), 1).box == "E"
+    for reading in engine_g.READINGS:
+        assert engine_g.search(comp, ("p", "u"), 1, reading, (0, 0)).reason == "noPath"
+
+
+def test_a_belief_may_not_answer_what_a_cannot_receive():
+    own, _ = small()
+    loud = Mealy.from_partial(
+        "b", ("u",), "u", Alphabet.of(z=(0, ERR)), Alphabet.of(y=(0, 2, ERR, NONE)),
+        {("u", (0,)): ("u", (2,))}, (NONE,),
+    )  # fmt: skip
+    with pytest.raises(ModelError):
+        engine_g.Component(own, loud, ("z",))
+
+
+def test_a_partner_that_sends_err_stops_the_run_with_an_error():
+    # a's input alphabet has no err, so a run cannot go on if the real partner
+    # sends err. The run raises instead of guessing.
+    own, belief = small()
+    comp = engine_g.Component(own, belief, ("z",))
+    with pytest.raises(ModelError):
+        engine_g.run(comp, [(1,), (0,)], lambda z: (ERR,), (0,), 1, engine_g.FED)
+
+
+def test_oracles_share_no_code_with_engine_g():
+    import ast
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+
+    def imported(path: str) -> set[str]:
+        tree = ast.parse((root / path).read_text(encoding="utf-8"))
+        names = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom):
+                names.add(node.module or "")
+                names.update(f"{node.module}.{a.name}" for a in node.names)
+            elif isinstance(node, ast.Import):
+                names.update(a.name for a in node.names)
+        return names
+
+    for path in ("src/selfx/reach.py", "src/selfx/pathcheck.py"):
+        assert not any("engine_g" in name for name in imported(path)), path
+    assert not any(name.startswith("selfx") for name in imported("scripts/recompute_from_logs.py"))
+

@@ -18,27 +18,27 @@ engine S scenario, so the device runs exactly as in tests/test_uart.py. Its
 status is sending in every step up to the scenario's bound, while the view
 predicts done in the last of these steps. The driver reads a status one step
 after the device reports it, so it meets the unexpected sending in WAIT at
-step t = bound, with the input (none, sending). At that point the view has
+step t = bound, with the input (nothing, sending). At that point the view has
 seen the writes and one idle and is in its state done. Composed state:
 (WAIT, done).
 
-Search from (WAIT, done) for the requested input (none, sending), by hand.
-WAIT handles only (none, done) and (send, done).
+Search from (WAIT, done) for the requested input (nothing, sending), by hand.
+WAIT handles only (nothing, done) and (send, done).
 
-Reading "listing": (none, done) leads to IDLE and the view answers ready
+Reading "listing": (nothing, done) leads to IDLE and the view answers ready
 (state ready), (send, done) leads to BUSY and the view answers sending (state
 sending). From (IDLE, ready) and (BUSY, sending) every handled input leads to
-one of the three visited states. Result: the path ((none, done)) for k = 1
+one of the three visited states. Result: the path ((nothing, done)) for k = 1
 (its status done is not what the device sent), (fail, noPath) from k = 2 on.
 
 Reading "fed": the pending status is sending, the status the device sent, and
-WAIT handles neither (none, sending) nor (send, sending). No step is possible.
+WAIT handles neither (nothing, sending) nor (send, sending). No step is possible.
 Result: (fail, noPath) for every k, box J: an explanation request to the
 device.
 
 Error-free runs that may revisit states, by hand: in the fed reading none,
 since no first step is valid. In the listing reading one exists for every k:
-(none, done), then (none, ready) again and again.
+(nothing, done), then (nothing, ready) again and again.
 """
 
 from __future__ import annotations
@@ -51,6 +51,7 @@ from selfx import engine_g, engine_s, explicit, pathcheck, reach
 from selfx.cases import uart
 from selfx.cases import uart_driver as ud
 from selfx.mealy import ERR, NONE
+from selfx.spec import Eq
 
 DRV = ud.driver()
 BEL = ud.belief()
@@ -58,9 +59,9 @@ BEL = ud.belief()
 
 def test_driver_tables_by_hand():
     handled = {
-        "IDLE": {("none", "ready"), ("none", "done"), ("send", "ready"), ("send", "done")},
-        "BUSY": {("none", "sending"), ("send", "sending")},
-        "WAIT": {("none", "done"), ("send", "done")},
+        "IDLE": {("nothing", "ready"), ("nothing", "done"), ("send", "ready"), ("send", "done")},
+        "BUSY": {("nothing", "sending"), ("send", "sending")},
+        "WAIT": {("nothing", "done"), ("send", "done")},
     }
     for state in DRV.states:
         for sym in DRV.inputs.symbols():
@@ -70,8 +71,8 @@ def test_driver_tables_by_hand():
             else:
                 assert (target, op) == (state, ERR), (state, sym)
     assert DRV.states == ("IDLE", "BUSY", "WAIT") and DRV.inputs.size() == 6
-    assert DRV.step("BUSY", ("none", "sending")) == ("WAIT", ("idle",))
-    assert DRV.step("WAIT", ("none", "done")) == ("IDLE", ("idle",))
+    assert DRV.step("BUSY", ("nothing", "sending")) == ("WAIT", ("idle",))
+    assert DRV.step("WAIT", ("nothing", "done")) == ("IDLE", ("idle",))
     assert DRV.step("WAIT", ("send", "done")) == ("BUSY", ("write",))
 
 
@@ -97,7 +98,7 @@ def test_nominal_conditions_never_stop_the_driver(ctsen, cts):
         for sig, value in {"txen": 1, "baud": 1, "ctsen": ctsen, "cts": cts}.items()
     )
     for length in range(uart.NOMINAL_CHECK_STEPS + 1):
-        for reqs in product(("none", "send"), repeat=length):
+        for reqs in product(("nothing", "send"), repeat=length):
             device = ud.Device(uart.Scenario("x", "x", 0, good, 1))
             result = engine_g.run(
                 ud.component(), [(r,) for r in reqs], device, ud.FIRST_STATUS, 1, engine_g.FED
@@ -126,8 +127,8 @@ EXPECTED = {
     ),
 }
 ERR_STATE = ("WAIT", "done")
-ERR_INPUT = ("none", "sending")
-LISTING_PATHS = {1: (("none", "done"),)}
+ERR_INPUT = ("nothing", "sending")
+LISTING_PATHS = {1: (("nothing", "done"),)}
 FED_PATHS: dict[int, tuple] = {}
 EXPECTED_PATHS = {engine_g.LISTING: LISTING_PATHS, engine_g.FED: FED_PATHS}
 HORIZONS = range(1, 7)
@@ -206,3 +207,27 @@ def check_error_free_runs(make=pathcheck.instance) -> None:
             assert explicit.consistent(inst, k) == exists
             assert engine_s.is_consistent(inst, k) == exists
             assert reach.walk_exists(DRV, BEL, ("op",), ERR_STATE, k, reading, ERR_INPUT) == exists
+
+
+
+def test_conditions_must_be_plain_device_conditions():
+    from selfx.mealy import ModelError
+    from selfx.spec import Assumption, Not, Steps, all_steps, at, inp, last
+
+    good = tuple(uart.condition(sig, 1) for sig in ("txen", "baud", "cts")) + (
+        uart.condition("ctsen", 0),
+    )
+    assert ud.conditions_at(uart.Scenario("x", "x", 0, good, 1), 3) == {
+        "txen": 1, "baud": 1, "cts": 1, "ctsen": 0,
+    }  # fmt: skip
+    wrong = (
+        (*good[:3], Assumption("ctsen", "E", Not(Eq(inp("E", "ctsen"), 1)), all_steps())),
+        (*good[:3], Assumption("ctsen", "E", Eq(inp("E", "ctsen"), 0), last())),
+        (*good, uart.condition("cts", 0, at(3), "cts@3")),
+        good[:3],
+        (*good[:3], Assumption("ctsen", "E", Eq(inp("E", "ctsen"), 0), Steps(0, 2))),
+    )
+    for conditions in wrong:
+        with pytest.raises(ModelError):
+            ud.conditions_at(uart.Scenario("x", "x", 0, conditions, 1), 3)
+
