@@ -16,7 +16,8 @@ def test_list(capsys):
     main(["--list"])
     out = capsys.readouterr().out
     assert "uart:flow_blocked (bound 2)" in out and "windpark:high_wind (bound 7)" in out
-    assert len(out.strip().splitlines()) == 8
+    assert out.strip().splitlines()[-1] == "controller:example (engine G only)"
+    assert len(out.strip().splitlines()) == 9
 
 
 def test_show_flow_blocked(capsys):
@@ -26,7 +27,31 @@ def test_show_flow_blocked(capsys):
     assert "ready -> sending -> done" in out
     assert "  {cts}\n  {ctsen}\n" in out
     assert "core mode reduced    -> {cts} (minimal" in out
-    assert out.rstrip().endswith("CTS is deasserted.")
+    assert "  CTS is deasserted.\n" in out
+    # Engine G on the driver's side, as derived in tests/test_uart_driver.py.
+    assert "driver states: IDLE -> BUSY -> WAIT\n" in out
+    assert "Step 2: in ('WAIT', 'done') the driver does not handle ('none', 'sending')." in out
+    assert "reading listing k=1: H ('none', 'done'), k=2: J," in out
+    assert "reading fed     k=1: J, k=2: J, k=3: J, k=4: J, k=5: J, k=6: J\n" in out
+
+
+def test_show_the_example_of_the_paper(capsys):
+    main(["controller:example"])
+    out = capsys.readouterr().out
+    # As derived in tests/test_turbine_controller.py.
+    assert "software states: S0 -> S0 -> S1 -> S1 -> S2 -> S2" in out
+    assert "S_eB/H_nR  S_dB/H_spin  S_w/H_power  S_r/H_brake  err/none" in out
+    assert "    k=1: box H (P0, H_nR)\n    k=2: box J\n" in out
+    assert "    k=3: box H (P0, H_brake) (P1, H_nR) (P1, H_spin)\n    k=4: box J\n" in out
+
+
+def test_nominal_driver_is_shown_without_a_stop(capsys):
+    from selfx.__main__ import show_driver
+    from selfx.cases import uart
+
+    show_driver(uart.NOMINAL)
+    out = capsys.readouterr().out
+    assert "The driver takes every transition in 8 steps. Nothing to explain." in out
 
 
 def test_every_scenario_can_be_shown(capsys):
@@ -37,6 +62,7 @@ def test_every_scenario_can_be_shown(capsys):
         out = capsys.readouterr().out
         assert f"Scenario {key}, bound k = {bound}" in out
         assert "What happens" in out and "core mode reduced" in out
+        assert ("Engine G after [1], the driver's side" in out) == key.startswith("uart:")
 
 
 def test_a_contradictory_instance_is_reported_not_crashed(capsys, monkeypatch):
