@@ -2,7 +2,7 @@
 
     python scripts/render.py --update    rewrite the blocks in README.md
 
-Every number in the README lives in one of these blocks. `check_readme.py`
+Every result number in the README lives in one of these blocks. `check_readme.py`
 renders them again and fails if the README differs.
 """
 

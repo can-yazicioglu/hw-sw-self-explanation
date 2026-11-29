@@ -27,6 +27,9 @@ def test_tampered_claims_are_rejected():
     ):
         assert old in CLAIMS
         assert claim_problems(CLAIMS.replace(old, new)) != [], new
+    assert claim_problems(CLAIMS + " | C99 | s | `no/such/file.py` |\n") != []
+    assert claim_problems(CLAIMS + "|C99|s|`no/such/file.py`|\n") != []
+    assert claim_problems(CLAIMS + "| C99 | s | `tests/test_uart.py::sym` |\n") != []
     no_evidence = "\n".join(f"| C{n} | statement | nothing named |" for n in range(12))
     assert len(claim_problems(no_evidence)) == 12
     assert claim_problems("| C1 | s | `Makefile` |") == ["fewer than ten claim rows"]

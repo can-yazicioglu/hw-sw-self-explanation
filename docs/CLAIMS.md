@@ -1,6 +1,6 @@
 # Claims
 
-One row per factual statement or number in `README.md`, with the test, script, result file or source that backs it. In the evidence column, everything in code type is a file of this repository, or a test in the form `file::test`. `scripts/checks.py claims` verifies that each such file exists and that each such test is defined in its file. It does not check that the evidence proves the statement. That was the task of the review rounds in `docs/REVIEW.md`. `make check` regenerates the results and fails if a number in the README differs.
+One row per factual statement or number in `README.md`, with the test, script, result file or source that backs it. In the evidence column, everything in code type is a file of this repository, or a test in the form `file::test`. `scripts/checks.py claims` verifies, for every table row whose number begins with C, that each such file exists and that each such test is a test function defined in its file. It does not check that the evidence proves the statement. That was the task of the review rounds in `docs/REVIEW.md`. `make check` regenerates the results and fails if a number in the README differs.
 
 ## Main result and results section
 
@@ -51,7 +51,7 @@ One row per factual statement or number in `README.md`, with the test, script, r
 |---|---|---|
 | C34 | Assumptions are single-step conditions with a step range | `src/selfx/spec.py` (class Steps), `docs/DECISIONS.md` (D4) |
 | C35 | The target compares an outward state at the last step | `docs/DECISIONS.md` (D5), `src/selfx/cases/uart.py`, `src/selfx/cases/windpark.py` |
-| C36 | Ties are broken by name | `src/selfx/engine_s.py` (function explain), `docs/DECISIONS.md` (D6) |
+| C36 | Ties are broken by name | `src/selfx/engine_s.py` (function choose), `docs/DECISIONS.md` (D6) |
 | C37 | At most six soft assumptions per scenario | `results/scenarios.json` |
 | C38 | The z3 version is pinned | `requirements.lock`, `results/meta.json` |
 | C39 | `make explain S=...` prints one scenario | `Makefile`, `tests/test_cli.py::test_documented_make_target_runs_the_module`, `tests/test_cli.py::test_show_flow_blocked` |

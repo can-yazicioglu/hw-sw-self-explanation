@@ -20,10 +20,17 @@ line by line, and does exactly this:
    README therefore does not use "make" as an ordinary verb.
 6. The words in AVOIDED and the string "-m selfx" must not occur.
 
+A word here is a run of letters: in steps 4 to 6 a word ends where the next
+character is not a letter, so emphasis marks and underscores do not hide it.
+
 What it does not check: the word "one", ordinals, words such as "half" or
 "twice", Roman numerals written with letters, and whether a right number
-stands in a right sentence. It lowers the risk of a wrong number in the
-README. It is not a proof.
+stands in a right sentence.
+
+What this is and is not. Step 1 is an exact comparison: a result number in a
+generated block cannot differ from the results. Steps 2 to 6 are a scan of
+ordinary writing. They are meant to catch a slip when the text is edited,
+not text that is written to get past them.
 """
 
 from __future__ import annotations
@@ -80,10 +87,13 @@ WORD = {
         "zero one two three four five six seven eight nine ten eleven twelve".split()
     )
 }
+# A word ends where the next character is not a letter (an underscore or an
+# asterisk used for emphasis does not join it to anything).
+START, END = r"(?<![A-Za-z])", r"(?![A-Za-z])"
 NUMBER_WORD = re.compile(
-    r"\b(" + "|".join(w for w in WORD if w != "one") + r"|thirteen|fourteen|fifteen|sixteen"
-    r"|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety"
-    r"|hundred|thousand|dozen)\b",
+    START + "(" + "|".join(w for w in WORD if w != "one") + r"|thirteen|fourteen|fifteen"
+    r"|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty"
+    r"|ninety|hundred|thousand|dozen)" + END,
     re.I,
 )
 # Phrases with a number word that state no checkable quantity.
@@ -169,7 +179,7 @@ def check(text: str) -> list[str]:
 
     lowered = text.lower()
     for word in AVOIDED:
-        if re.search(rf"\b{re.escape(word)}\b", lowered):
+        if re.search(START + re.escape(word) + END, lowered):
             errors.append(f"README uses the avoided word '{word}'")
 
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
@@ -179,10 +189,17 @@ def check(text: str) -> list[str]:
         if line in REFERENCES:
             continue
         # Numeric characters.
-        rest = line
+        # Positions covered by an allowed literal, found in the unchanged line.
+        allowed = set()
         for literal in ALLOWED_LITERALS:
-            rest = rest.replace(literal, " ")
-        if any(unicodedata.category(ch).startswith("N") for ch in rest):
+            at = line.find(literal)
+            while at != -1:
+                allowed.update(range(at, at + len(literal)))
+                at = line.find(literal, at + 1)
+        if any(
+            unicodedata.category(ch).startswith("N") and pos not in allowed
+            for pos, ch in enumerate(line)
+        ):
             errors.append(f"number outside a generated block: {line.strip()[:90]}")
         # Number words: each must be a checked fact or a listed neutral phrase.
         rest = line
@@ -199,7 +216,7 @@ def check(text: str) -> list[str]:
         for m in NUMBER_WORD.finditer(rest):
             errors.append(f"unchecked number word '{m[0]}' in: {line.strip()[:80]}")
         # The word "make": only existing targets and assignments may follow.
-        for m in re.finditer(r"\bmake\b([^`|&\n]*)", line, flags=re.I):
+        for m in re.finditer(START + "make" + END + r"([^`|&\n]*)", line, flags=re.I):
             words = m[1].split()
             if not words:
                 errors.append(f"'make' without a target in: {line.strip()[:80]}")

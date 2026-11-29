@@ -55,6 +55,12 @@ def test_the_real_readme_passes():
         "## 5 Results",
         "See Table 2 and [9 of 8](README.md).",
         "The solver is z39 and the paper is [3]9.",
+        "Run _make_ verify to see it.",
+        "This is a _novel_ method.",
+        "There are __seventeen__ scenarios.",
+        "Tested with Pythonz33.13 only.",
+        "Tested with Python[2]3.13 only.",
+        "See (DATEz32026) for it.",
         "This is a novel method.",
         "Run `make nothing` to see it.",
         "Run `.venv/bin/python -m selfx uart:disabled` to see it.",
@@ -74,6 +80,9 @@ def test_tampered_text_is_rejected(addition):
         ("the three outward states, the names", "the four outward states, the names"),
         ("lists eleven turbine states by name", "lists twelve turbine states by name"),
         ("In all six the driver", "In all five the driver"),
+        ("a two-entry transmit FIFO", "a _four_-entry transmit FIFO"),
+        ("In six scenarios they do not", "In __five__ scenarios they do not"),
+        ("In six scenarios they do not", "In *five* scenarios they do not"),
     ],
 )
 def test_wrong_number_words_are_rejected(old, new):

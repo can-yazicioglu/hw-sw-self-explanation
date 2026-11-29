@@ -101,7 +101,7 @@ def papers() -> None:
 def claim_problems(text: str) -> list[str]:
     """Problems of the claims table. In the evidence column every code span
     must be a file of this repository, or a test in the form file::test."""
-    rows = [ln for ln in text.splitlines() if ln.startswith("| C")]
+    rows = [ln for ln in text.splitlines() if re.match(r"\s*\|\s*C\d+\s*\|", ln)]
     problems = [] if len(rows) >= 10 else ["fewer than ten claim rows"]
     for row in rows:
         number = row.split("|")[1].strip()
@@ -116,7 +116,10 @@ def claim_problems(text: str) -> list[str]:
                 problems.append(f"{number}: {target} is not a file of this repository")
             elif sep and not test:
                 problems.append(f"{number}: empty test name after {target}")
-            elif test and f"def {test}(" not in (ROOT / target).read_text(encoding="utf-8"):
+            elif test and (
+                not test.startswith("test_")
+                or f"\ndef {test}(" not in (ROOT / target).read_text(encoding="utf-8")
+            ):
                 problems.append(f"{number}: no test {test} in {target}")
     return problems
 
@@ -129,7 +132,8 @@ def claims() -> None:
     problems = claim_problems(text)
     if problems:
         fail("CLAIMS.md:\n" + "\n".join(problems))
-    print(f"claims ok ({sum(ln.startswith('| C') for ln in text.splitlines())} rows)")
+    rows = sum(bool(re.match(r"\s*\|\s*C\d+\s*\|", ln)) for ln in text.splitlines())
+    print(f"claims ok ({rows} rows)")
 
 
 def spelling() -> None:

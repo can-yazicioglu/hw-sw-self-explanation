@@ -119,3 +119,18 @@ One reviewer with a fresh clone of commit `dfd575f`, the PDF of [1], and [3] thr
 
 Confirmed by the reviewer: the fixes of round 6 hold apart from 7.2. No bug in `src/selfx`. All six README blocks equal the result files. The reviewer's own solver-free evaluator for the UART and the turbine reproduces the scenario file (minimal sets, results with reduced cores, cores), the 800 sweep records of the reduced core mode and the 32 table entries. 140 sweep records of the z3 core modes reproduce in shuffled order. A fuzzer with 226 instances found no disagreement. The notes on [1] hold on the pages, and the statements about [3] were confirmed through the reading tool.
 
+## Round 8: seventh look
+
+One reviewer with a fresh clone of commit `20c2759`, the PDF of [1], and [3] through the reading tool. About 100 tampered copies of the README and 36 of the claims table.
+
+| No | Severity | Finding | What was done |
+|---|---|---|---|
+| 8.1 | material, low reach | In the README check a number word, the word "make" or an avoided word was not seen when it was wrapped in underscores, because an underscore counted as part of a word. | A word now ends where the next character is not a letter. The reproducers are tests. |
+| 8.2 | material, low reach | The allowed strings were blanked one after another, and a blank could complete a later allowed string, so a digit outside every allowed string could pass. | The positions covered by allowed strings are collected on the unchanged line, and every numeric character is tested against them. The reproducers are tests. |
+| 8.3 | minor | The claims check saw only rows that begin exactly with a bar, a space and a C, and accepted any function as a test. | Rows are recognised however they are spaced, and a test must be a test function. |
+| 8.4 | minor | A script header said "every number" for "every result number". One claim named the wrong function. | Corrected. |
+
+After this round the header of the README check also says plainly what the check is: the comparison of the generated blocks is exact, and the scan of the remaining text is meant to catch a slip in ordinary writing, not text that is written to get past it. Rounds 4 to 8 each found a way past the scan with text of the second kind. None of them found a wrong number in the README, a wrong result, a bug in `src/selfx` or a wrong statement about a paper.
+
+Confirmed by the reviewer: the static part of the release audit passes on a clean tree. The fixes of round 7 hold. All six README blocks equal the result files (sweep recounted from the 2400 raw records, quartiles from the raw samples). The scenario file, the table and the figures regenerate byte for byte, and 288 sweep records reproduce. The reviewer's own solver-free evaluator reproduces the minimal sets, the greedy results with reduced cores and the 32 table entries. A fuzzer with 170 instances found no disagreement. All 14 planted faults are caught. The notes on [1] hold on the pages, and the statements about [3] were confirmed through the reading tool.
+
