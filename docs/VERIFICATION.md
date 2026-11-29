@@ -628,3 +628,57 @@ Each gate run appends one dated entry. A gate passes only if every check in it p
 - PASS: prose style of the documents
 - PASS: spelling
 - PASS: static part of the release audit
+
+## Gate 0: PASSED (2026-11-29 20:48 GMT)
+
+- PASS: phase 0 documents exist and every source has a mark
+- PASS: prose style of the documents
+- PASS: papers folder is ignored and not tracked
+
+## Gate 1: PASSED (2026-11-29 20:48 GMT)
+
+- PASS: lint
+- PASS: Mealy machine tests (hand-worked and property-based)
+- PASS: planted fault: wrong transition is caught
+
+## Gate 2: PASSED (2026-11-29 20:49 GMT)
+
+- PASS: lint
+- PASS: formula interpreters and solver-free checkers
+- PASS: engine S against the oracles
+- PASS: wind park reconstruction returns the reported explanation
+- PASS: planted faults: wrong transition, missing assumption, wrong bound
+- PASS: planted faults inside engine S and the oracle
+
+## Gate 3: PASSED (2026-11-29 20:49 GMT)
+
+- PASS: lint
+- PASS: UART device, driver view and scenarios
+- PASS: planted faults on the UART use case
+
+## Gate 4: PASSED (2026-11-29 20:49 GMT)
+
+- PASS: lint
+- PASS: engine G against the oracle and the error-free run question
+- PASS: wind turbine controller of [1]: Fig. 3, trace, belief, search
+- PASS: UART from the driver's side
+- PASS: planted faults in engine G, its oracle and its models
+
+## Gate 5: PASSED (2026-11-29 20:53 GMT)
+
+- PASS: comparison and measurements: tests
+- PASS: results regenerate and match the stored ones
+- PASS: two-method rule: quoted numbers recomputed from raw logs
+
+## Gate 6: PASSED (2026-11-29 21:00 GMT)
+
+- PASS: full test suite
+- PASS: results regenerate and match the committed ones (run 1)
+- PASS: results regenerate and match the committed ones (run 2)
+- PASS: two-method rule: README numbers recomputed from raw logs
+- PASS: README numbers match the results
+- PASS: every claim row points to an existing file or test
+- PASS: relative links and paths in the documents
+- PASS: prose style of the documents
+- PASS: spelling
+- PASS: static part of the release audit
