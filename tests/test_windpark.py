@@ -16,7 +16,7 @@ threshold, park commands normal operation):
 So the minimal explanations are {E.1} and {E.3}. Every unsatisfiable core
 contains both. With weight 2 for facts and 1 for rules the candidates with
 the highest weight are E.1 and possibly E.2, the tie goes to the smaller
-name, so the greedy step picks E.1 in either core mode. For k < 5 normal
+name, so the greedy step picks E.1 in every core mode. For k < 5 normal
 operation cannot be reached at all: the hard assumptions conflict.
 """
 
@@ -159,9 +159,9 @@ def test_high_wind_and_low_battery_variant():
 
 
 def test_solver_and_oracle_agree_on_every_subset():
-    inst = windpark.instance()
-    soft = [a.name for a in inst.soft]
-    smt = engine_s.consistency_checker(inst, 7)
-    for mask in range(2 ** len(soft)):
-        without = [n for bit, n in enumerate(soft) if mask >> bit & 1]
-        assert smt(without) == explicit.consistent(inst, 7, without)
+    for inst in (windpark.instance(), windpark.instance(wind="below", battery="low")):
+        soft = [a.name for a in inst.soft]
+        smt = engine_s.consistency_checker(inst, 7)
+        for mask in range(2 ** len(soft)):
+            without = [n for bit, n in enumerate(soft) if mask >> bit & 1]
+            assert smt(without) == explicit.consistent(inst, 7, without)

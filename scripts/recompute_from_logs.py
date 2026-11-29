@@ -1,4 +1,4 @@
-"""Second method for every number quoted in the README.
+"""Second method for every result number quoted in the README.
 
 This script does not import the package. It reads the committed result files
 and raw logs and recomputes the quoted numbers with its own code:

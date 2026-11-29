@@ -53,7 +53,7 @@ One reviewer with a fresh clone of commit `ec5fe89`, the PDF of [1], and [3] thr
 | No | Severity | Finding | What was done |
 |---|---|---|---|
 | 3.1 | material | The explainer's predictions for its three suggested changes were out of date: the tests added in the fix round fail as well, and the sentence "all three predictions came out as stated" was no longer true. | The predictions name the scenario tests and say that further tests fail. A new test (`tests/test_explainer_changes.py`) makes the three changes in a temporary copy and checks that the named tests fail. |
-| 3.2 | material | The review log said that gate 5 had been run, and the gate log had no such entry at that commit. Its newest entries were older than the regenerated results. | Gates 0 to 6 were run on the fixed code and logged. They are run again on the final commit. |
+| 3.2 | material | The review log said that gate 5 had been run, and the gate log had no such entry at that commit. Its newest entries were older than the regenerated results. | Gates 0 to 3, 5 and 6 were run on the fixed code and logged. They are run again on the final commit. Gate 4 belongs to the phase that is not built. |
 | 3.3 | material | The release audit ran gate 4, which belongs to a phase that is not built, so the audit could not pass. The review check read the last section of the review log in file order, which was not the final round. | The audit skips gate 4 while phase 4 is not built and says so. Gate 4 itself exits with a message. The review log is in ascending order and the check reads the round with the highest number. |
 | 3.4 | minor | The usage text of the command line still showed the form that does not run after `make setup`. | Now `make explain`. |
 | 3.5 | minor | The README check accepted a number inside a code span with spaces, and does not scan ordinals. | A code span with a digit must be a name, a path, a command or a set of assumption names. The limits of the check are stated in the script. |
@@ -62,3 +62,19 @@ One reviewer with a fresh clone of commit `ec5fe89`, the PDF of [1], and [3] thr
 | 3.8 | minor | `REPORT.md` and `PROGRESS.md` are written for the repository owner. | Open decision for the owner before the repository becomes public. Listed at the top of `REPORT.md`. |
 
 Confirmed by the reviewer: finding 1.1 is fixed. About 700 explanation calls in five processes (shuffled order, three core modes, with and without a prebuilt unrolling, other solving in between) all equal the stored results, and the full sweep reproduces the raw log byte for byte. Findings 1.3, 1.4 and 2.1 to 2.5 are fixed in code, tests and documents. The two new hand-derived tests were re-derived and are correct. A fuzzer with 250 instances found no disagreement with the oracles. A solver-free greedy loop written by the reviewer reproduces all stored results of the reduced core mode. All 14 planted faults are caught. Every statement about [3] that the README makes was confirmed against the open PDF through the reading tool, and the notes on [1] against the PDF.
+
+## Round 4: third look
+
+One reviewer with a fresh clone of commit `6586fb9`, the PDF of [1], and [3] through the reading tool.
+
+| No | Severity | Finding | What was done |
+|---|---|---|---|
+| 4.1 | material, low reach | The README check accepted a bare number in a code span again: the pattern added for finding 3.5 matched it. The README itself had no such span. | The pattern requires a letter at the start. The check is now a function with its own tests (`tests/test_check_readme.py`): the real README passes, and 19 tampered versions are rejected, among them every reproducer of the reviewers. |
+| 4.2 | minor | "Table III lists ten turbine states, our model has eleven" was true and incomplete: the text of [3] names eleven states for that configuration, the same as our model. | Sentence, notes and claim C43 completed. Added to the check-by-eye list. |
+| 4.3 | minor | The gate log was older than the last code change, and "gates 0 to 6" has no gate 4. | Gates are run again on the final commit. Wording corrected. |
+| 4.4 | minor | "Every subset of every scenario" was not true for the low-battery wind park scenario. | The test covers both reported wind park scenarios. |
+| 4.5 | minor | Stale wording in a script header, a test docstring and two decisions. The minimum Python version was not tested. | Corrected. A CI job runs the tests on Python 3.11. |
+| 4.6 | minor | Owner-facing wording also in the plan and the decisions, and two early commit messages state what the report says must not be claimed as checkable. | Added to the open decision at the top of `REPORT.md`. |
+
+Confirmed by the reviewer: findings 3.1 to 3.7 are fixed apart from 4.5. The three suggested changes of the explainer fail the tests the explainer names. All six README blocks equal the result files by the reviewer's own recomputation. The scenario results, the table and the figures regenerate byte for byte. A sample of 288 sweep records in all modes and all 800 records of the reduced core mode reproduce, the latter with the reviewer's own solver-free greedy loop. A fuzzer with 220 instances found no disagreement. The statements about [1] and [3] are supported.
+

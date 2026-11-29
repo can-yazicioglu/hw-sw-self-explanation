@@ -55,7 +55,7 @@ ALLOWED_DIGITS = re.compile(
 # A code span may hold a digit only if it is a name, a path, a command or a
 # set of assumption names. Anything else with a digit is treated as a number.
 CODE_WITH_DIGITS = re.compile(
-    r"[\w.@:+\-/]+"  # one word without spaces: E.1, cts@0, uart:burst_blocked, a path
+    r"[A-Za-z_][\w.@:+\-/]*"  # one word that starts with a letter: E.1, cts@0, a path
     r"|make [\w =:.@\-]+"  # a make command
     r"|\{[A-Z]\.\d(, [A-Z]\.\d)*\}"  # a set of assumption names
 )
@@ -91,8 +91,9 @@ def facts(results: Path) -> list[tuple[str, object]]:
         (r"(\w+) assumptions of Table I", lambda m: n(m[1]) == len(table_one)),
         (r"(\w+) wiring assumption", lambda m: n(m[1]) == 1),
         (r"bound (\w+) is the bound", lambda m: n(m[1]) == windpark.BASELINE_BOUND),
-        (r"our model has (\w+)", lambda m: n(m[1]) == len(turbine.states)),
-        (r"lists ten turbine states", lambda m: True),  # from [3], Table III (claim C43)
+        (r"names (\w+) turbine states", lambda m: n(m[1]) == len(turbine.states)),
+        (r"the same (\w+) as our model", lambda m: n(m[1]) == len(turbine.states)),
+        (r"Table III lists ten\b", lambda m: True),  # from [3], Table III (claim C43)
         (r"(\w+)-entry transmit FIFO", lambda m: n(m[1]) == uart.FIFO_DEPTH),
         (r"up to (\w+) steps", lambda m: n(m[1]) == uart.NOMINAL_CHECK_STEPS),
         (
@@ -127,8 +128,8 @@ NEUTRAL = re.compile(
 )
 
 
-def main() -> None:
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
+def check(text: str) -> list[str]:
+    """All problems of a README text. Empty means the text passes."""
     errors = []
     outside = text
     for name, render in BLOCKS.items():
@@ -176,13 +177,15 @@ def main() -> None:
     if ".venv/bin/python -m selfx" in text:
         errors.append("README runs the module directly. Use `make explain` (sets the path)")
 
+    return errors
+
+
+def main() -> None:
+    errors = check((ROOT / "README.md").read_text(encoding="utf-8"))
     if errors:
         print("\n".join(errors))
         sys.exit(1)
-    print(
-        f"README: {len(BLOCKS)} generated blocks match the results, "
-        f"{len(fact_list)} kinds of number words checked, no stray numbers"
-    )
+    print(f"README: {len(BLOCKS)} generated blocks match the results, no stray numbers")
 
 
 if __name__ == "__main__":

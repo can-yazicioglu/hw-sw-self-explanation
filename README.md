@@ -62,7 +62,7 @@ The wind park case study is a reconstruction and not a reproduction of the autho
 
 On this reconstruction engine S returns the explanation that the paper reports for the scenario "the park commands normal operation while the wind speed is above the threshold": the wind speed assumption `E.1`. Two things are worth knowing about this result. In our model `E.1` (the wind speed fact) and `E.3` (the rule that sends the turbine to blade adjustment) are both minimal explanations, so the weights decide. We chose weights that rank a condition above a rule, which selects the reported explanation, and with the opposite ranking the same algorithm returns `E.3` (`tests/test_windpark.py`). The paper does not print its weights.
 
-Three more points where our reconstruction and the printed paper differ or where we had to choose. The bound seven is the bound of the smallest configuration in Table III of [3]. That table lists ten turbine states for it, and our model has eleven (the three outward states and the eight named internal ones). For this scenario the paper prints the core `{A.1, C.2, E.3}`, while every core in our model contains both `E.1` and `E.3`. We do not know the reasons and draw no conclusion from these differences.
+Three more points where our reconstruction and the printed paper differ or where we had to choose. The bound seven is the bound of the smallest configuration in Table III of [3]. For that configuration the text of the paper names eleven turbine states, the same eleven as our model (the three outward states and the eight named internal ones), while Table III lists ten. For this scenario the paper prints the core `{A.1, C.2, E.3}`, while every core in our model contains both `E.1` and `E.3`. We do not know the reasons and draw no conclusion from these differences.
 
 The traffic controller case study of [3] is not built. The paper gives its assumption table and state names but no transitions, and a second reconstruction would add little.
 
@@ -183,7 +183,7 @@ These are software measurements in Python on a small virtual machine. They are n
 |---|---|
 | `make setup` | Creates `.venv` from `requirements.lock`. |
 | `make test` | Runs the test suite. |
-| `make check` | Tests, then regenerates all results and compares them with `results/`, recomputes every quoted number from the raw logs with a second script, and compares this README with the results. |
+| `make check` | Tests, then regenerates all results and compares them with `results/`, recomputes every quoted result number from the raw logs with a second script, and compares this README with the results. |
 | `make results` | Rewrites `results/` and the figures. Use after an intended change and review the diff. |
 | `make gate N=2` | Runs the checks of one phase and appends an entry to `docs/VERIFICATION.md`. |
 | `make explain S=uart:burst_blocked` | Prints one scenario: assumptions, trace, all minimal explanations, greedy results. |
