@@ -39,7 +39,7 @@ Read through a text reading tool, not on the typeset pages (see `SOURCES.md`). S
 - Table I, in our words. A.1: the park keeps issuing the command "normal operation". C.1: the outward states are exclusive. C.2: if the park commands normal operation, the turbine must be in normal operation. E.1: the wind speed is above the threshold. E.2: the battery power is within safe limits. E.3: if the wind speed is above the threshold, the turbine must go to blade adjustment. E.4: if the battery power is below the threshold, the turbine goes to reduced speed.
 - Reported result (Sec. VII-A): the unsatisfiable core is given as {A.1, C.2, E.3}. After removing E.1 no assumption is violated and the target is satisfied. The explanation is the wind speed assumption E.1.
 - Traffic controller and vehicles (Sec. VI-B, VII-B). The controller is the addressee with three outward states: stop, slow, proceed. Each vehicle is an explainer with nine internal states. Table II has one A assumption, three C assumptions and ten E assumptions for two vehicles. Reported core {A.1, C.2, E.1, E.3}, explanation {E.1} (vehicle 1 detects a pedestrian).
-- Scalability (Sec. VII-C): Table III enlarges the turbine model (10, 17, 24, 31 explainer states with k = 7, 14, 21, 28). The text of that section names eleven states for the smallest configuration, the three outward ones and the eight internal ones. Table IV raises the number of vehicles from 1 to 10 at k = 11. CPU time, memory, clause and variable counts are reported. We do not use or compare these numbers.
+- Scalability (Sec. VII-C): Table III enlarges the turbine model (10, 17, 24, 31 explainer states with k = 7, 14, 21, 28). For the smallest configuration the text of that section gives the count ten as well and lists eleven states by name, the three outward ones and the eight internal ones. Table IV raises the number of vehicles from 1 to 10 at k = 11. CPU time, memory, clause and variable counts are reported. We do not use or compare these numbers.
 - Not found in the paper by our reading: the transition tables of the turbine and vehicle models, the weight values, the solver name and version, the machine.
 
 ### 4. Check by eye (for a reader with the PDF)
@@ -50,7 +50,7 @@ Read through a text reading tool, not on the typeset pages (see `SOURCES.md`). S
 4. Sec. V: the algorithm listing has the steps given above and no loop over k.
 5. Sec. IV-B: the form of the target constraint (equal final states).
 6. Sec. IV-B after Eq. 7: the sentence about several minimal cores and whether they overlap.
-7. Sec. VII-C and Table III: the text names eleven states for the smallest turbine configuration (the three outward states and eight internal ones), and the table lists ten for it.
+7. Sec. VII-C and Table III: the text and the table give the count ten for the smallest turbine configuration, and the text lists eleven states by name for it (the three outward states and eight internal ones).
 
 ### 5. Points we are unsure about
 

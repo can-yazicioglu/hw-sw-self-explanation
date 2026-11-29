@@ -1,16 +1,25 @@
 """Fail if the README and the results disagree.
 
-Checks:
-* every generated block equals what `render.py` produces from the results,
-* no digit appears outside the generated blocks, except in a short list of
-  contexts (reference numbers, citation years, versions, paths and commands),
-* every number word outside the blocks is either a listed fact, which is then
-  checked against the code or the results, or a listed phrase without a fact,
-* the README names only make targets that exist and avoids a few words.
+A lint for the README. What it checks:
 
-This lowers the risk of a wrong number in the text. It is not a proof: ordinals
-and words such as "half" or "twice" are not scanned, and a sentence can be
-wrong without containing a number.
+1. Every generated block equals what `render.py` produces from the results.
+2. Digits outside the generated blocks. Outside the section "References" a
+   digit may appear only
+   * in one of the literal strings of ALLOWED_LITERALS,
+   * in a link target,
+   * in a code span that is an existing path, a `make` command with an
+     existing target, the name of an assumption of a reported scenario, or
+     one of the sets in ALLOWED_SETS.
+3. Number words outside the blocks ("two" to "twelve", the tens, "hundred",
+   "thousand", "dozen"): each must be a fact listed in `facts`, which is then
+   checked against the code or the results, or a phrase of NEUTRAL.
+4. The README names only `make` targets that exist, does not run the module
+   directly, and avoids the words in AVOIDED.
+
+What it does not check: the word "one", ordinals, words such as "half" or
+"twice", Roman numerals, whether a right number stands in a right sentence,
+and the bibliographic data in the section "References" (see docs/SOURCES.md
+for those). It lowers the risk of a wrong number. It is not a proof.
 """
 
 from __future__ import annotations
@@ -29,35 +38,34 @@ from selfx import engine_s, experiments  # noqa: E402
 from selfx.cases import uart, windpark  # noqa: E402
 
 AVOIDED = ("novel", "state of the art", "state-of-the-art", "first", "breakthrough")
+ALLOWED_LITERALS = (
+    "[1]",
+    "[2]",
+    "[3]",
+    "[4]",
+    "z3",
+    "Python 3.13",
+    "(DATE 2026)",
+    "(REW 2022)",
+    "Letters, 2026)",
+)
+ALLOWED_SETS = ("{A.1, C.2, E.3}",)  # the core printed in [3] (claim C44)
 WORD = {
     w: n
     for n, w in enumerate(
         "zero one two three four five six seven eight nine ten eleven twelve".split()
     )
 }
-# "one" is left out of the scan: it is nearly always a pronoun or an article.
 NUMBER_WORD = re.compile(
-    r"\b("
-    + "|".join(w for w in WORD if w != "one")
-    + r"|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen"
-    r"|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|dozen)\b",
+    r"\b(" + "|".join(w for w in WORD if w != "one") + r"|thirteen|fourteen|fifteen|sixteen"
+    r"|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety"
+    r"|hundred|thousand|dozen)\b",
     re.I,
 )
-# Digits that may appear in the hand-written text.
-ALLOWED_DIGITS = re.compile(
-    r"\[\d\]"  # reference numbers
-    r"|\((DATE|REW) 20\d\d\)|(DATE\)|REW\)|access|Zenodo|Letters), 20\d\d"  # citation years
-    r"|Python \d+(\.\d+)*|\bz3\b|v\d+\.\d+\.\d+"  # versions and the solver name
-    r"|Sec\. [IVX]+|pp\. \d+-\d+|Definition \d|Algorithm \d|Eq\. \d|Figure \d"
-)
-
-
-# A code span may hold a digit only if it is a name, a path, a command or a
-# set of assumption names. Anything else with a digit is treated as a number.
-CODE_WITH_DIGITS = re.compile(
-    r"[A-Za-z_][\w.@:+\-/]*"  # one word that starts with a letter: E.1, cts@0, a path
-    r"|make [\w =:.@\-]+"  # a make command
-    r"|\{[A-Z]\.\d(, [A-Z]\.\d)*\}"  # a set of assumption names
+# Phrases with a number word that state no checkable quantity.
+NEUTRAL = re.compile(
+    r"two interacting systems|compares the two|Two things are worth|Three more points"
+    r"|two cores|two ways",
 )
 
 
@@ -77,6 +85,7 @@ def facts(results: Path) -> list[tuple[str, object]]:
     return [
         (r"(\w+) scenarios\b(?! they)", lambda m: n(m[1]) == headline["scenarios"]),
         (r"In (\w+) scenarios they do not", lambda m: n(m[1]) == len(uart.SCENARIOS)),
+        (r"In all (\w+) the driver", lambda m: n(m[1]) == len(uart.SCENARIOS)),
         (r"(\w+) greedy columns", lambda m: n(m[1]) == len(engine_s.CORE_MODES)),
         (r"all (\w+) core modes", lambda m: n(m[1]) == len(engine_s.CORE_MODES)),
         (
@@ -91,9 +100,9 @@ def facts(results: Path) -> list[tuple[str, object]]:
         (r"(\w+) assumptions of Table I", lambda m: n(m[1]) == len(table_one)),
         (r"(\w+) wiring assumption", lambda m: n(m[1]) == 1),
         (r"bound (\w+) is the bound", lambda m: n(m[1]) == windpark.BASELINE_BOUND),
-        (r"names (\w+) turbine states", lambda m: n(m[1]) == len(turbine.states)),
+        (r"gives the count ten\b", lambda m: True),  # from [3], Sec. VII-C and Table III (C43)
+        (r"lists (\w+) turbine states by name", lambda m: n(m[1]) == len(turbine.states)),
         (r"the same (\w+) as our model", lambda m: n(m[1]) == len(turbine.states)),
-        (r"Table III lists ten\b", lambda m: True),  # from [3], Table III (claim C43)
         (r"(\w+)-entry transmit FIFO", lambda m: n(m[1]) == uart.FIFO_DEPTH),
         (r"up to (\w+) steps", lambda m: n(m[1]) == uart.NOMINAL_CHECK_STEPS),
         (
@@ -121,11 +130,21 @@ def facts(results: Path) -> list[tuple[str, object]]:
     ]
 
 
-# Phrases with a number word that state no checkable quantity.
-NEUTRAL = re.compile(
-    r"two interacting systems|compares the two|Two things are worth|Three more points"
-    r"|two cores|two ways",
-)
+def assumption_names() -> set[str]:
+    names = set()
+    for _, inst, _ in experiments.scenario_instances():
+        names |= {a.name for a in inst.assumptions}
+    return names
+
+
+def code_span_ok(span: str, names: set[str], makefile: str) -> bool:
+    """May this code span contain a digit?"""
+    if span in names or span in ALLOWED_SETS:
+        return True
+    command = re.fullmatch(r"make (\w+)( [A-Z]=[\w:.@\-]+)*", span)
+    if command:
+        return re.search(rf"^{command[1]}:", makefile, re.M) is not None
+    return "/" in span and " " not in span and (ROOT / span).exists()
 
 
 def check(text: str) -> list[str]:
@@ -146,21 +165,32 @@ def check(text: str) -> list[str]:
         if re.search(rf"\b{re.escape(word)}\b", lowered):
             errors.append(f"README uses the avoided word '{word}'")
 
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+    names = assumption_names()
     fact_list = facts(ROOT / "results")
+    in_references = False
     for line in outside.splitlines():
-        # Digits: bare numbers in code spans count, paths and commands do not.
+        if line.startswith("## "):
+            in_references = line.strip() == "## References"
+        # Code spans: a digit needs a reason.
         for span in re.findall(r"`([^`]*)`", line):
-            if re.search(r"\d", span) and not CODE_WITH_DIGITS.fullmatch(span):
+            if re.search(r"\d", span) and not code_span_ok(span, names, makefile):
                 errors.append(f"number in a code span outside a block: `{span}`")
-        plain = re.sub(r"`[^`]*`|\]\([^)]*\)|<[^>]*>|https?://\S+", " ", line)
-        if re.search(r"\d", ALLOWED_DIGITS.sub(" ", plain)):
-            errors.append(f"number outside a generated block: {line.strip()[:90]}")
+        plain = re.sub(r"`[^`]*`", " ", line)  # code spans are judged above
+        plain = re.sub(r"\]\([^)]*\)", "]", plain)  # link targets
+        # Digits in the text.
+        if not in_references:
+            digits = plain
+            for literal in ALLOWED_LITERALS:
+                digits = digits.replace(literal, " ")
+            if re.search(r"\d", digits):
+                errors.append(f"number outside a generated block: {line.strip()[:90]}")
         # Number words: each must be a checked fact or a listed neutral phrase.
         rest = plain
-        for regex, check in fact_list:
+        for regex, verify in fact_list:
             for m in re.finditer(regex, plain):
                 try:
-                    ok = check(m)
+                    ok = verify(m)
                 except KeyError:
                     continue  # the word in the group is not a number word
                 if not ok:
@@ -170,13 +200,11 @@ def check(text: str) -> list[str]:
         for m in NUMBER_WORD.finditer(rest):
             errors.append(f"unchecked number word '{m[0]}' in: {line.strip()[:80]}")
 
-    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
     for target in set(re.findall(r"`make (\w+)", text) + re.findall(r"^make (\w+)", text, re.M)):
         if not re.search(rf"^{target}:", makefile, re.M):
             errors.append(f"README names the make target '{target}', which does not exist")
     if ".venv/bin/python -m selfx" in text:
         errors.append("README runs the module directly. Use `make explain` (sets the path)")
-
     return errors
 
 

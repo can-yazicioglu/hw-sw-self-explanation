@@ -69,7 +69,7 @@ One reviewer with a fresh clone of commit `6586fb9`, the PDF of [1], and [3] thr
 
 | No | Severity | Finding | What was done |
 |---|---|---|---|
-| 4.1 | material, low reach | The README check accepted a bare number in a code span again: the pattern added for finding 3.5 matched it. The README itself had no such span. | The pattern requires a letter at the start. The check is now a function with its own tests (`tests/test_check_readme.py`): the real README passes, and 19 tampered versions are rejected, among them every reproducer of the reviewers. |
+| 4.1 | material, low reach | The README check accepted a bare number in a code span again: the pattern added for finding 3.5 matched it. The README itself had no such span. | The pattern requires a letter at the start. The check is now a function with its own tests (`tests/test_check_readme.py`): the real README passes, and tampered versions are rejected, among them every reproducer of the reviewers. |
 | 4.2 | minor | "Table III lists ten turbine states, our model has eleven" was true and incomplete: the text of [3] names eleven states for that configuration, the same as our model. | Sentence, notes and claim C43 completed. Added to the check-by-eye list. |
 | 4.3 | minor | The gate log was older than the last code change, and "gates 0 to 6" has no gate 4. | Gates are run again on the final commit. Wording corrected. |
 | 4.4 | minor | "Every subset of every scenario" was not true for the low-battery wind park scenario. | The test covers both reported wind park scenarios. |
@@ -77,4 +77,17 @@ One reviewer with a fresh clone of commit `6586fb9`, the PDF of [1], and [3] thr
 | 4.6 | minor | Owner-facing wording also in the plan and the decisions, and two early commit messages state what the report says must not be claimed as checkable. | Added to the open decision at the top of `REPORT.md`. |
 
 Confirmed by the reviewer: findings 3.1 to 3.7 are fixed apart from 4.5. The three suggested changes of the explainer fail the tests the explainer names. All six README blocks equal the result files by the reviewer's own recomputation. The scenario results, the table and the figures regenerate byte for byte. A sample of 288 sweep records in all modes and all 800 records of the reduced core mode reproduce, the latter with the reviewer's own solver-free greedy loop. A fuzzer with 220 instances found no disagreement. The statements about [1] and [3] are supported.
+
+## Round 5: fourth look
+
+One reviewer with a fresh clone of commit `a3497a4`, the PDF of [1], and [3] through the reading tool. The reviewer tried about 150 tampered copies of the README against the README check.
+
+| No | Severity | Finding | What was done |
+|---|---|---|---|
+| 5.1 | material, low reach | The README check removed everything between a "<" and the next ">" on a line before it looked for digits, so a wrong number written after a "<" passed. The README itself held no wrong number. | The check was rewritten around literal lists. Outside the references a digit is accepted only in a fixed list of strings, in a link target, or in a code span that is an existing path, a make command with an existing target, the name of an assumption of a reported scenario, or a listed set. Nothing else is removed before the scan. The header of the script states what is checked and what is not. The reviewer's reproducers are tests. |
+| 5.2 | minor | Other wrong numbers that passed: code tokens that begin with a letter, any value after "Python" or "pp.", any assumption-like name. The word "one", ordinals and Roman numerals are not scanned. | The first three are closed by the literal lists. The rest are stated limits in the script header. |
+| 5.3 | minor | The sentence about the turbine states read as "text against table". The text of [3] gives the count ten as well and lists eleven states by name. | Sentence, notes and claim C43 corrected. |
+| 5.4 | minor | In the README table of the UART scenarios the column "What the driver sees" described the device in two rows. | The table describes the device. One sentence states what the driver sees in all six scenarios, and the check verifies the count. |
+
+Confirmed by the reviewer: the fixes of round 4 hold. All six README blocks equal the result files, with sums and quartiles recomputed. The scenario report and the table regenerate as stored. A sample of 160 sweep records of the z3 core modes and 120 of the reduced mode reproduce. A fuzzer with 260 instances agrees with the reviewer's own evaluator. All 14 planted faults are caught. The notes on [1], the point V2 and the trace hold on the pages. Table I, the printed core, the removed assumption, the text after Eq. 7, the listing, both plans for future work and Table III of [3] were confirmed through the reading tool. The counts agree across the documents.
 

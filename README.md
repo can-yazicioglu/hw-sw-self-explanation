@@ -62,7 +62,7 @@ The wind park case study is a reconstruction and not a reproduction of the autho
 
 On this reconstruction engine S returns the explanation that the paper reports for the scenario "the park commands normal operation while the wind speed is above the threshold": the wind speed assumption `E.1`. Two things are worth knowing about this result. In our model `E.1` (the wind speed fact) and `E.3` (the rule that sends the turbine to blade adjustment) are both minimal explanations, so the weights decide. We chose weights that rank a condition above a rule, which selects the reported explanation, and with the opposite ranking the same algorithm returns `E.3` (`tests/test_windpark.py`). The paper does not print its weights.
 
-Three more points where our reconstruction and the printed paper differ or where we had to choose. The bound seven is the bound of the smallest configuration in Table III of [3]. For that configuration the text of the paper names eleven turbine states, the same eleven as our model (the three outward states and the eight named internal ones), while Table III lists ten. For this scenario the paper prints the core `{A.1, C.2, E.3}`, while every core in our model contains both `E.1` and `E.3`. We do not know the reasons and draw no conclusion from these differences.
+Three more points where our reconstruction and the printed paper differ or where we had to choose. The bound seven is the bound of the smallest configuration in Table III of [3]. For that configuration the paper gives the count ten, in the text and in Table III, and lists eleven turbine states by name, the same eleven as our model (the three outward states and the eight named internal ones). For this scenario the paper prints the core `{A.1, C.2, E.3}`, while every core in our model contains both `E.1` and `E.3`. We do not know the reasons and draw no conclusion from these differences.
 
 The traffic controller case study of [3] is not built. The paper gives its assumption table and state names but no transitions, and a second reconstruction would add little.
 
@@ -85,14 +85,16 @@ The explainer is a memory-mapped UART transmitter with a shift register and a tw
 
 Under nominal conditions the driver view and the device status agree for every action sequence up to seven steps (`tests/test_uart.py`). In six scenarios they do not:
 
-| Scenario | What happens | What the driver sees |
-|---|---|---|
-| `disabled` | The driver writes a byte while the transmitter is disabled. | The device stays in "sending". |
-| `no_clock` | The baud clock is stopped. | The character never finishes. |
-| `flow_blocked` | Flow control is on and CTS is deasserted. | The byte waits in the FIFO. |
-| `disabled_no_clock` | Two independent obstacles at once. | The device stays in "sending". |
-| `burst_blocked` | Two writes while CTS is deasserted fill the FIFO. CTS is asserted afterwards. | The device needs longer than the driver expects. |
-| `late_enable` | Three writes before the transmitter is enabled. The third byte is lost. | The device is still sending when the driver expects "done". |
+| Scenario | What happens in the device |
+|---|---|
+| `disabled` | The transmitter is disabled. The written byte waits in the FIFO. |
+| `no_clock` | The baud clock is stopped. The character stays in the shift register. |
+| `flow_blocked` | Flow control is on and CTS is deasserted. The byte waits in the FIFO. |
+| `disabled_no_clock` | Two independent obstacles at once: the transmitter is disabled and the baud clock is stopped. |
+| `burst_blocked` | Two writes while CTS is deasserted fill the FIFO. CTS is asserted afterwards and the device starts to send. |
+| `late_enable` | Three writes before the transmitter is enabled. The third byte is lost and the rest is sent late. |
+
+In all six the driver sees the status "sending" at a step where it expects "done".
 
 The soft assumptions are the conditions the hardware knows and the driver does not: the enable bit, the baud clock, the flow control setting and the CTS line. For each scenario the trace, the set of all minimal explanations and the greedy result with a reduced core were derived by hand and are written down in `tests/test_uart.py`.
 
