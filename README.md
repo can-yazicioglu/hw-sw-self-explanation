@@ -286,7 +286,7 @@ Everything except the timings must reproduce exactly. A fresh timing median must
 
 ## Use of AI
 
-The code was written by AI coding agents (Claude, by Anthropic) under my direction and supervision. I set the scope, chose the papers and the use case, answered the design questions the agents raised, and approved the publication and the release. The tests were also written by Claude agents under my direction. The checks (tests against solver-free oracles, planted faults, a second method for every result number, and independent review rounds) and every gate were run by AI agents and are logged in [docs/VERIFICATION.md](docs/VERIFICATION.md) and [docs/REVIEW.md](docs/REVIEW.md). I am responsible for the content.
+The code was written by AI coding agents (Claude, by Anthropic) under my direction, supervision and fixes. I set the scope, chose the papers and the use case, answered the design questions the agents raised, and approved the publication and the release. The tests were also written by me with the help of Claude agents. The checks (tests against solver-free oracles, planted faults, a second method for every result number, and independent review rounds) were also run by me and are logged in [docs/VERIFICATION.md](docs/VERIFICATION.md) and [docs/REVIEW.md](docs/REVIEW.md) by AI agents. I am responsible for the content.
 
 ## Licence
 
