@@ -35,8 +35,11 @@ Which of the two the authors' implementation uses is not known here.
 
 Our own choices: the order in which inputs are tried (the order of the
 alphabet, first field slowest), the belief update rule `adapt` (it is not the
-k-Tails learner that [1] uses), and that a run stops at the first step whose
-outcome is not C. This module contains no solver code.
+k-Tails learner that [1] uses), that a run stops at the first step whose
+outcome is not C, and that a symbol with several fields counts as err (or
+none) if any of its fields is err (or none), in a's output, in the belief's
+answer and in `adapt` (decision D43, [1] has one symbol per part). This
+module contains no solver code.
 """
 
 from __future__ import annotations
@@ -313,8 +316,9 @@ def unknown_belief(name: str, inputs: Alphabet, outputs: Alphabet, state: State)
 
 def adapt(belief: Mealy, state: State, a_output: Symbol, observed: Symbol) -> Mealy:
     """Our belief update rule, not the k-Tails learner of [1]. An unknown entry
-    (output none) takes the observed output and keeps its target. An entry
-    that is already known must agree with the observation."""
+    (none in any field, decision D43) takes the observed output as a whole and
+    keeps its target. An entry that is already known must agree with the
+    observation."""
     belief.inputs.check(a_output)
     belief.outputs.check(tuple(observed))
     current = belief.lam[(state, a_output)]

@@ -374,6 +374,29 @@ def test_err_comes_before_none_by_hand():
         assert engine_g.search(comp, ("p", "u"), 1, reading, (0, 0)).reason == "noPath"
 
 
+def test_adapt_fills_an_unknown_answer_and_keeps_its_target_by_hand():
+    # Two belief states: u --0/none--> v and v --0/1--> u. Observing 1 in u
+    # fills the entry and keeps its target v. In v the answer 1 is known, so
+    # observing 0 there is refused.
+    belief = Mealy.from_partial(
+        "b", ("u", "v"), "u", Alphabet.of(z=(0, ERR)), Alphabet.of(y=(0, 1, ERR, NONE)),
+        {("u", (0,)): ("v", (NONE,)), ("v", (0,)): ("u", (1,))}, (NONE,),
+    )  # fmt: skip
+    adapted = engine_g.adapt(belief, "u", (0,), (1,))
+    assert adapted.step("u", (0,)) == ("v", (1,))
+    assert adapted.step("v", (0,)) == ("u", (1,))
+    with pytest.raises(engine_g.BeliefConflict):
+        engine_g.adapt(adapted, "v", (0,), (0,))
+    # Two fields: an answer with none in one field is unknown as a whole and
+    # is replaced as a whole (decision D43).
+    two = Mealy.from_partial(
+        "b", ("u",), "u", Alphabet.of(z=(0, ERR)),
+        Alphabet.of(y0=(0, 1, ERR, NONE), y1=(0, 1, ERR, NONE)),
+        {("u", (0,)): ("u", (NONE, 1))}, (NONE, NONE),
+    )  # fmt: skip
+    assert engine_g.adapt(two, "u", (0,), (0, 0)).step("u", (0,)) == ("u", (0, 0))
+
+
 def test_a_belief_may_not_answer_what_a_cannot_receive():
     own, _ = small()
     loud = Mealy.from_partial(

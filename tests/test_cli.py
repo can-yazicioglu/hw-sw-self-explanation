@@ -37,6 +37,7 @@ def test_show_flow_blocked(capsys):
     assert "  CTS is deasserted.\n" in out
     # Engine G on the driver's side, as derived in tests/test_uart_driver.py.
     assert "driver states: IDLE -> BUSY -> WAIT\n" in out
+    assert "  device states: IDLE -> HOLD_1 -> HOLD_1\n" in out
     assert "Step 2: in ('WAIT', 'done') the driver does not handle ('nothing', 'sending')." in out
     assert "reading listing k=1: H ('nothing', 'done'), k=2: J," in out
     assert "reading fed     k=1: J, k=2: J, k=3: J, k=4: J, k=5: J, k=6: J\n" in out
@@ -47,7 +48,13 @@ def test_show_the_example_of_the_paper(capsys):
     main(["controller:example"])
     out = capsys.readouterr().out
     # As derived in tests/test_turbine_controller.py.
+    trace = (
+        "(P0, H_nR)/S_eB  (P1, H_nR)/S_dB  (P1, H_spin)/S_w  (P1, H_power)/S_r  (P1, H_brake)/err"
+    )
+    assert trace in out
     assert "software states: S0 -> S0 -> S1 -> S1 -> S2 -> S2" in out
+    assert "hardware states: H0 -> H0 -> H0 -> H2 -> H3 -> H0" in out
+    assert "state ('S2', 'Hhat0'), requested input ('P1', 'H_brake')" in out
     assert "S_eB/H_nR  S_dB/H_spin  S_w/H_power  S_r/H_brake  err/none" in out
     assert "    k=1: box H (P0, H_nR)\n    k=2: box J\n" in out
     assert "    k=3: box H (P0, H_brake) (P1, H_nR) (P1, H_spin)\n    k=4: box J\n" in out
