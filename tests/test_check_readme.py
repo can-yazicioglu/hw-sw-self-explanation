@@ -83,6 +83,13 @@ def test_tampered_text_is_rejected(addition):
         ("a two-entry transmit FIFO", "a _four_-entry transmit FIFO"),
         ("In six scenarios they do not", "In __five__ scenarios they do not"),
         ("In six scenarios they do not", "In *five* scenarios they do not"),
+        ("two readings, reported side by side", "three readings, reported side by side"),
+        (
+            "returns a path of length three for the horizon three",
+            "returns a path of length four for the horizon four",
+        ),
+        ("The path of length three in the reading", "The path of length four in the reading"),
+        ("The two wind park scenarios", "The three wind park scenarios"),
     ],
 )
 def test_wrong_number_words_are_rejected(old, new):

@@ -251,6 +251,18 @@ def test_belief_helpers():
             "b", ("u", "v"), "u", Alphabet.of(z=(0,)), Alphabet.of(y=(0, NONE)), {}, (NONE,)
         )
         engine_g.belief_from_trace(two, [])
+    with pytest.raises(ModelError, match="is not in the domain"):
+        engine_g.adapt(b, "u", (7,), (0,))
+    # Two fields on each side. The initial belief answers none in both. An
+    # output of a with err in one field sends nothing, so its entry stays
+    # none (decision D43).
+    wide = engine_g.unknown_belief(
+        "b", Alphabet.of(z0=(1, ERR), z1=(1, ERR)), Alphabet.of(y0=(1, NONE), y1=(1, NONE)), "u"
+    )
+    assert wide.step("u", (1, 1)) == ("u", (NONE, NONE))
+    learned = engine_g.belief_from_trace(wide, [((ERR, 1), (1, 1)), ((1, 1), (1, 1))])
+    assert learned.lam[("u", (ERR, 1))] == (NONE, NONE)
+    assert learned.lam[("u", (1, 1))] == (1, 1)
 
 
 def test_run_stops_at_the_first_step_that_is_not_taken():

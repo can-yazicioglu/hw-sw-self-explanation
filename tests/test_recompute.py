@@ -40,7 +40,16 @@ def no_runs(g, scenarios):
     row(g)["run_exists_walks"] = False
 
 
-CASES = {
+def box_i(g, scenarios):
+    # One horizon of the reading fed of a UART record becomes box I (an
+    # unknown answer). Engine G, the oracle, the box and the status still
+    # agree, but the request for every horizon now holds in five scenarios.
+    r = row(g, "uart:disabled", "fed")
+    r["reason"], r["oracle"], r["box"] = "unknown", ["fail", "unknown"], "I"
+
+
+# One change of the copy for each check, named by the label of that check.
+CHANGES = {
     "engine G and oracle": lambda g, s: row(g)["oracle"].__setitem__(0, "fail"),
     "uart:disabled fed k=1: engine G and oracle": lambda g, s: row(
         g, "uart:disabled", "fed"
@@ -77,13 +86,18 @@ CASES = {
     ),
     "engine G block counts": lambda g, s: g.__setitem__("steps", 9),
 }
+# Each case: the label of the check that must fail, and the change. Several
+# cases may guard the same check.
+CASES = {label: (label, change) for label, change in CHANGES.items()}
+CASES["the count of requests for every horizon"] = ("engine G block counts", box_i)
 
 
 def test_the_stored_results_pass(monkeypatch, tmp_path):
     assert check(monkeypatch, tmp_path) == []
 
 
-@pytest.mark.parametrize("label", sorted(CASES))
-def test_each_check_rejects_a_changed_value(monkeypatch, tmp_path, label):
-    errors = check(monkeypatch, tmp_path, CASES[label])
+@pytest.mark.parametrize("case", sorted(CASES))
+def test_each_check_rejects_a_changed_value(monkeypatch, tmp_path, case):
+    label, change = CASES[case]
+    errors = check(monkeypatch, tmp_path, change)
     assert any(label in error for error in errors), errors
