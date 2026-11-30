@@ -284,6 +284,10 @@ Everything except the timings must reproduce exactly. A fresh timing median must
 - [3] M. Alkhiyami, G. Martino and G. Fey, "Automated Self-Explanation of Expected versus Perceived Behavior for Interacting Digital Systems", Design, Automation and Test in Europe Conference (DATE), 2026. https://doi.org/10.23919/DATE69613.2026.11539701
 - [4] M. Alkhiyami, G. Martino and G. Fey, "Reproducing the Experiments of Automated Self-Explanation of Expected versus Perceived Behavior for Interacting Digital Systems", Zenodo, 2026. https://doi.org/10.5281/zenodo.18220339
 
+## Use of AI
+
+The code was written by AI coding agents (Claude, by Anthropic) under my direction and supervision. I set the scope, chose the papers and the use case, answered the design questions the agents raised, and approved the publication and the release. The tests were also written by Claude agents under my direction. The checks (tests against solver-free oracles, planted faults, a second method for every result number, and independent review rounds) and every gate were run by AI agents and are logged in [docs/VERIFICATION.md](docs/VERIFICATION.md) and [docs/REVIEW.md](docs/REVIEW.md). I am responsible for the content.
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE).

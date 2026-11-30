@@ -85,3 +85,4 @@ One row per factual statement or number in `README.md`, with the test, script, r
 | C62 | The wind park scenarios of [3] are not run on engine G, with the reason | `docs/DECISIONS.md` (D38), `src/selfx/experiments.py` (function engine_g_report) |
 | C63 | The limitations of engine G: two readings, our belief rule, our timings and driver, no wind park, no timings | `docs/DECISIONS.md` (D29 to D40) |
 | C64 | `make explain S=controller:example` prints the example of [1], and the UART scenarios also show engine G | `Makefile`, `tests/test_cli.py::test_show_the_example_of_the_paper`, `tests/test_cli.py::test_show_flow_blocked` |
+| C65 | The statement on the use of AI: who wrote the code and the tests, who ran the checks, and what the author did | The author's own statement. The logs it names: `docs/VERIFICATION.md`, `docs/REVIEW.md` |

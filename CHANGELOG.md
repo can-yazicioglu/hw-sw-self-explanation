@@ -9,6 +9,7 @@ Adds engine G, after the model-based method of Göttsch and Fey [1].
 - The UART use case from the driver's side: the driver is the component, the device its partner, and the driver view its belief.
 - A solver-free oracle for engine G, and the error-free run question posed to engine S.
 - A comparison of the two engines on the UART scenarios and the example of [1].
+- A statement on the use of AI at the end of the README.
 
 What it does not contain: passive k-Tails and the simulation of Sec. IV-C of [1]. The wind park scenarios of [3] are not run on engine G.
 
